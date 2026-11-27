@@ -16,5 +16,9 @@ public final class ModTags {
     public static final TagKey<EntityType<?>> GRAVE_LOAM_BLACKLIST = TagKey.create(
             Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(Blightworks.MODID, "grave_loam_blacklist"));
 
+    /** Blocks that count as "free space" for a spawn even though they have a collision shape (belts, later). */
+    public static final TagKey<Block> SPAWN_SPACE_OK = TagKey.create(
+            Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(Blightworks.MODID, "spawn_space_ok"));
+
     private ModTags() {}
 }

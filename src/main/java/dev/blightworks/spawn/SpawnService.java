@@ -1,5 +1,6 @@
 package dev.blightworks.spawn;
 
+import dev.blightworks.blight.BlightService;
 import dev.blightworks.config.BlightConfig;
 import dev.blightworks.registry.ModTags;
 import net.minecraft.core.BlockPos;
@@ -13,11 +14,11 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.entity.living.MobSpawnEvent;
@@ -31,8 +32,8 @@ import java.util.Optional;
  * <p>Compatibility: spawns use {@link MobSpawnType#SPAWNER}, fire the NeoForge PositionCheck event
  * (honoring FAIL) and go through {@link EventHooks#finalizeMobSpawn} so spawn-control mods can see them.
  *
- * <p>STAGE 3a LIMITATIONS (fixed in 3b): the loose-mob cap below counts every Monster nearby
- * (legacy defect D7) because there is no blighted state yet; mobs are not tagged or buffed.
+ * <p>Spawned mobs are marked loose-blighted (buffs, 600-tick lifetime, roster) before they are added.
+ * Caps count only loose blighted mobs; belt cargo will be exempt.
  */
 public final class SpawnService {
     private static final int TYPE_PICK_TRIES = 3;
@@ -51,10 +52,10 @@ public final class SpawnService {
         if (!isFree(level, spawnPos) || !isFree(level, spawnPos.above())) {
             return;
         }
-        // 3. cap (temporary: all Monsters, see class doc)
-        double radius = BlightConfig.LOCAL_RADIUS.get();
-        AABB box = new AABB(loamPos).inflate(radius, 4.0D, radius);
-        if (level.getEntitiesOfClass(Monster.class, box).size() >= BlightConfig.MAX_LOOSE_MOBS.get()) {
+        // 3. caps: loose blighted mobs only (per-dimension total is O(1), local count scans the roster)
+        if (BlightService.totalLoose(level) >= BlightConfig.MAX_TOTAL_LOOSE_MOBS.get()
+                || BlightService.countLooseNear(level, loamPos, BlightConfig.LOCAL_RADIUS.get())
+                        >= BlightConfig.MAX_LOOSE_MOBS.get()) {
             return;
         }
         // 5. pick a type from the biome's monster pool (structure overrides + mod hooks included)
@@ -70,7 +71,10 @@ public final class SpawnService {
             }
             return;
         }
-        mob.moveTo(spawnPos.getX() + 0.5D, spawnPos.getY(), spawnPos.getZ() + 0.5D, random.nextFloat() * 360.0F, 0.0F);
+        // Stand on top of whatever thin collision is in the space (a belt, later), else on the loam surface.
+        VoxelShape floor = level.getBlockState(spawnPos).getCollisionShape(level, spawnPos);
+        double y = spawnPos.getY() + (floor.isEmpty() ? 0.0D : floor.max(Direction.Axis.Y));
+        mob.moveTo(spawnPos.getX() + 0.5D, y, spawnPos.getZ() + 0.5D, random.nextFloat() * 360.0F, 0.0F);
 
         // 6. position check: fire the event, honor FAIL, but skip vanilla's floor rules.
         MobSpawnEvent.PositionCheck check = new MobSpawnEvent.PositionCheck(mob, level, MobSpawnType.SPAWNER, null);
@@ -83,6 +87,8 @@ public final class SpawnService {
         }
         // 8. finalize (fires FinalizeSpawnEvent) with SPAWNER type, after positioning
         EventHooks.finalizeMobSpawn(mob, level, level.getCurrentDifficultyAt(spawnPos), MobSpawnType.SPAWNER, null);
+        // 9. blight BEFORE it joins the level (fixes legacy D6)
+        BlightService.markLoose(mob, level);
         // 11. plain addFreshEntity (not WithPassengers)
         level.addFreshEntity(mob);
     }
@@ -106,7 +112,8 @@ public final class SpawnService {
 
     private static boolean isFree(ServerLevel level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
-        return state.getCollisionShape(level, pos).isEmpty() && state.getFluidState().isEmpty();
+        return state.is(ModTags.SPAWN_SPACE_OK)
+                || (state.getCollisionShape(level, pos).isEmpty() && state.getFluidState().isEmpty());
     }
 
     private SpawnService() {}
