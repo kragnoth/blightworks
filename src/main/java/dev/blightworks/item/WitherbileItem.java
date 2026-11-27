@@ -3,6 +3,7 @@ package dev.blightworks.item;
 import dev.blightworks.registry.ModBlocks;
 import dev.blightworks.registry.ModTags;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
@@ -34,7 +35,7 @@ public class WitherbileItem extends Item {
         }
 
         if (!level.isClientSide) {
-            level.setBlock(pos, ModBlocks.GRAVE_LOAM.get().defaultBlockState(), 3);
+            ModBlocks.GRAVE_LOAM.get().placeAndBurst((ServerLevel) level, pos);
             level.playSound(null, pos, SoundEvents.SOUL_SAND_PLACE, SoundSource.BLOCKS, 1.0F, 0.8F);
             // consume() is a no-op in creative.
             context.getItemInHand().consume(1, player);

@@ -1,19 +1,34 @@
 package dev.blightworks.block;
 
 import com.mojang.serialization.MapCodec;
+import dev.blightworks.config.BlightConfig;
+import dev.blightworks.registry.ModTags;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 
 /**
- * Grave Loam. Stage 1: inert soil block that carries the {@code decay} blockstate
- * (0..15) the later spread/burst logic needs, so worlds stay compatible.
- * Spread, spawning and darkness gating arrive in Stages 2-3. Never a vanilla spawn platform.
+ * Grave Loam: spreading dark soil. Never a vanilla spawn platform (isValidSpawn stays false).
+ *
+ * <p>Stage 2 behavior (legacy spec 5.2.2-5.2.3, daylight burn deliberately removed):
+ * <ul>
+ *   <li>Random tick ("slow"): dark gate, then 4 random samples in the 5x5x5 cube.</li>
+ *   <li>Scheduled tick ("burst"): all 45 cells (3x5x3), light ignored, each conversion
+ *       schedules its own burst 2..10 ticks later, so it cascades.</li>
+ *   <li>Reach is limited by {@code decay}: a new block gets (lowest neighbor decay) + 1..2, max 15.</li>
+ * </ul>
+ * A block at decay 15 cannot seed anything (needs a neighbor below 15), so it skips work entirely.
  */
 public class GraveLoamBlock extends Block {
     public static final MapCodec<GraveLoamBlock> CODEC = simpleCodec(GraveLoamBlock::new);
     public static final IntegerProperty DECAY = IntegerProperty.create("decay", 0, 15);
+    public static final int MAX_DECAY = 15;
+    /** Max light-block value allowed in the space above a spread target. */
+    private static final int MAX_ABOVE_OPACITY = 2;
 
     public GraveLoamBlock(Properties properties) {
         super(properties);
@@ -28,5 +43,82 @@ public class GraveLoamBlock extends Block {
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(DECAY);
+    }
+
+    /** Used by Witherbile: place a decay-0 block and queue the burst tick. */
+    public void placeAndBurst(ServerLevel level, BlockPos pos) {
+        level.setBlockAndUpdate(pos, defaultBlockState());
+        level.scheduleTick(pos, this, 1);
+    }
+
+    // ---- ticking: cheapest checks first ----
+
+    @Override
+    protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (state.getValue(DECAY) >= MAX_DECAY) {
+            return;
+        }
+        if (!BlightConfig.SPREAD_ENABLED.get()) {
+            return;
+        }
+        // Dark gate: one light read.
+        if (level.getMaxLocalRawBrightness(pos.above()) > BlightConfig.LIGHT_GATE.get()) {
+            return;
+        }
+        for (BlockPos sample : BlockPos.randomInCube(random, 4, pos, 2)) {
+            // The iterable reuses one mutable pos; trySpread must not retain it (it doesn't).
+            if (trySpread(level, sample, random, false)) {
+                return; // Stage 3: spawning will run only when nothing spread.
+            }
+        }
+    }
+
+    @Override
+    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (state.getValue(DECAY) >= MAX_DECAY) {
+            return;
+        }
+        // Burst: 3 wide, 5 tall, 3 deep around this block. Light is ignored on this path.
+        for (BlockPos target : BlockPos.betweenClosed(pos.offset(-1, -2, -1), pos.offset(1, 2, 1))) {
+            trySpread(level, target, random, true);
+        }
+    }
+
+    private boolean trySpread(ServerLevel level, BlockPos target, RandomSource random, boolean burst) {
+        if (!level.isLoaded(target)) {
+            return false;
+        }
+        BlockState current = level.getBlockState(target);
+        if (current.is(this) || !current.is(ModTags.GRAVE_LOAM_REPLACEABLE)) {
+            return false;
+        }
+        // Space above must be near-transparent. Belts will be built with lightBlock 0 so they pass.
+        BlockPos above = target.above();
+        if (level.getBlockState(above).getLightBlock(level, above) > MAX_ABOVE_OPACITY) {
+            return false;
+        }
+        int decay = decayFor(level, target, random);
+        if (decay > MAX_DECAY) {
+            return false;
+        }
+        // Immutable copy: the caller's pos may be a shared mutable.
+        BlockPos immutable = target.immutable();
+        level.setBlockAndUpdate(immutable, defaultBlockState().setValue(DECAY, decay));
+        if (burst) {
+            level.scheduleTick(immutable, this, 2 + random.nextInt(9)); // 2..10 ticks
+        }
+        return true;
+    }
+
+    /** Lowest decay among Grave Loam in the 3x3x3 cube, plus 1 or 2. No loam nearby yields 16+ (rejected). */
+    private int decayFor(ServerLevel level, BlockPos target, RandomSource random) {
+        int lowest = MAX_DECAY;
+        for (BlockPos p : BlockPos.betweenClosed(target.offset(-1, -1, -1), target.offset(1, 1, 1))) {
+            BlockState s = level.getBlockState(p);
+            if (s.is(this)) {
+                lowest = Math.min(lowest, s.getValue(DECAY));
+            }
+        }
+        return lowest + 1 + random.nextInt(2);
     }
 }
