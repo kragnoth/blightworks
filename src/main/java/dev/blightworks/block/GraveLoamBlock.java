@@ -3,6 +3,7 @@ package dev.blightworks.block;
 import com.mojang.serialization.MapCodec;
 import dev.blightworks.config.BlightConfig;
 import dev.blightworks.registry.ModTags;
+import dev.blightworks.spawn.SpawnService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -68,9 +69,11 @@ public class GraveLoamBlock extends Block {
         for (BlockPos sample : BlockPos.randomInCube(random, 4, pos, 2)) {
             // The iterable reuses one mutable pos; trySpread must not retain it (it doesn't).
             if (trySpread(level, sample, random, false)) {
-                return; // Stage 3: spawning will run only when nothing spread.
+                return; // spreading suppresses spawning this tick
             }
         }
+        // Dark gate already passed above; hand off to the spawn pipeline.
+        SpawnService.tryLoamSpawn(level, pos, random);
     }
 
     @Override
