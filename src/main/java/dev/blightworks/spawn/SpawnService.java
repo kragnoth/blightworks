@@ -44,7 +44,8 @@ public final class SpawnService {
      */
     public static void tryLoamSpawn(ServerLevel level, BlockPos loamPos, RandomSource random) {
         // 1. toggle
-        if (!BlightConfig.SPAWNING_ENABLED.get() || level.getDifficulty() == Difficulty.PEACEFUL) {
+        if (!BlightConfig.SPAWNING_ENABLED.get() || level.getDifficulty() == Difficulty.PEACEFUL
+                || BlightConfig.isDimensionBlacklisted(level)) {
             return;
         }
         // 4. spawn space: the block above and the one above that must be free (collision-free, no fluid).

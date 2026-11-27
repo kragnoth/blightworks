@@ -51,6 +51,9 @@ public final class BlightService {
     public static void markLoose(Mob mob, ServerLevel level) {
         long deadline = level.getGameTime() + BlightConfig.LOOSE_LIFETIME_TICKS.get();
         mob.setData(ModAttachments.BLIGHTED.get(), new BlightData(false, deadline));
+        // Persistent mobs are skipped by vanilla's mob-cap count and far-away despawn, so loam farms do not
+        // suppress natural spawns. Our own deadline (swept every second) removes them.
+        mob.setPersistenceRequired();
     }
 
     public static boolean isBlighted(Mob mob) {

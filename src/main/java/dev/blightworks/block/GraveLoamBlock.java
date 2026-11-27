@@ -11,6 +11,9 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.util.BlockSnapshot;
+import net.neoforged.neoforge.event.level.BlockEvent;
 
 /**
  * Grave Loam: spreading dark soil. Never a vanilla spawn platform (isValidSpawn stays false).
@@ -59,7 +62,7 @@ public class GraveLoamBlock extends Block {
         if (state.getValue(DECAY) >= MAX_DECAY) {
             return;
         }
-        if (!BlightConfig.SPREAD_ENABLED.get()) {
+        if (!BlightConfig.SPREAD_ENABLED.get() || BlightConfig.isDimensionBlacklisted(level)) {
             return;
         }
         // Dark gate: one light read.
@@ -78,7 +81,7 @@ public class GraveLoamBlock extends Block {
 
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (state.getValue(DECAY) >= MAX_DECAY) {
+        if (state.getValue(DECAY) >= MAX_DECAY || BlightConfig.isDimensionBlacklisted(level)) {
             return;
         }
         // Burst: 3 wide, 5 tall, 3 deep around this block. Light is ignored on this path.
@@ -106,11 +109,29 @@ public class GraveLoamBlock extends Block {
         }
         // Immutable copy: the caller's pos may be a shared mutable.
         BlockPos immutable = target.immutable();
+        if (!isSpreadAllowed(level, immutable)) {
+            return false;
+        }
         level.setBlockAndUpdate(immutable, defaultBlockState().setValue(DECAY, decay));
         if (burst) {
             level.scheduleTick(immutable, this, 2 + random.nextInt(9)); // 2..10 ticks
         }
         return true;
+    }
+
+    /**
+     * Claim/protection hook: post a place event with no entity, as for other automated block changes.
+     * A claim mod that cancels it stops the spread. Cost is one event post per conversion.
+     */
+    private static boolean isSpreadAllowed(ServerLevel level, BlockPos target) {
+        if (!BlightConfig.RESPECT_PROTECTION.get()) {
+            return true;
+        }
+        BlockSnapshot snapshot = BlockSnapshot.create(level.dimension(), level, target);
+        BlockEvent.EntityPlaceEvent event =
+                new BlockEvent.EntityPlaceEvent(snapshot, level.getBlockState(target.below()), null);
+        NeoForge.EVENT_BUS.post(event);
+        return !event.isCanceled();
     }
 
     /** Lowest decay among Grave Loam in the 3x3x3 cube, plus 1 or 2. No loam nearby yields 16+ (rejected). */

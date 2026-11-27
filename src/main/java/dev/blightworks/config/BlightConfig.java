@@ -1,6 +1,12 @@
 package dev.blightworks.config;
 
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.neoforged.neoforge.common.ModConfigSpec;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 /** Server config. Witherbile drop chance (Stage 1) Grave Loam spread (2), spawning (3a) and blight (3b) settings. */
 public final class BlightConfig {
@@ -15,6 +21,8 @@ public final class BlightConfig {
     public static final ModConfigSpec.DoubleValue BONUS_STRENGTH;
     public static final ModConfigSpec.DoubleValue BONUS_SPEED;
     public static final ModConfigSpec.IntValue LOOSE_LIFETIME_TICKS;
+    public static final ModConfigSpec.BooleanValue RESPECT_PROTECTION;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> DIMENSION_BLACKLIST;
     public static final ModConfigSpec.IntValue LIGHT_GATE;
 
     static {
@@ -38,8 +46,15 @@ public final class BlightConfig {
                 .comment("Horizontal radius for the nearby-mob count.")
                 .defineInRange("localRadius", 8.0D, 1.0D, 64.0D);
         MAX_TOTAL_LOOSE_MOBS = b
-                .comment("Max loose blighted mobs per dimension.")
-                .defineInRange("maxTotalLooseMobs", 200, 0, 5000);
+                .comment("Safety valve: max loose blighted mobs per dimension, shared by every farm. The per-area cap (maxLooseMobs) is the real limit; keep this high so one big farm cannot starve others.")
+                .defineInRange("maxTotalLooseMobs", 1000, 0, 20000);
+        RESPECT_PROTECTION = b
+                .comment("Before each spread conversion, post NeoForge's BlockEvent.EntityPlaceEvent (no entity) so claim/protection mods that cancel it can stop loam creeping onto protected land. Turn off if another mod misbehaves on a null-entity place event.")
+                .define("respectProtection", true);
+        DIMENSION_BLACKLIST = b
+                .comment("Dimension ids where Grave Loam is inert: no spread and no spawning (Witherbile can still convert blocks). Example: [\"minecraft:the_end\"]. Empty by default.")
+                .defineListAllowEmpty("dimensionBlacklist", List.of(), () -> "minecraft:the_end",
+                        o -> o instanceof String str && ResourceLocation.tryParse(str) != null);
         LIGHT_GATE = b
                 .comment("Slow spread only runs when the light level above the block is at or below this.")
                 .defineInRange("lightGate", 4, 0, 15);
@@ -54,6 +69,22 @@ public final class BlightConfig {
                 .defineInRange("looseLifetimeTicks", 600, 20, 1_000_000);
         b.pop();
         SPEC = b.build();
+    }
+
+    private static List<? extends String> dimSource = null;
+    private static Set<String> dimSet = Set.of();
+
+    /** True if Grave Loam must do nothing in this dimension. Empty list (the default) costs one isEmpty() check. */
+    public static boolean isDimensionBlacklisted(ServerLevel level) {
+        List<? extends String> current = DIMENSION_BLACKLIST.get();
+        if (current.isEmpty()) {
+            return false;
+        }
+        if (current != dimSource) { // ConfigValue returns the same list object until the config reloads
+            dimSet = new HashSet<>(current);
+            dimSource = current;
+        }
+        return dimSet.contains(level.dimension().location().toString());
     }
 
     private BlightConfig() {}
