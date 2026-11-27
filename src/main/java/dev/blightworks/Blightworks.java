@@ -1,0 +1,25 @@
+package dev.blightworks;
+
+import dev.blightworks.config.BlightConfig;
+import dev.blightworks.event.WitherbileDrops;
+import dev.blightworks.registry.ModBlocks;
+import dev.blightworks.registry.ModCreativeTabs;
+import dev.blightworks.registry.ModItems;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.common.NeoForge;
+
+@Mod(Blightworks.MODID)
+public class Blightworks {
+    public static final String MODID = "blightworks";
+
+    public Blightworks(IEventBus modBus, ModContainer container) {
+        ModBlocks.BLOCKS.register(modBus);
+        ModItems.ITEMS.register(modBus);
+        ModCreativeTabs.TABS.register(modBus);
+        container.registerConfig(ModConfig.Type.SERVER, BlightConfig.SPEC);
+        NeoForge.EVENT_BUS.addListener(WitherbileDrops::onLivingDrops);
+    }
+}
