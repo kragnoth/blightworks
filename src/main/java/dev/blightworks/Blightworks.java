@@ -1,9 +1,12 @@
 package dev.blightworks;
 
 import dev.blightworks.blight.BlightService;
+import com.mojang.logging.LogUtils;
+import dev.blightworks.compat.CreateProbe;
 import dev.blightworks.config.BlightConfig;
 import dev.blightworks.event.WitherbileDrops;
 import dev.blightworks.registry.ModAttachments;
+import dev.blightworks.registry.ModBlockEntities;
 import dev.blightworks.registry.ModBlocks;
 import dev.blightworks.registry.ModCreativeTabs;
 import dev.blightworks.registry.ModItems;
@@ -20,6 +23,7 @@ public class Blightworks {
     public Blightworks(IEventBus modBus, ModContainer container) {
         ModAttachments.ATTACHMENTS.register(modBus);
         ModBlocks.BLOCKS.register(modBus);
+        ModBlockEntities.BLOCK_ENTITIES.register(modBus);
         ModItems.ITEMS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
         container.registerConfig(ModConfig.Type.SERVER, BlightConfig.SPEC);
@@ -28,5 +32,10 @@ public class Blightworks {
         NeoForge.EVENT_BUS.addListener(BlightService::onLeave);
         NeoForge.EVENT_BUS.addListener(BlightService::onLevelTick);
         NeoForge.EVENT_BUS.addListener(BlightService::onServerStopped);
+        try {
+            LogUtils.getLogger().info("Blightworks: Create classes resolved: {}", CreateProbe.describe());
+        } catch (Throwable t) {
+            LogUtils.getLogger().warn("Blightworks: Create probe failed (wrong Create version?)", t);
+        }
     }
 }

@@ -24,6 +24,10 @@ public final class BlightConfig {
     public static final ModConfigSpec.BooleanValue RESPECT_PROTECTION;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> DIMENSION_BLACKLIST;
     public static final ModConfigSpec.IntValue LIGHT_GATE;
+    public static final ModConfigSpec.DoubleValue BELT_TEST_SPEED;
+    public static final ModConfigSpec.IntValue BELT_MAX_LENGTH;
+    public static final ModConfigSpec.BooleanValue BELT_PUSH_PLAYERS;
+    public static final ModConfigSpec.BooleanValue BELT_PUSH_ITEMS;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -68,7 +72,34 @@ public final class BlightConfig {
         LOOSE_LIFETIME_TICKS = b.comment("Lifetime of loose blighted mobs in ticks (600 = 30 s). Belt cargo has none.")
                 .defineInRange("looseLifetimeTicks", 600, 20, 1_000_000);
         b.pop();
+        b.push("belt");
+        BELT_TEST_SPEED = b
+                .comment("Stage 5a only: fixed Cogtread Belt speed in blocks per tick (0.1 = 2 blocks/s, negative reverses). Replaced by RPM-driven speed in Stage 6.")
+                .defineInRange("testSpeed", 0.1D, -1.0D, 1.0D);
+        BELT_MAX_LENGTH = b
+                .comment("Max segments counted back to a belt line's start. Segments farther than this from the start do not carry entities.")
+                .defineInRange("maxLength", 64, 1, 512);
+        BELT_PUSH_PLAYERS = b.comment("Belts carry players (not while sneaking or flying).").define("pushPlayers", true);
+        BELT_PUSH_ITEMS = b.comment("Belts carry dropped items.").define("pushItems", true);
+        b.pop();
         SPEC = b.build();
+    }
+
+    // Belt accessors are safe to call before the SERVER config has loaded (client before sync): they fall back to defaults.
+    public static double beltTestSpeed() {
+        return SPEC.isLoaded() ? BELT_TEST_SPEED.get() : 0.1D;
+    }
+
+    public static int beltMaxLength() {
+        return SPEC.isLoaded() ? BELT_MAX_LENGTH.get() : 64;
+    }
+
+    public static boolean beltPushPlayers() {
+        return !SPEC.isLoaded() || BELT_PUSH_PLAYERS.get();
+    }
+
+    public static boolean beltPushItems() {
+        return !SPEC.isLoaded() || BELT_PUSH_ITEMS.get();
     }
 
     private static List<? extends String> dimSource = null;

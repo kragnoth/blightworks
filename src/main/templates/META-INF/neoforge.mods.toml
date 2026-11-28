@@ -23,10 +23,9 @@ versionRange = "${minecraft_version_range}"
 ordering = "NONE"
 side = "BOTH"
 
-# Stage 2 adds Create as a required dependency:
-# [[dependencies.${mod_id}]]
-# modId = "create"
-# type = "required"
-# versionRange = "[6.0.11,)"
-# ordering = "AFTER"
-# side = "BOTH"
+[[dependencies.${mod_id}]]
+modId = "create"
+type = "required"
+versionRange = "${create_version_range}"
+ordering = "AFTER"
+side = "BOTH"

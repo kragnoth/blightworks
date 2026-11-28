@@ -53,11 +53,25 @@ neoForge {
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 repositories {
-    // Stage 2 will add: maven { url = 'https://maven.createmod.net' } and the Create/Flywheel/Ponder/Registrate repos.
+    maven { url = 'https://maven.createmod.net' }                 // Ponder, Flywheel (as in Create's build.gradle)
+    maven { url = 'https://maven.ithundxr.dev/snapshots' }        // Registrate
+    // NeoForge config api port, needed by Ponder (as in Create's build.gradle)
+    maven { url = 'https://raw.githubusercontent.com/Fuzss/modresources/main/maven' }
+}
+
+// Create itself comes from a local jar so no Maven build-number suffix has to be guessed:
+// copy create-1.21.1-${create_version}.jar from your game's mods folder into libs/ (see libs/README.txt).
+def createJars = fileTree(dir: 'libs', include: ['create-*.jar'])
+if (createJars.isEmpty()) {
+    throw new GradleException("Stage 4 needs Create on the compile classpath: copy create-1.21.1-${create_version}.jar into ${file('libs')} (see libs/README.txt).")
 }
 
 dependencies {
-    // Stage 2 adds Create (compileOnly + runtime). Stage 1 is vanilla + NeoForge only.
+    // Compile-only: Create is a runtime mod in the game, not bundled. Dependencies below mirror Create 6.0.10's own build.gradle.
+    compileOnly createJars
+    compileOnly "dev.engine-room.flywheel:flywheel-neoforge-api-${minecraft_version}:${flywheel_version}"
+    compileOnly "com.tterrag.registrate:Registrate:${registrate_version}"
+    compileOnly "net.createmod.ponder:ponder-neoforge:${ponder_version}+mc${minecraft_version}"
 }
 
 var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
@@ -66,6 +80,7 @@ var generateModMetadata = tasks.register('generateModMetadata', ProcessResources
             minecraft_version_range: minecraft_version_range,
             neo_version            : neo_version,
             neo_version_range      : neo_version_range,
+            create_version_range   : create_version_range,
             loader_version_range   : loader_version_range,
             mod_id                 : mod_id,
             mod_name               : mod_name,

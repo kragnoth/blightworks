@@ -9,7 +9,7 @@ Load these together in a fresh coding context:
 1. **This document**, the design.
 2. **`cursed-evil-behavior-spec.md`**, the clean-room behavioral spec of the legacy mod this grows out of (Drop of Evil + Cursed Earth). Where this document says "legacy", that file has exact mechanics, constants and defects (D1-D8). This mod is a **clean break**: new ids, new names, no migration.
 3. **NeoForge 1.21.1 source** and **decompiled Minecraft 1.21.1** (names under `net.minecraft`).
-4. **Create's source for Minecraft 1.21.1 / NeoForge (6.0.x line)**. *Not yet provided or verified.* Every Create API named below is a lookup pointer, not a confirmed signature.
+4. **Create 6.0.10 source for Minecraft 1.21.1 / NeoForge** (supplied; the target branch). API names below were checked against it and diffed against 6.0.10 for the files used.
 
 **Tags**
 - **[USER]**: decided by the person commissioning the mod.
@@ -55,7 +55,7 @@ Works in the Overworld and other dimensions with normal biome monster pools, not
 | 6 | Death Silo | Loot + XP storage |
 | 7 | Summoning Engine (Witherbile as ingredient) | Boosted spawn rate |
 
-Working recipes [DEFAULT, tuned in playtest]; all ingredients exist in Create 6.0.11:
+Working recipes [DEFAULT, tuned in playtest]; all ingredients exist in Create 6.0.10:
 - **Cogtread Belt (x4):** 2 brass sheets + 1 iron sheet + 1 andesite alloy, shaped as a flat strip.
 - **Grinder Head:** Mechanical Saw + brass casing + 2 brass sheets.
 - **Summoning Engine:** brass casing + precision mechanism + piston + 1 Witherbile.
@@ -84,7 +84,7 @@ Keeps legacy mechanics: `decay` 0..15 blockstate, random ticking, darkness gate 
 5. No server-side particles; client `animateTick` smoke only, as legacy.
 
 ### 4.3 Cogtread Belt (block): the powered mob conveyor [USER]
-A low-profile tread conveyor modeled on Create's own belt architecture (read from Create 6.0.11), so it plugs into Create's kinetic network, wrench, goggles and stress overlay with no special handling.
+A low-profile tread conveyor modeled on Create's own belt architecture (read from Create 6.0.10), so it plugs into Create's kinetic network, wrench, goggles and stress overlay with no special handling.
 
 - **Kinetic structure (mirror `BeltBlock` / `BeltBlockEntity`):** each segment is a kinetic block entity; segments of one line share rotation at a 1:1 ratio through `propagateRotationTo` (same controller → ratio 1). Only the **controller** segment applies stress and moves passengers; other segments return early from `tick()`. The rotation axis is perpendicular to `facing`.
 - **Power input:** the first segment of a line carries a small **drive stub** (the equivalent of Create's belt pulley, via `hasShaftTowards`) that accepts shafts and cogs on its sides. There is no separate Belt Drive Unit.
@@ -109,7 +109,7 @@ Placed at the end of a belt line facing the incoming belt; spinning blade array 
 - **Damage scales with |RPM|:** `dps = |RPM| x 0.15` (64 RPM ≈ 9.6 hp/s), applied every 5-10 ticks with invulnerability-frame handling; configurable. Stress impact scales with RPM.
 - **Hit volume:** default 1 wide x 2 tall x 1 deep in front of the head. Dedicated data-driven damage type `blightworks:grinder`.
 - **Kill credit [USER]:** a NeoForge `FakePlayer` (`FakePlayerFactory`) is set as the attacker via `setLastHurtByPlayer`, so "killed by player" loot, XP and player-only drops occur; looting level default 0.
-- **Shared credit hook:** a `LivingIncomingDamageEvent` handler gives the same credit to cargo hurt by Create's saw, drill or crushing wheel damage types. Verified in Create 6.0.11: these deal plain damage with no player credit (saw and drill from `entityInside` when powered, crushing wheel via crush damage), so without the hook their kills drop no XP or player-only loot. Config `grinder.creditCreateKillers`, default true. [VERIFY `lastHurtByPlayerTime` semantics so the credit lasts through the kill]
+- **Shared credit hook:** a `LivingIncomingDamageEvent` handler gives the same credit to cargo hurt by Create's saw, drill or crushing wheel damage types (`create:mechanical_saw`, `create:mechanical_drill`, `create:crush`; keys in `com.simibubi.create.AllDamageTypes`). Verified in Create 6.0.10: these deal plain damage with no player credit (saw and drill from `entityInside` when powered, crushing wheel via crush damage), so without the hook their kills drop no XP or player-only loot. Config `grinder.creditCreateKillers`, default true. [VERIFY `lastHurtByPlayerTime` semantics so the credit lasts through the kill]
 - **Other killers:** Create's Mechanical Saw, Mechanical Drill and Crushing Wheels already work at the belt end with no extra code. More custom killers can come later. [DEFAULT]
 - Unpowered or overstressed → no damage. No damage to players unless config enables it. [DEFAULT]
 
@@ -155,7 +155,7 @@ attempt(level, loamPos):
 
 **Compatibility [USER]:**
 - Spawns are created with spawn type **`SPAWNER`** (1.21.1 `MobSpawnType`) and go through the standard position-check and finalize-spawn events so mob-cap and spawn-control mods (e.g. TorchMaster) can handle them the way they handle spawner spawns, and efficiently ignore them where configured. [VERIFY exact NeoForge event names and how TorchMaster, and similar mods, treat the SPAWNER type]
-- Natural-spawn mob caps are untouched, since these are not natural spawns.
+- **Correction (found in Stage 3c):** vanilla `NaturalSpawner.createState` counts every non-persistent mob against the monster cap regardless of spawn type, so SPAWNER-type spawns do NOT bypass natural caps. Loose blighted mobs are therefore marked persistent (`setPersistenceRequired`), which makes the cap and far-away despawn skip them; the mod's own deadline still removes them.
 
 **Awkward mobs [USER]:** off by default via `#blightworks:grave_loam_blacklist`. Default contents [DEFAULT, confirm]: slime, magma cube, enderman, and any mob whose behavior depends on AI to function. Future soil variants will opt specific spawn types back in.
 
@@ -178,7 +178,7 @@ Death Silo: picks up nearby items and orbs (low-frequency vacuum, ~10 ticks), or
 
 ### 6.1 Power and stress [USER]
 - Cogtread Belt (controller segment), Grinder Head and Summoning Engine are Create kinetic consumers. **Grave Loam is not kinetic.** [USER] The Summoning Engine is how rotation affects the loam.
-- Stress impacts are registered through `BlockStressValues.IMPACTS` (addon-facing; `CStress.setImpact` rejects non-Create blocks). [verified in Create 6.0.11]
+- Stress impacts are registered through `BlockStressValues.IMPACTS` (addon-facing; `CStress.setImpact` rejects non-Create blocks). [verified in Create 6.0.10]
 - Relative impacts [DEFAULT]: Belt low (controller only, scales with length); Grinder medium-high (scales with RPM); Summoning Engine high. Tune against Create's saw/press/mixer.
 
 ## 7. Theme, art and audio [USER direction; details DEFAULT]
@@ -327,3 +327,13 @@ data/: tags, loot tables, recipes, damage_type, GLM
 8. Compat: TorchMaster-style spawn-control mod treats spawns as spawner-type; Create wrench actions; protection-mod placement events.
 9. Persistence: save/load with cargo on belts, partial silo contents, partially charged XP remainder.
 10. Performance: 200 loose + cargo mobs on a line, 5 engines, 2000 loam blocks; server MSPT comparable to or better than legacy at the same mob count.
+
+## 15. As-built notes (through v0.5.0)
+
+- Package is `dev.blightworks`. Entry class `Blightworks`; services `BlightService`, `SpawnService`; attachment `blightworks:blighted` holds `BlightData(cargo, deadline)` (not yet synced to clients).
+- Extra config beyond §8: `soil.spreadEnabled`, `soil.respectProtection` (posts a null-entity `BlockEvent.EntityPlaceEvent` before each spread), `soil.dimensionBlacklist` (empty by default), `blight.bonusEnabled`, and `soil.maxTotalLooseMobs` default 1000.
+- Loose-mob roster is a flat per-dimension set (not chunk buckets); the per-area cap scans it linearly.
+- Tag `#blightworks:spawn_space_ok` lists blocks that count as free spawn space despite a collision shape (belts later); spawn Y is raised by that block's collision top.
+- Jockeys are intentionally left as vanilla; Witherbile does not work on existing loam; decay-15 blocks skip ticking.
+- Stage 4 adds Create 6.0.10 as a required dependency (local jar in `libs/`; verified building and loading).
+- Stage 5a: the Cogtread Belt is a plain `Block` + `BlockEntity` (not kinetic yet). `facing` + `drive` blockstate; the segment with `drive=true` is the controller; a fixed `belt.testSpeed` replaces RPM until Stage 6. No separate belt network manager: the controller is found by walking back along the line. The belt is listed in `#blightworks:spawn_space_ok`.

@@ -15,6 +15,8 @@ public final class ModItems {
 
     public static final DeferredItem<BlockItem> GRAVE_LOAM = ITEMS.registerSimpleBlockItem(
             ModBlocks.GRAVE_LOAM, new Item.Properties());
+    public static final DeferredItem<BlockItem> COGTREAD_BELT = ITEMS.registerSimpleBlockItem(
+            ModBlocks.COGTREAD_BELT, new Item.Properties());
 
     private ModItems() {}
 }

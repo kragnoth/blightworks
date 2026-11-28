@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,drive=false": {
+      "model": "blightworks:block/cogtread_belt"
+    },
+    "facing=east,drive=false": {
+      "model": "blightworks:block/cogtread_belt",
+      "y": 90
+    },
+    "facing=south,drive=false": {
+      "model": "blightworks:block/cogtread_belt",
+      "y": 180
+    },
+    "facing=west,drive=false": {
+      "model": "blightworks:block/cogtread_belt",
+      "y": 270
+    },
+    "facing=north,drive=true": {
+      "model": "blightworks:block/cogtread_belt_drive"
+    },
+    "facing=east,drive=true": {
+      "model": "blightworks:block/cogtread_belt_drive",
+      "y": 90
+    },
+    "facing=south,drive=true": {
+      "model": "blightworks:block/cogtread_belt_drive",
+      "y": 180
+    },
+    "facing=west,drive=true": {
+      "model": "blightworks:block/cogtread_belt_drive",
+      "y": 270
+    }
+  }
+}

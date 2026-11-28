@@ -19,6 +19,7 @@ public final class ModCreativeTabs {
                     .displayItems((params, output) -> {
                         output.accept(ModItems.WITHERBILE.get());
                         output.accept(ModItems.GRAVE_LOAM.get());
+                        output.accept(ModItems.COGTREAD_BELT.get());
                     })
                     .build());
 
