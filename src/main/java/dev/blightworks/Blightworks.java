@@ -2,6 +2,7 @@ package dev.blightworks;
 
 import dev.blightworks.blight.BlightService;
 import com.mojang.logging.LogUtils;
+import dev.blightworks.client.ClientSetup;
 import dev.blightworks.compat.CreateProbe;
 import dev.blightworks.config.BlightConfig;
 import dev.blightworks.event.WitherbileDrops;
@@ -10,10 +11,12 @@ import dev.blightworks.registry.ModBlockEntities;
 import dev.blightworks.registry.ModBlocks;
 import dev.blightworks.registry.ModCreativeTabs;
 import dev.blightworks.registry.ModItems;
+import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge;
 
 @Mod(Blightworks.MODID)
@@ -26,6 +29,9 @@ public class Blightworks {
         ModBlockEntities.BLOCK_ENTITIES.register(modBus);
         ModItems.ITEMS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
+        if (FMLEnvironment.dist == Dist.CLIENT) {
+            modBus.addListener(ClientSetup::onClientSetup);
+        }
         container.registerConfig(ModConfig.Type.SERVER, BlightConfig.SPEC);
         NeoForge.EVENT_BUS.addListener(WitherbileDrops::onLivingDrops);
         NeoForge.EVENT_BUS.addListener(BlightService::onJoin);

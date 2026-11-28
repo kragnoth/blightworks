@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "axis=x": { "model": "blightworks:block/low_belt_body" },
+    "axis=z": { "model": "blightworks:block/low_belt_body", "y": 90 }
+  }
+}

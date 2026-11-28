@@ -5,7 +5,76 @@ Legacy mechanics reference: `docs/design/cursed-evil-behavior-spec.md`. `cursed-
 Working rule: each stage is small, ends with a zip, and stops to ask permission before the next one.
 Bump `mod_version` in `gradle.properties` on any major change.
 
-## Current: Stage 5a DONE (v0.6.0), not yet built
+## Current: v0.9.3 (6c follow-up, user request): shaft end blocks are belts too, not yet built
+User confirmed v0.9.1 built and the belt works; asked that the kinetic delivery blocks (Low Shaft, Low Shaft with Gear) also carry mobs and show the belt on top plus a front/back cap depending on orientation, because mobs come to rest on them.
+- `block/low/BeltCarrier` (+`BeltCarrying` interface) now holds all carrying logic (registration from entityInside/updateEntityAfterFallOn, tick-time movement, Create's movement-facing rule, double-move guard). `LowBeltBlockEntity`, `LowShaftBlockEntity`, `LowGearBlockEntity` implement `BeltCarrying` and call `carrier.tick(level, pos, getSpeed(), travelAxis)` from `tick()`; travel axis of an end block = `LowBeltBlockEntity.endTravelAxis(state)` (Low Shaft: perpendicular to its axle; Low Gear: its `axis`). Speed sign comes from the end block's own `getSpeed()`, which equals the segments' (link ratio 1).
+- Models: Low Shaft / Low Gear blockstates now use `low_belt_body` (casing 0..5/16, same as segments) so the belt top at 8/16 does not z-fight with the casing; collision shapes stay 8/16. Item models still show the old 8/16 casing.
+- `client/visual/BeltTopInstances`: Create's top run via `ScrollInstance` on the end blocks. Per side along the travel axis with no `LowBeltBlock` neighbour on that axis it uses Create's `BELT_START` (rounded front cap, rotated so the cap faces that side; START with facing F has its cap on the side opposite F, derived from Create's BeltVisual); belts on both sides -> `BELT_MIDDLE`; belts on neither -> two START pieces back to back. The visuals implement `SimpleTickableVisual` and check the two neighbours every tick, rebuilding only when that changes.
+- VERIFY in game: cap on the correct (outer) side; no z-fighting where the two START pieces overlap; cap overhang 1px under the block (cap spans y 4..12 minus 5/16 drop); mobs ride the end blocks in the same direction as segments and stop at the last block.
+
+## Previous: Stage 6c DONE (v0.9.1; v0.9.0 failed to compile: SmartBlockEntity.setRemoved() is final, now overrides remove()), not yet built: the half-slab belt carries entities
+**First action next session: ask for the build result of v0.9.0, the 6c test results, and the v0.8.1 spawning result.**
+- No controller: every `LowBeltBlockEntity` segment moves its own passengers in `tick()` (KineticBlockEntity.tick is public, SmartBlockEntity ticker already runs it; both sides). `LowBeltBlock.entityInside` / `updateEntityAfterFallOn` only register the entity (`addPassenger`), because `move()` re-enters `entityInside`. Passengers lapse after 2 ticks without contact; new ones queue in `pending` while iterating.
+- Speed = `getSpeed() / 480` blocks per tick (Create's formula). Direction = Create's `getMovementFacing` rule: axis of `facing`, sign from speed sign XOR (axis == X); the facing's own sign does not matter. Scroll visual (6b) copies Create's BeltVisual so it should match; REPORT if the tread scrolls opposite to how mobs move.
+- Segment-border double move guard: static synchronized `WeakHashMap<Entity, Long>` of the last game tick an entity was moved by any segment.
+- Same rules as 5a: entity must be above belt top (y >= pos.y + 0.4), within 0.75 of the centre line, nudged to the centre line unless steering, Slowness II (10 ticks) on non-player mobs as the temporary "lock" (Stage 5b replaces it with NoAI cargo), players not when sneaking/flying, items and players per config (`CogtreadBeltBlock.canTransport`).
+- The old 1/16 Cogtread Belt is STILL there (fixed test speed) so nothing was deleted; remove it after the user confirms the new belt works.
+- Test: power the chain, put a mob/item on a segment (or let loam spawn mobs on it): it should move at ~speed/480 blocks per tick (e.g. 64 RPM is about 0.13 blocks/tick) and reverse when the source reverses; at the end it rests on the shaft casing. Mobs on a segment border should not move twice as fast.
+- Gaps: no entity-vs-entity blocking, no grinder at the end, no stress impact, cargo state (5b) still missing; belt only moves entities standing on a segment (the end shaft casings do not move them).
+
+## Previous: v0.8.1 patch on 6b: spawning onto half-slab belts (user: belts over loam did not spawn mobs)
+Causes found in code: (1) `#blightworks:spawn_space_ok` listed only the old 1/16 belt, so loam under `low_belt` / `low_shaft` / `low_gear` counted as blocked; now all four are listed (spawn Y = collision top, 8/16 for the half-slab). (2) `GraveLoamBlock.randomTick` returned at decay 15 before reaching the spawn call, so edge loam never spawned; now max-decay loam skips only spreading and still spawns (spreading disabled by config also still spawns). Dark gate unchanged: needs raw light at the block above the loam <= `soil.lightGate` (4), i.e. night or covered; belts report light 0 so they do not block the gate.
+Test: stand near loam with belts on it at night (or under a roof); mobs should appear on the belt top, up to `soil.maxLooseMobs` (10) within 8 blocks. If still nothing: tell me the time of day, whether the loam is under open sky, and its decay (F3 look-at). Mobs are still loose (keep AI) until Stage 5b/6c make them cargo.
+
+## Previous: Stage 6b DONE (v0.8.0), not yet built
+Half-slab belt segments plus a two-click connector between low shaft ends. Segments are kinetic and show Create's scrolling top belt; they do NOT carry entities yet (6c). **First action next session: ask for the build result of v0.8.0 and the 6b test results; 6a (v0.7.1) built and its blocks render correctly.**
+
+### Stage 6b behavior
+- `block/low/LowBeltBlock` (+`LowBeltBlockEntity extends KineticBlockEntity`): `facing` = travel direction, 8/16 tall shape (1..15 wide), model = andesite casing body 0..5/16 (`low_belt_body.json`, reuses `create:block/andesite_casing`). Pulley axis (IRotate) = facing.getClockWise().getAxis(). Drops/clones the connector item. No stress impact yet.
+- Rotation chain: end shaft - segments - end shaft. `LowBeltBlockEntity.link(from, to, diff)` returns 1 for horizontal neighbours along the travel axis when at least one is a belt and both accept that axis (belt: its facing axis; Low Shaft: axis perpendicular to its shaft axis; Low Gear: its `axis`). `propagateRotationTo` of belt, Low Shaft and Low Gear BEs all call it (Create's propagator evaluates both directions).
+- `client/visual/LowBeltVisual`: Flywheel `ScrollInstance` on `AllPartialModels.BELT_MIDDLE` (top run only) with `AllSpriteShifts.BELT`, lowered 5/16 so the top is at 8/16; orientation/scroll sign copied from Create's `BeltVisual` horizontal case. No bottom run (casing cheat).
+- `item/LowBeltConnectorItem` (`low_belt_connector`, texture `create:item/belt_connector`): use on a Low Shaft/Gear, then on a second one on the same horizontal line along the travel axis (2..32 apart, blocks between replaceable). Fills the gap with segments facing first -> second; consumes 1 item (not in creative). Sneak-use clears the first click (stored in CUSTOM_DATA). Messages via lang keys `message.blightworks.connector_*`.
+
+### Stage 6b test checklist
+1. Build succeeds (`ScrollInstance` is `content.processing.burner.ScrollInstance`; `AllSpriteShifts`, `BeltVisual` constants).
+2. Two Low Shafts (axles parallel) 4-5 blocks apart on a line across the belt direction, powered one; connector item: click one, then the other; segments appear, top belt scrolls when powered. Low Gear (vertical shaft below) as the drive end should power the chain.
+3. Report: scroll direction vs expectation, any gap/overlap at the shaft casing (belt top 8/16 vs casing 8/16), whether the chain gets power from only one end.
+4. Break a middle segment: both halves should keep spinning from their own end only if powered.
+
+### Stage 6b known gaps / VERIFY
+- Direction: the belt's visual direction depends on the source sign (gear flips it); 6c will define travel direction from speed sign.
+- No entity movement, no stress impact, no wrench, no non-Flywheel fallback, belt has no start/end roller art (ends are the shaft casings), item uses Create's connector icon.
+- VERIFY the rotation-link works when only one end is powered and that the 2 ends with opposite signs report a conflict (Create overstress/rotation block) instead of crashing.
+
+## Previous: Stage 6a (v0.7.1), built; v0.7.0 showed missing-texture cubes because the blockstates used `horizontal_axis=` (the real property name is `axis`); fixed in 0.7.1. Re-test the checklist.
+Two casing-clad kinetic blocks on Create 6.0.10, drawn with Create's own models via Flywheel. No belt yet (6b). **First action next session: ask for the `./gradlew build` result of v0.7.0 and the 6a test results (list below); also the v0.6.0 (5a) in-game result is known: it compiled and the belt worked.**
+
+### Stage 6a behavior
+- User decisions: half-slab belt, two new shaft types (plain + with gear), build the vertical-feed ("bevel from below") drive end, casing built in so no second belt is visible, keep the 1/16 Cogtread Belt as a test fixture until the new belt works.
+- `block/low/LowShaftBlock` (+`LowShaftBlockEntity extends SimpleKineticBlockEntity`): `axis` (blockstate key; Create's HORIZONTAL_AXIS) = shaft axis; extends Create's `HorizontalAxisKineticBlock`; 8/16 tall, inset 2px at both axle ends. Behaves like a Create shaft (connects on its two axis faces).
+- `block/low/LowGearBlock` (+`LowGearBlockEntity extends GearboxBlockEntity`): `axis` = belt TRAVEL axis (placer's facing axis), same meaning as the Gearbox axis. Shaft faces = every face whose axis is not the travel axis, EXCEPT UP, so for travel x: N and S axle stubs plus DOWN (a normal vertical Create shaft/cog under it feeds it). Extends Gearbox BE so Create's `RotationPropagator` applies gearbox direction rules.
+- `client/visual/LowShaftVisual`, `LowGearVisual`: Flywheel `RotatingInstance` using `AllPartialModels.SHAFT` / `SHAFT_HALF`, nudged down 4/16 (axle at y=4/16). `LowGearVisual` copies `GearboxVisual` per-face speed rules. Registered in `client/ClientSetup` via `SimpleBlockEntityVisualizer` from `Blightworks` only when `FMLEnvironment.dist == CLIENT` (no annotation subscriber, avoids bus-default ambiguity).
+- Casing model `models/block/low_casing.json` uses `create:block/andesite_casing` (resource packs retexture it); the blockstates rotate it. Items reuse the block model (so they show the casing without the axle).
+- Assets: lang, 2 blockstates, 1 model + 2 item models, 2 loot tables, pickaxe tag. Registered in ModBlocks/ModBlockEntities/ModItems/creative tab.
+
+### Stage 6a test checklist
+1. Build succeeds (Flywheel/Create classes: `RotatingInstance`, `AllInstanceTypes.ROTATING`, `KineticBlockEntityVisual`, `GearboxBlockEntity`, `SimpleKineticBlockEntity`).
+2. Place a Low Shaft between two Create shafts / on a motor line; it spins, the axle shows 2px out of each end at the lower height, and the line carries stress.
+3. Place a Low Gear (face the travel direction), a vertical Create shaft under it, power the shaft: the two side stubs spin; a Low Shaft on a stub continues the rotation. Opposite stubs may turn in opposite visual directions (Gearbox rule); report if the belt direction will matter.
+4. Sneak-wrench/break works; checking the Flywheel off (fallback) case: the axle will NOT render (no BlockEntityRenderer yet).
+
+### Stage 6a known gaps / VERIFY
+- No non-Flywheel fallback renderer; VERIFY the lowered rotation center (nudge) looks right, and that `SHAFT_HALF` orientation matches the Gearbox.
+- Item icons show only the casing. Casing texture is Create's andesite casing everywhere (no visible drive-end gear, by the "cheat").
+- Overhang case (drive end with no block below to hold a vertical shaft) not handled; Create cog interface fallback deferred.
+- `CreateProbe` can be deleted now (first real Create code is in).
+- Stress: neither block has an impact registered (like Create's shaft).
+
+### Next
+6b: half-slab belt segments from Create's belt partial models (0.8 vertical squash or the built-in casing cheat) + two-click connector item between two low shafts; 6c: belt takes over carrying at RPM/480, delete the 1/16 belt; 6d: polish, then 5b.
+
+## Previous: Stage 5a (v0.6.0): compiled, belt worked (user), had no power input
+(old status:)
 Cogtread Belt carries entities at a fixed test speed. **First action next session: ask for the `./gradlew build` result of v0.6.0 and what the in-game test showed (list below), fix any error, then Stage 5b.**
 
 ### Stage 5a behavior
@@ -113,9 +182,9 @@ Server goal: many independent farms must be possible. Decisions from the user ar
 2. [done] Grave Loam behavior: dirt tag, dark-gated slow spread, burst cascade, decay reach.
 3a. [done] Spawn pipeline on bare loam: SPAWNER type, toggle, blacklist, temporary cap.
 3b. [done] Blighted attachment, buffs, 600-tick lifetime, loose-mob roster and caps.
-4. [done, unbuilt] Add Create 6.0.10 dependency (local jar + Flywheel 1.0.6 / Ponder 1.0.82 / Registrate); verify compile only.
-5a. [done, unbuilt] Cogtread Belt, fixed test speed, entity carrying.
+4. [done] Add Create 6.0.10 dependency (local jar + Flywheel 1.0.6 / Ponder 1.0.82 / Registrate); verify compile only.
+5a. [done, built] Cogtread Belt, fixed test speed, entity carrying.
 5b. Cargo state (NoAI, uncounted, sunburn immunity), spawn onto belts as cargo, entity blocking.
-6. Kinetic belt (drive stub, RPM speed, scrolling tread).
+6a. [done, unbuilt] Low Shaft + Low Shaft with Gear. 6b [done, unbuilt] half-slab belt + connector. 6c [done, unbuilt] RPM carrying. 6d polish.
 7. Grinder Head + fake-player kill credit.
 8. Death Silo. 9. Summoning Engine. 10. Art/audio/recipes. 11. Performance pass.

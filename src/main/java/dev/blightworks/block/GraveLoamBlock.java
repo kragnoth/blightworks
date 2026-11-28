@@ -59,14 +59,16 @@ public class GraveLoamBlock extends Block {
 
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (state.getValue(DECAY) >= MAX_DECAY) {
-            return;
-        }
-        if (!BlightConfig.SPREAD_ENABLED.get() || BlightConfig.isDimensionBlacklisted(level)) {
+        if (BlightConfig.isDimensionBlacklisted(level)) {
             return;
         }
         // Dark gate: one light read.
         if (level.getMaxLocalRawBrightness(pos.above()) > BlightConfig.LIGHT_GATE.get()) {
+            return;
+        }
+        // Max-decay (edge) loam no longer spreads, but it STILL spawns (v0.8.1: edge loam used to be inert).
+        if (state.getValue(DECAY) >= MAX_DECAY || !BlightConfig.SPREAD_ENABLED.get()) {
+            SpawnService.tryLoamSpawn(level, pos, random);
             return;
         }
         for (BlockPos sample : BlockPos.randomInCube(random, 4, pos, 2)) {

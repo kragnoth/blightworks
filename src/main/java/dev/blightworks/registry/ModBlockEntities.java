@@ -2,6 +2,9 @@ package dev.blightworks.registry;
 
 import dev.blightworks.Blightworks;
 import dev.blightworks.block.belt.CogtreadBeltBlockEntity;
+import dev.blightworks.block.low.LowBeltBlockEntity;
+import dev.blightworks.block.low.LowGearBlockEntity;
+import dev.blightworks.block.low.LowShaftBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -14,6 +17,21 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CogtreadBeltBlockEntity>> COGTREAD_BELT =
             BLOCK_ENTITIES.register("cogtread_belt",
                     () -> BlockEntityType.Builder.of(CogtreadBeltBlockEntity::new, ModBlocks.COGTREAD_BELT.get())
+                            .build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LowShaftBlockEntity>> LOW_SHAFT =
+            BLOCK_ENTITIES.register("low_shaft",
+                    () -> BlockEntityType.Builder.of(LowShaftBlockEntity::new, ModBlocks.LOW_SHAFT.get())
+                            .build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LowGearBlockEntity>> LOW_GEAR =
+            BLOCK_ENTITIES.register("low_gear",
+                    () -> BlockEntityType.Builder.of(LowGearBlockEntity::new, ModBlocks.LOW_GEAR.get())
+                            .build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LowBeltBlockEntity>> LOW_BELT =
+            BLOCK_ENTITIES.register("low_belt",
+                    () -> BlockEntityType.Builder.of(LowBeltBlockEntity::new, ModBlocks.LOW_BELT.get())
                             .build(null));
 
     private ModBlockEntities() {}

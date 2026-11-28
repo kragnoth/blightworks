@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "blightworks:block/low_belt_body" },
+    "facing=south": { "model": "blightworks:block/low_belt_body" },
+    "facing=east":  { "model": "blightworks:block/low_belt_body", "y": 90 },
+    "facing=west":  { "model": "blightworks:block/low_belt_body", "y": 90 }
+  }
+}

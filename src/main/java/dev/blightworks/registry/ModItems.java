@@ -1,6 +1,7 @@
 package dev.blightworks.registry;
 
 import dev.blightworks.Blightworks;
+import dev.blightworks.item.LowBeltConnectorItem;
 import dev.blightworks.item.WitherbileItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -17,6 +18,14 @@ public final class ModItems {
             ModBlocks.GRAVE_LOAM, new Item.Properties());
     public static final DeferredItem<BlockItem> COGTREAD_BELT = ITEMS.registerSimpleBlockItem(
             ModBlocks.COGTREAD_BELT, new Item.Properties());
+
+    public static final DeferredItem<BlockItem> LOW_SHAFT = ITEMS.registerSimpleBlockItem(
+            ModBlocks.LOW_SHAFT, new Item.Properties());
+    public static final DeferredItem<BlockItem> LOW_GEAR = ITEMS.registerSimpleBlockItem(
+            ModBlocks.LOW_GEAR, new Item.Properties());
+
+    public static final DeferredItem<LowBeltConnectorItem> LOW_BELT_CONNECTOR = ITEMS.registerItem(
+            "low_belt_connector", LowBeltConnectorItem::new, new Item.Properties());
 
     private ModItems() {}
 }

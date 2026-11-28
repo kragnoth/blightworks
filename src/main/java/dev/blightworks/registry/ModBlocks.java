@@ -3,6 +3,9 @@ package dev.blightworks.registry;
 import dev.blightworks.Blightworks;
 import dev.blightworks.block.GraveLoamBlock;
 import dev.blightworks.block.belt.CogtreadBeltBlock;
+import dev.blightworks.block.low.LowBeltBlock;
+import dev.blightworks.block.low.LowGearBlock;
+import dev.blightworks.block.low.LowShaftBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -27,6 +30,33 @@ public final class ModBlocks {
                     .mapColor(MapColor.COLOR_GRAY)
                     .strength(0.5F)
                     .sound(SoundType.METAL)
+                    .noOcclusion());
+
+    public static final DeferredBlock<LowShaftBlock> LOW_SHAFT = BLOCKS.registerBlock(
+            "low_shaft",
+            LowShaftBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .strength(0.8F)
+                    .sound(SoundType.WOOD)
+                    .noOcclusion());
+
+    public static final DeferredBlock<LowGearBlock> LOW_GEAR = BLOCKS.registerBlock(
+            "low_gear",
+            LowGearBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .strength(0.8F)
+                    .sound(SoundType.WOOD)
+                    .noOcclusion());
+
+    public static final DeferredBlock<LowBeltBlock> LOW_BELT = BLOCKS.registerBlock(
+            "low_belt",
+            LowBeltBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE)
+                    .strength(0.8F)
+                    .sound(SoundType.WOOL)
                     .noOcclusion());
 
     private ModBlocks() {}

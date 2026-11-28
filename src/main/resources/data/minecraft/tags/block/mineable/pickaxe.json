@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
-    "blightworks:cogtread_belt"
+    "blightworks:cogtread_belt",
+    "blightworks:low_shaft",
+    "blightworks:low_gear",
+    "blightworks:low_belt"
   ]
 }

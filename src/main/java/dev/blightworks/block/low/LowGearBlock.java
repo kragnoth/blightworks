@@ -1,0 +1,108 @@
+package dev.blightworks.block.low;
+
+import com.simibubi.create.content.kinetics.base.KineticBlock;
+import com.simibubi.create.foundation.block.IBE;
+import dev.blightworks.registry.ModBlockEntities;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
+import net.minecraft.core.Direction;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+/**
+ * Low Shaft with Gear (Stage 6a): the belt's drive end. A gearbox-style block (Create's own gearbox logic) with
+ * built-in casing, 8/16 tall, whose axle sits at y = 4/16.
+ *
+ * <p>{@code axis} is the belt's TRAVEL axis (the axis the player faces when placing), the same meaning as the axis
+ * of Create's gearbox: shafts exist on every face whose axis is not {@code axis}, except UP. For {@code axis=x} the
+ * axle stubs stick out of the north and south faces (the pulley axle, perpendicular to the belt) and a regular
+ * vertical Create shaft or cogwheel under the block feeds it through the DOWN face. The gear is hidden inside the
+ * casing (the "cheat": no visible bevel pair).
+ */
+public class LowGearBlock extends KineticBlock implements IBE<LowGearBlockEntity> {
+    public static final Property<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
+
+    /** Casing is inset 2px at both ends along the AXLE axis (perpendicular to {@code AXIS}). */
+    private static final VoxelShape SHAPE_TRAVEL_X = Block.box(0.0D, 0.0D, 2.0D, 16.0D, 8.0D, 14.0D);
+    private static final VoxelShape SHAPE_TRAVEL_Z = Block.box(2.0D, 0.0D, 0.0D, 14.0D, 8.0D, 16.0D);
+
+    public LowGearBlock(Properties properties) {
+        super(properties);
+        registerDefaultState(defaultBlockState().setValue(AXIS, Direction.Axis.X));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(AXIS);
+        super.createBlockStateDefinition(builder);
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        return defaultBlockState().setValue(AXIS, context.getHorizontalDirection().getAxis());
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return state.getValue(AXIS) == Direction.Axis.X ? SHAPE_TRAVEL_X : SHAPE_TRAVEL_Z;
+    }
+
+    // ---- IRotate ----
+
+    @Override
+    public boolean hasShaftTowards(LevelReader world, BlockPos pos, BlockState state, Direction face) {
+        return face != Direction.UP && face.getAxis() != state.getValue(AXIS);
+    }
+
+    @Override
+    public Direction.Axis getRotationAxis(BlockState state) {
+        return state.getValue(AXIS);
+    }
+
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rotation) {
+        Direction.Axis axis = state.getValue(AXIS);
+        return state.setValue(AXIS, rotation.rotate(Direction.get(Direction.AxisDirection.POSITIVE, axis)).getAxis());
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, Mirror mirror) {
+        return state;
+    }
+
+
+    // ---- the top of this end block carries entities like a belt segment ----
+
+    @Override
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+        BeltCarrier.onEntityInside(level, pos, entity);
+    }
+
+    @Override
+    public void updateEntityAfterFallOn(BlockGetter level, Entity entity) {
+        super.updateEntityAfterFallOn(level, entity);
+        BeltCarrier.onFallOn(level, entity);
+    }
+
+    @Override
+    public Class<LowGearBlockEntity> getBlockEntityClass() {
+        return LowGearBlockEntity.class;
+    }
+
+    @Override
+    public BlockEntityType<? extends LowGearBlockEntity> getBlockEntityType() {
+        return ModBlockEntities.LOW_GEAR.get();
+    }
+}
