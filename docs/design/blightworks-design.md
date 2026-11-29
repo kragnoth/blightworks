@@ -29,14 +29,14 @@ Load these together in a fresh coding context:
 | Blacklist tag | `#blightworks:grave_loam_blacklist` | `cursed_earth_blacklist` |
 | Creative tab | Blightworks (Witherbile icon) | |
 
-Machines: Cogtread Belt, Grinder Head, Summoning Engine, Death Silo. [DEFAULT names; "blighted" is a suggested term]
+Machines: Low Belt (Low Shaft / Low Shaft with Gear ends + Low Belt Connector), Grinder Head (with built-in kill storage), Summoning Engine. [DEFAULT names; "blighted" is a suggested term]
 
 ## 2. Pillars
 
 1. **Progression is a chain:** Wither Skeleton → Witherbile → Grave Loam → Create brass-tier machines → automated mob farm. [USER]
 2. **Create-native.** All machines are rotation consumers on Create's stress system; Create is a hard dependency. No generators added. [USER]
 3. **Mobs are cargo.** Mobs spawn on belts, are immobilized, and are carried to a kill implement at the belt end. The mobs themselves are never collected or sucked up. [USER]
-4. **Loot behaves like normal loot.** Kills at the belt end produce ordinary items that flow into funnels, belts, hoppers and the Death Silo like any other drops. [USER]
+4. **Loot behaves like normal loot.** Kills at the belt end produce ordinary items that are stored in the killing Grinder Head (overflow drops normally) and leave it through funnels, chutes and hoppers like any inventory. [USER]
 5. **Easy to build, cheap to run.** Belts auto-connect and rotate with the wrench; everything is architected to cost almost nothing per tick. [USER + DEFAULT]
 6. **Look:** brass, copper, riveted iron, soot, steam. A dieselpunk foundry, not a magic circle. [USER]
 7. **Independent identity.** Not an Extra Utilities / Cursed Earth / Touch of Evil replacement; spawning is its own system. [USER]
@@ -49,17 +49,17 @@ Works in the Overworld and other dimensions with normal biome monster pools, not
 |---|---|---|
 | 1 | Kill Wither Skeletons (10%, configurable) for **Witherbile** | Grave Loam |
 | 2 | Use Witherbile on a dirt-type block | Grave Loam patch + cascading spread |
-| 3 | Reach Create **brass tier** | Craft all machines below |
-| 4 | Cogtread Belts (powered through the drive stub) | Mob transport |
-| 5 | Grinder Head | Kill mechanism |
-| 6 | Death Silo | Loot + XP storage |
-| 7 | Summoning Engine (Witherbile as ingredient) | Boosted spawn rate |
+| 3 | Create **andesite tier** (shafts, andesite casing, cogwheel, belt connector) | Low Shaft, Low Shaft with Gear, Low Belt Connector: mob transport |
+| 4 | Create **brass tier** (mechanical saw, brass casing, brass sheets) | Grinder Head: kill mechanism + kill storage |
+| 5 | Summoning Engine (Witherbile as ingredient) | Boosted spawn rate |
 
-Working recipes [DEFAULT, tuned in playtest]; all ingredients exist in Create 6.0.10:
-- **Cogtread Belt (x4):** 2 brass sheets + 1 iron sheet + 1 andesite alloy, shaped as a flat strip.
-- **Grinder Head:** Mechanical Saw + brass casing + 2 brass sheets.
-- **Summoning Engine:** brass casing + precision mechanism + piston + 1 Witherbile.
-- **Death Silo:** Item Vault + brass casing + 4 brass sheets.
+Recipes (as built, v0.16.3, `data/blightworks/recipe/`); all ingredients are Create 6.0.10 items:
+- **Low Shaft (x2):** shaped `SCS`: shaft, andesite casing, shaft.
+- **Low Shaft with Gear:** shapeless: Low Shaft + cogwheel.
+- **Low Belt Connector:** shapeless: Create belt connector + andesite casing.
+- **Grinder Head:** shaped ` W ` / `PCP`: mechanical saw over brass sheet, brass casing, brass sheet.
+- **Summoning Engine (planned):** brass casing + precision mechanism + piston + 1 Witherbile.
+- Witherbile is a drop and Grave Loam comes from Witherbile; neither has a recipe. Low Belt segments are placed by the connector only.
 
 ## 4. Content specification
 
@@ -83,28 +83,16 @@ Keeps legacy mechanics: `decay` 0..15 blockstate, random ticking, darkness gate 
 4. Add to `mineable/shovel`.
 5. No server-side particles; client `animateTick` smoke only, as legacy.
 
-### 4.3 Cogtread Belt (block): the powered mob conveyor [USER]
-A low-profile tread conveyor modeled on Create's own belt architecture (read from Create 6.0.10), so it plugs into Create's kinetic network, wrench, goggles and stress overlay with no special handling.
-
-- **Kinetic structure (mirror `BeltBlock` / `BeltBlockEntity`):** each segment is a kinetic block entity; segments of one line share rotation at a 1:1 ratio through `propagateRotationTo` (same controller → ratio 1). Only the **controller** segment applies stress and moves passengers; other segments return early from `tick()`. The rotation axis is perpendicular to `facing`.
-- **Power input:** the first segment of a line carries a small **drive stub** (the equivalent of Create's belt pulley, via `hasShaftTowards`) that accepts shafts and cogs on its sides. There is no separate Belt Drive Unit.
-- **Speed and direction:** `blocks/tick = RPM / 480` (Create's `getBeltMovementSpeed` formula; divisor configurable). Direction follows the **RPM sign**, as in Create, so gearshifts and reversers work. Unpowered or overstressed → speed 0; mobs just stand (still immobilized).
-- **Stress:** controller-only impact, registered through the addon-facing `BlockStressValues.IMPACTS` registry (`CStress.setImpact` refuses non-Create blocks). Scales with line length. [DEFAULT]
-- **Movement (Create's passenger pattern):** `entityInside` and `updateEntityAfterFallOn` register an entity in the controller's passenger map; each tick the controller moves passengers with `entity.move(MoverType.SELF, v)`, sets on-ground, re-centers toward the belt line, and holds back entities blocked by another entity ahead. Slopes are optional for v1.
-- **Look:** tread/cleat texture in the brass-and-soot palette, scrolled with Create's Flywheel `ScrollInstance` + `SpriteShiftEntry` mechanism (as in `BeltVisual`/`BeltRenderer`), so the surface moves in sync with real RPM, freezes when stopped and reverses with the sign. Provide the renderer fallback as Create does.
-- **Shape:** thin (~1/16 collision) so it reads as a carpet; `noOcclusion`, `lightBlock 0`, not a signal source, not in `#minecraft:prevent_mob_spawning_inside`, not "dangerous". [VERIFY `entityInside` fires reliably for the thin shape; Create's belt uses a different collision shape for passengers]
-- **Placement:** auto-orient to the player's facing; auto-connect visually; controller and start/middle/end part assignment like Create's `initBelt`. Create's wrench (`IWrenchable`) rotates; sneak-wrench dismantles. [USER]
-- **Cargo conversion:** spawning on, or first touching, a belt makes a blighted mob cargo (§5.2): `setNoAi(true)`. Verified in the decompiled source: a NoAI mob skips only `serverAiStep`, so `travel()` still runs, gravity applies and `entityInside` still fires.
-- **Items and players:** belts carry dropped items so loot rides to funnels like on any conveyor; players are pushed too (config to restrict to mobs/items). [DEFAULT]
-- **Tiers:** none; speed comes from RPM.
-- **Belt ends:** an unconnected end stops mobs at the edge (immobilized) unless it faces an open drop. No chutes or vertical transport in v1. [USER]
-
-### 4.4 Belt network (no separate drive unit)
-- A network is a chain of segments sharing one controller; topology is recomputed on placement, removal and wrench, as Create's `BeltBlock.initBelt` does. Max line length configurable (default 64). [DEFAULT]
-- A line is powered through its drive stub only; several lines can be driven from one kinetic network like any Create machines.
+### 4.3 Low Belt: the powered mob conveyor [USER, as built]
+The thin 1/16 Cogtread Belt of the early stages was removed in v0.16.3. The conveyor is a half-slab belt built like Create's:
+- **Ends:** Low Shaft (plain pulley) and Low Shaft with Gear (drive end, fed from a Create shaft or cog below; a rigid axle, both stubs turn the same way). Both are 8/16 tall with Create's belt casing look, axle at 4/16, and carry mobs on top.
+- **Segments:** Low Belt blocks between two ends, placed with the Low Belt Connector (two clicks, ends 1..32 apart). Ends standing side by side are belted directly (Create's length-2 belt, `link_neg`/`link_pos` flags). Rotation passes end - segments - end at ratio 1.
+- **Movement:** Create's rule: `blocks/tick = RPM / 480`, direction from the RPM sign; every segment and end moves its own passengers (no controller); mobs get Slowness II while riding. Players (not sneaking/flying) and items ride too (`belt.pushPlayers`, `belt.pushItems`).
+- **Create parity:** breaking any segment removes the whole belt (one connector back); breaking an end removes the belt(s) on it; connector on a free end extends; wrench on the outer half of a Low Shaft end shortens; shaft arrows extend ends along the axle; contraptions move a whole belt; vanilla pistons cannot move any part. All blocks are blast-proof.
+- **Look:** Create's own belt top run (`BELT_MIDDLE`/`BELT_START`, scrolling) over Create's andesite belt casing; Flywheel visuals with renderer fallbacks.
 
 ### 4.5 Grinder Head (kinetic consumer): kill implement [USER]
-Placed at the end of a belt line facing the incoming belt; spinning blade array (Create-saw-like) in a brass housing.
+As built: a saw-disc drum on a shaft held by two Create-style brackets; mounts on any face, shaft on both axle ends. Damage steps with RPM (2 at 16 RPM to 7 at 256, +0.5 per further 16 RPM), every 10 ticks, to mobs touching the discs. Kills credited to a fake player (XP as Create nuggets, player-only loot); hit mobs do not retaliate (`ignoreGrinderAttacks`). Drops and nuggets go into the head's own storage (§4.7). The bullets below are the original plan.
 
 - **Damage scales with |RPM|:** `dps = |RPM| x 0.15` (64 RPM ≈ 9.6 hp/s), applied every 5-10 ticks with invulnerability-frame handling; configurable. Stress impact scales with RPM.
 - **Hit volume:** default 1 wide x 2 tall x 1 deep in front of the head. Dedicated data-driven damage type `blightworks:grinder`.
@@ -163,19 +151,18 @@ attempt(level, loamPos):
 - **CARGO** (anything touched by a belt): `NoAI`, exempt from natural despawn, **no lifetime**, **not counted in any cap** [USER], immune to sunburn (cancel fire ignition/damage via the appropriate living event) so surface lines do not pre-kill cargo and steal drops. [DEFAULT] [VERIFY event]. Buffs are moot while immobilized.
 - **Bounding cargo:** because cargo is uncounted, the pipeline relies on the **free-space check (step 4)** to stop stacking. Spawning on a belt tile stops while that tile is occupied, so an unpowered or blocked line fills up and then stops, rather than growing without limit. [DEFAULT, decided §12]
 
-### 5.3 Kill → loot → silo
+### 5.3 Kill → loot → storage
 ```
-mob enters Grinder (or other kill implement) volume → damaged each interval by fake-player grinder damage
-mob dies → normal NeoForge drop/XP events; drops are ordinary item entities and XP orbs
-items/orbs continue on belts, into funnels/hoppers/chutes like any normal drops
-Death Silo: picks up nearby items and orbs (low-frequency vacuum, ~10 ticks), orbs → nuggets + remainder bank
+mob touches the Grinder Head discs → damaged each interval by the grinder fake player
+mob dies → drops (LivingDropsEvent, LOW priority) and XP nuggets go into that head's storage
+storage full → the rest drops in the world as normal items
+storage → funnels / chutes / hoppers (extract only), or sneak + empty-hand right-click
 ```
-- **Optional direct routing** (config, default **off**): if a Death Silo is within a configurable radius of the kill, insert drops straight into it and cancel entity creation, to avoid spawning hundreds of item/orb entities. [DEFAULT, deferred to v1.1] [VERIFY event ordering/cancelability in 21.1.x: `LivingDropsEvent`, `LivingExperienceDropEvent`]
 
 ## 6. Systems
 
 ### 6.1 Power and stress [USER]
-- Cogtread Belt (controller segment), Grinder Head and Summoning Engine are Create kinetic consumers. **Grave Loam is not kinetic.** [USER] The Summoning Engine is how rotation affects the loam.
+- Low Belt ends and segments, Grinder Head and Summoning Engine are Create kinetic blocks (the Grinder Head and Summoning Engine carry stress). **Grave Loam is not kinetic.** [USER] The Summoning Engine is how rotation affects the loam.
 - Stress impacts are registered through `BlockStressValues.IMPACTS` (addon-facing; `CStress.setImpact` rejects non-Create blocks). [verified in Create 6.0.10]
 - Relative impacts [DEFAULT]: Belt low (controller only, scales with length); Grinder medium-high (scales with RPM); Summoning Engine high. Tune against Create's saw/press/mixer.
 
@@ -207,9 +194,7 @@ Death Silo: picks up nearby items and orbs (low-frequency vacuum, ~10 ticks), or
 | `engine.radius` | 12 | |
 | `engine.minRPM` | 16 | |
 | `engine.attemptsPerSecondAt64RPM` | 2.0 | respects caps |
-| `silo.slotsPerBlock` | 20 | matches Create's `vaultCapacity` default |
-| `silo.directRouting` | false | v1.1, optional, see §5.3 |
-| `silo.routeRadius` | 6 | only if directRouting |
+| `grinder.storageSlots` | 20 | kill storage per head, = Create's `vaultCapacity` default; 0 = off |
 | `blacklist` tag | slime, magma cube, enderman | `#blightworks:grave_loam_blacklist` |
 
 Cache values in static fields and refresh on `ModConfigEvent.Loading/Reloading`.
@@ -226,7 +211,7 @@ Targets: dormant farms ≈ zero cost; active farms scale with *work done*, not b
 6. **NoAI cargo** skips goal/pathfinding work, a major TPS win.
 7. **Lifetime via deadlines** for loose mobs only, swept in batches every 20 ticks.
 8. **Zero server particle packets.** Smoke/steam/sparks are client-side, driven by the synced attachment and block state.
-9. **Optional direct loot routing** into silos to avoid item/orb entity floods.
+9. **Kill drops go straight into the Grinder Head**, so kills create no item/orb entities until storage is full.
 10. **Render path.** Tint mixin with no per-renderer mutable state; preserve the original alpha for invisible-entity translucency. [VERIFY `LivingEntityRenderer.render` in 1.21.1]
 11. **Kinetic cost.** Follow Create's consumer pattern (update on speed change, not per tick); Grinder only ticks hit logic while powered and a mob is in its volume.
 
@@ -258,16 +243,16 @@ Targets: dormant farms ≈ zero cost; active farms scale with *work done*, not b
 
 ## 12. Decisions and remaining checks
 
-**Settled by you:** soil non-kinetic; vanilla spawn validity off; no daylight burn; cargo has no lifetime and is uncounted; awkward mobs off by default; SPAWNER-type compat approach; fake-player kill credit; no chutes; vault-style growing silo; names; Create-powered Cogtread belts with custom killers.
+**Settled by you:** soil non-kinetic; vanilla spawn validity off; no daylight burn; cargo has no lifetime and is uncounted; awkward mobs off by default; SPAWNER-type compat approach; fake-player kill credit; no chutes; kill storage in the Grinder Head (Death Silo dropped); names; Create-powered half-slab Low Belts with the Grinder Head as killer.
 
 **Settled on suggestion (working answers; revisit any time):**
-1. **Belts:** Create-native kinetic Cogtread (§4.3); no Belt Drive Unit; direction follows RPM sign.
+1. **Belts:** half-slab Low Belt with Low Shaft ends (§4.3); direction follows RPM sign.
 2. **Killers:** Grinder Head for v1, plus the shared kill-credit hook so Create's saw, drill and crushing wheel also work at the belt end. More custom killers later.
 3. **Cargo bounding:** the free-space check on each belt tile is the only limit; no extra cap. Revisit after profiling.
 4. **Spawn toggle:** global `soil.spawningEnabled` plus Summoning Engine redstone; no per-patch control in v1.
 5. **Blacklist default:** slime, magma cube, enderman (future soil variants will opt mobs back in).
-6. **Loot:** normal drops plus the silo vacuum in v1; direct routing deferred to v1.1 (config, off).
-7. **Silo:** slots per block follow Create's `vaultCapacity` (default 20); size limits follow Create's vault connectivity.
+6. **Loot:** stored in the killing Grinder Head; overflow drops normally.
+7. **Storage:** 20 slots per head (Create's `vaultCapacity` default), no GUI, extract-only.
 8. **Recipes:** the §3 list as working defaults, tuned in playtest.
 9. **Term:** "blighted" stays.
 
@@ -276,7 +261,6 @@ Targets: dormant farms ≈ zero cost; active farms scale with *work done*, not b
 - `lastHurtByPlayerTime` semantics for the credit hook.
 - How TorchMaster-style mods treat `SPAWNER`-type spawns in 1.21.1.
 - Whether Grave Loam spreading sees through a belt cell.
-- Silo split/redistribute behavior and vault size limits.
 - Flywheel `ScrollInstance` use from an addon, and the renderer fallback.
 
 ## 13. Suggested module layout
@@ -286,12 +270,11 @@ blightworks/
   BlightworksMod.java
   registry/ (blocks, items, block entities, attachments, creative tab, damage types)
   block/loam/GraveLoamBlock.java             // thin block, delegates to services
-  block/belt/CogtreadBeltBlock(+Entity).java // Create-style kinetic segments, controller
-  block/belt/CogtreadBeltVisual.java         // scrolling tread (+ renderer fallback)
+  block/low/                                 // Low Shaft, Low Shaft with Gear, Low Belt, BeltCarrier, BeltRuns, EndLinks
+  client/visual/ + client/render/            // Flywheel visuals + renderer fallbacks
   event/KillCreditHandler.java               // fake-player credit hook
   block/grinder/GrinderHeadBlock(+Entity).java       // Create kinetic consumer
   block/engine/SummoningEngineBlock(+Entity).java    // Create kinetic consumer
-  block/silo/DeathSilo*.java                 // vault-style growing multiblock + inventory
   item/WitherbileItem.java
   blight/BlightService.java                  // attachment, modifiers, roster, lifetime, cargo state
   spawn/SpawnService.java                    // §5.1 pipeline
@@ -304,9 +287,9 @@ data/: tags, loot tables, recipes, damage_type, GLM
 **Suggested build order (easiest first)**
 1. Project skeleton with Create as a required dependency; dev run.
 2. Witherbile + Grave Loam with fixes; spawn pipeline on bare loam (SPAWNER type, toggle, blacklist).
-3. Cogtread Belt carrying entities (fixed test speed first) → verify mobs spawn on belts above loam and are carried.
+3. Belt carrying entities (done first on a 1/16 test belt, later replaced by the Low Belt).
 4. Cargo state: NoAI, uncounted, sunburn immunity.
-5. Power the belts: drive stub, kinetic network, RPM-driven speed and scrolling tread.
+5. Power the belts: Low Shaft ends, kinetic network, RPM-driven speed and scrolling top run.
 6. Grinder Head + fake-player credit hook + normal drops off the belt end.
 7. Grinder storage (kill drops and nuggets stored in the head, extract-only; replaces the Death Silo).
 8. Summoning Engine.
@@ -321,9 +304,9 @@ data/: tags, loot tables, recipes, damage_type, GLM
 4. Blacklisted mobs never spawn; awkward-mob default list holds.
 5. Grinder at 16/64/256 RPM: dps scales; unpowered does nothing; overstress stops.
 6. Kill credit (Grinder and Create saw/drill/crushing wheel): XP orbs and player-only drops occur; items flow off the belt end into funnels/hoppers like normal drops.
-7. Silo: blocks merge and grow like a vault; intake works; XP orbs → nuggets with remainder banking; funnel/hopper extraction works; breaking a segment splits correctly.
+7. Grinder storage: kill drops and nuggets stored; overflow drops; funnel/chute/hopper extraction; sneak-empty; contents spill on break.
 8. Compat: TorchMaster-style spawn-control mod treats spawns as spawner-type; Create wrench actions; protection-mod placement events.
-9. Persistence: save/load with cargo on belts, partial silo contents, partially charged XP remainder.
+9. Persistence: save/load with cargo on belts, partial grinder storage contents.
 10. Performance: 200 loose + cargo mobs on a line, 5 engines, 2000 loam blocks; server MSPT comparable to or better than legacy at the same mob count.
 
 ## 15. As-built notes (through v0.5.0)
@@ -334,4 +317,4 @@ data/: tags, loot tables, recipes, damage_type, GLM
 - Tag `#blightworks:spawn_space_ok` lists blocks that count as free spawn space despite a collision shape (belts later); spawn Y is raised by that block's collision top.
 - Jockeys are intentionally left as vanilla; Witherbile does not work on existing loam; decay-15 blocks skip ticking.
 - Stage 4 adds Create 6.0.10 as a required dependency (local jar in `libs/`; verified building and loading).
-- Stage 5a: the Cogtread Belt is a plain `Block` + `BlockEntity` (not kinetic yet). `facing` + `drive` blockstate; the segment with `drive=true` is the controller; a fixed `belt.testSpeed` replaces RPM until Stage 6. No separate belt network manager: the controller is found by walking back along the line. The belt is listed in `#blightworks:spawn_space_ok`.
+- (Historical, removed in v0.16.3) Stage 5a: the Cogtread Belt is a plain `Block` + `BlockEntity` (not kinetic yet). `facing` + `drive` blockstate; the segment with `drive=true` is the controller; a fixed `belt.testSpeed` replaces RPM until Stage 6. No separate belt network manager: the controller is found by walking back along the line. The belt is listed in `#blightworks:spawn_space_ok`.

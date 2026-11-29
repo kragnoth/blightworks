@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "create:belt_connector" },
+    { "item": "create:andesite_casing" }
+  ],
+  "result": { "id": "blightworks:low_belt_connector", "count": 1 }
+}

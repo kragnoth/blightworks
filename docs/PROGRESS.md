@@ -5,7 +5,14 @@ Legacy mechanics reference: `docs/design/cursed-evil-behavior-spec.md`. `cursed-
 Working rule: each stage is small, ends with a zip, and stops to ask permission before the next one.
 Bump `mod_version` in `gradle.properties` on any major change.
 
-## Current: v0.16.2 (blast-proof blocks), not yet built
+## Current: v0.16.3 (recipes, Cogtread Belt removed, docs), not yet built
+- Recipes (`data/blightworks/recipe/`): Low Shaft x2 (shaped SCS: shaft, andesite casing, shaft), Low Shaft with Gear (shapeless: Low Shaft + cogwheel), Low Belt Connector (shapeless: belt connector + andesite casing), Grinder Head (shaped " W "/"PCP": mechanical saw, brass sheet, brass casing, brass sheet).
+- The 1/16 Cogtread Belt is gone: block, block entity, item, assets, loot table, tags, lang, and its config (`belt.testSpeed`, `belt.maxLength`). `BeltCarrier.canTransport` now holds the ride rules (`belt.pushPlayers`, `belt.pushItems` kept). Worlds with old Cogtread Belts lose them (missing-registry entries become air).
+- Removed `event/ExplosionGuard` and config `blocks.mobExplosionProof`: they were committed by mistake in v0.16.2 and are redundant with the bedrock blast resistance (turning the option off would not have made blocks breakable).
+- Docs: design doc rewritten for the as-built belt, recipes, grinder storage (§3, §4.3, §4.5, §5.3, config, layout, build order, test plan); README content and recipe table updated.
+- VERIFY: all four recipes in JEI/EMI and the crafting table; old worlds load (Cogtread Belts vanish); belts still carry mobs, items and players.
+
+## Previous: v0.16.2 (blast-proof blocks), not yet built
 - All six blocks (Grave Loam, Cogtread Belt, Low Shaft, Low Shaft with Gear, Low Belt, Grinder Head) have bedrock explosion resistance (3,600,000) and are in `minecraft:wither_immune` and `minecraft:dragon_immune`, so TNT, creepers, withers (body, skulls including blue ones), beds/anchors and the dragon cannot break them. Mining speed unchanged.
 - VERIFY: TNT and a charged creeper next to a belt line and a grinder; a wither in the farm.
 

@@ -2,7 +2,6 @@ package dev.blightworks.registry;
 
 import dev.blightworks.Blightworks;
 import dev.blightworks.block.GraveLoamBlock;
-import dev.blightworks.block.belt.CogtreadBeltBlock;
 import dev.blightworks.block.grinder.GrinderHeadBlock;
 import dev.blightworks.block.low.LowBeltBlock;
 import dev.blightworks.block.low.LowGearBlock;
@@ -34,15 +33,6 @@ public final class ModBlocks {
                     // never a vanilla spawn surface; loam mobs come only from SpawnService (blighted, capped)
                     .isValidSpawn((state, level, pos, type) -> false));
 
-    public static final DeferredBlock<CogtreadBeltBlock> COGTREAD_BELT = BLOCKS.registerBlock(
-            "cogtread_belt",
-            CogtreadBeltBlock::new,
-            BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.COLOR_GRAY)
-                    .strength(0.5F)
-                    .explosionResistance(BLAST_PROOF)
-                    .sound(SoundType.METAL)
-                    .noOcclusion());
 
     public static final DeferredBlock<LowShaftBlock> LOW_SHAFT = BLOCKS.registerBlock(
             "low_shaft",

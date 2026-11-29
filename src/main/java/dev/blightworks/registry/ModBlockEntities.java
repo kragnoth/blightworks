@@ -1,7 +1,6 @@
 package dev.blightworks.registry;
 
 import dev.blightworks.Blightworks;
-import dev.blightworks.block.belt.CogtreadBeltBlockEntity;
 import dev.blightworks.block.grinder.GrinderHeadBlockEntity;
 import dev.blightworks.block.low.LowBeltBlockEntity;
 import dev.blightworks.block.low.LowGearBlockEntity;
@@ -15,10 +14,6 @@ public final class ModBlockEntities {
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, Blightworks.MODID);
 
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CogtreadBeltBlockEntity>> COGTREAD_BELT =
-            BLOCK_ENTITIES.register("cogtread_belt",
-                    () -> BlockEntityType.Builder.of(CogtreadBeltBlockEntity::new, ModBlocks.COGTREAD_BELT.get())
-                            .build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LowShaftBlockEntity>> LOW_SHAFT =
             BLOCK_ENTITIES.register("low_shaft",

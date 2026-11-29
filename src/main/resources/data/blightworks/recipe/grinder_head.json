@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " W ",
+    "PCP"
+  ],
+  "key": {
+    "W": { "item": "create:mechanical_saw" },
+    "C": { "item": "create:brass_casing" },
+    "P": { "item": "create:brass_sheet" }
+  },
+  "result": { "id": "blightworks:grinder_head", "count": 1 }
+}

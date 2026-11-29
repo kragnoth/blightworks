@@ -1,6 +1,7 @@
 package dev.blightworks.block.low;
 
-import dev.blightworks.block.belt.CogtreadBeltBlock;
+import dev.blightworks.config.BlightConfig;
+import net.minecraft.world.entity.item.ItemEntity;
 import com.google.common.collect.MapMaker;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -41,6 +42,20 @@ public final class BeltCarrier {
         boolean negative = speed < 0 ^ axis == Direction.Axis.X;
         return Direction.fromAxisAndDirection(axis,
                 negative ? Direction.AxisDirection.NEGATIVE : Direction.AxisDirection.POSITIVE);
+    }
+
+    /** Mobs and (configurable) players and items ride the belt. */
+    public static boolean canTransport(Entity entity) {
+        if (!entity.isAlive()) {
+            return false;
+        }
+        if (entity instanceof Player player) {
+            return BlightConfig.beltPushPlayers() && !player.isShiftKeyDown() && !player.getAbilities().flying;
+        }
+        if (entity instanceof ItemEntity) {
+            return BlightConfig.beltPushItems();
+        }
+        return entity instanceof LivingEntity;
     }
 
     public void add(Entity entity) {
@@ -84,7 +99,7 @@ public final class BeltCarrier {
                 Map.Entry<Entity, int[]> entry = it.next();
                 Entity entity = entry.getKey();
                 int[] contact = entry.getValue();
-                if (entity.isRemoved() || entity.level() != level || !CogtreadBeltBlock.canTransport(entity)
+                if (entity.isRemoved() || entity.level() != level || !canTransport(entity)
                         || contact[0] > 1) {
                     it.remove();
                     continue;
@@ -139,7 +154,7 @@ public final class BeltCarrier {
     // ---- block-side hooks ----
 
     public static void onEntityInside(Level level, BlockPos pos, Entity entity) {
-        if (!CogtreadBeltBlock.canTransport(entity)) {
+        if (!canTransport(entity)) {
             return;
         }
         if (level.getBlockEntity(pos) instanceof BeltCarrying carrying) {

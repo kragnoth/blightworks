@@ -24,8 +24,6 @@ public final class BlightConfig {
     public static final ModConfigSpec.BooleanValue RESPECT_PROTECTION;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> DIMENSION_BLACKLIST;
     public static final ModConfigSpec.IntValue LIGHT_GATE;
-    public static final ModConfigSpec.DoubleValue BELT_TEST_SPEED;
-    public static final ModConfigSpec.IntValue BELT_MAX_LENGTH;
     public static final ModConfigSpec.BooleanValue BELT_PUSH_PLAYERS;
     public static final ModConfigSpec.BooleanValue BELT_PUSH_ITEMS;
     public static final ModConfigSpec.DoubleValue GRINDER_DAMAGE_AT_16;
@@ -37,7 +35,6 @@ public final class BlightConfig {
     public static final ModConfigSpec.IntValue GRINDER_XP_PER_NUGGET;
     public static final ModConfigSpec.EnumValue<GrinderAggro> GRINDER_AGGRO;
     public static final ModConfigSpec.IntValue GRINDER_STORAGE_SLOTS;
-    public static final ModConfigSpec.BooleanValue MOB_EXPLOSION_PROOF;
 
     /** Which mobs ignore the grinder after being hit (same idea as Create's ignoreDeployerAttacks). */
     public enum GrinderAggro {
@@ -93,12 +90,6 @@ public final class BlightConfig {
                 .defineInRange("looseLifetimeTicks", 600, 20, 1_000_000);
         b.pop();
         b.push("belt");
-        BELT_TEST_SPEED = b
-                .comment("Stage 5a only: fixed Cogtread Belt speed in blocks per tick (0.1 = 2 blocks/s, negative reverses). Replaced by RPM-driven speed in Stage 6.")
-                .defineInRange("testSpeed", 0.1D, -1.0D, 1.0D);
-        BELT_MAX_LENGTH = b
-                .comment("Max segments counted back to a belt line's start. Segments farther than this from the start do not carry entities.")
-                .defineInRange("maxLength", 64, 1, 512);
         BELT_PUSH_PLAYERS = b.comment("Belts carry players (not while sneaking or flying).").define("pushPlayers", true);
         BELT_PUSH_ITEMS = b.comment("Belts carry dropped items.").define("pushItems", true);
         b.pop();
@@ -123,11 +114,6 @@ public final class BlightConfig {
                         "Existing heads keep their size if this is lowered (no items are lost) and grow if it is raised.")
                 .defineInRange("storageSlots", 20, 0, 2048);
         b.pop();
-        b.push("blocks");
-        MOB_EXPLOSION_PROOF = b.comment("All Blightworks blocks survive explosions caused by mobs (creepers, ghast fireballs,",
-                        "wither skulls, modded exploding mobs). Explosions caused by players or with no source break them as usual.")
-                .define("mobExplosionProof", true);
-        b.pop();
         SPEC = b.build();
     }
 
@@ -136,23 +122,12 @@ public final class BlightConfig {
         return SPEC.isLoaded() ? GRINDER_STORAGE_SLOTS.get() : 20;
     }
 
-    public static boolean mobExplosionProof() {
-        return !SPEC.isLoaded() || MOB_EXPLOSION_PROOF.get();
-    }
 
     public static double grinderStress() {
         return SPEC.isLoaded() ? GRINDER_STRESS.get() : 8.0D;
     }
 
     // Belt accessors are safe to call before the SERVER config has loaded (client before sync): they fall back to defaults.
-    public static double beltTestSpeed() {
-        return SPEC.isLoaded() ? BELT_TEST_SPEED.get() : 0.1D;
-    }
-
-    public static int beltMaxLength() {
-        return SPEC.isLoaded() ? BELT_MAX_LENGTH.get() : 64;
-    }
-
     public static boolean beltPushPlayers() {
         return !SPEC.isLoaded() || BELT_PUSH_PLAYERS.get();
     }
