@@ -23,7 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
- * Right-click loam with a slimeball / magma cream / chorus fruit: up to {@link #MAX_BLOCKS} connected loam blocks
+ * Right-click loam with a slimeball / magma cream / chorus fruit / blue ice / kelp: up to {@link #MAX_BLOCKS} connected loam blocks
  * (any kind except the target, touching on faces, edges or corners like loam spreads) become that variant. One item
  * per use. Witherbile turns up to the same number of connected variant blocks back into Grave Loam.
  */
@@ -41,6 +41,12 @@ public final class LoamConversion {
         }
         if (stack.is(Items.CHORUS_FRUIT)) {
             return ModBlocks.ENDER_LOAM.get();
+        }
+        if (stack.is(Items.BLUE_ICE)) {
+            return ModBlocks.FROZEN_LOAM.get();
+        }
+        if (stack.is(Items.KELP)) {
+            return ModBlocks.DROWNED_LOAM.get();
         }
         return null;
     }

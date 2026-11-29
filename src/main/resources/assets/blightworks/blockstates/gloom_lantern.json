@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "blightworks:block/gloom_lantern"
+    },
+    "hanging=true": {
+      "model": "blightworks:block/gloom_lantern_hanging"
+    }
+  }
+}

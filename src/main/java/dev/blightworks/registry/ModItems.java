@@ -1,5 +1,6 @@
 package dev.blightworks.registry;
 
+import dev.blightworks.item.BlightLensItem;
 import dev.blightworks.Blightworks;
 import dev.blightworks.item.LowBeltConnectorItem;
 import dev.blightworks.item.WitherbileItem;
@@ -46,12 +47,22 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> INVERTED_LAPIS_LAMP = ITEMS.registerSimpleBlockItem(
             ModBlocks.INVERTED_LAPIS_LAMP, new Item.Properties());
 
+    public static final DeferredItem<BlockItem> GLOOM_LANTERN = ITEMS.registerSimpleBlockItem(
+            ModBlocks.GLOOM_LANTERN, new Item.Properties());
+
     public static final DeferredItem<BlockItem> SLIME_LOAM = ITEMS.registerSimpleBlockItem(
             ModBlocks.SLIME_LOAM, new Item.Properties());
     public static final DeferredItem<BlockItem> MAGMA_LOAM = ITEMS.registerSimpleBlockItem(
             ModBlocks.MAGMA_LOAM, new Item.Properties());
     public static final DeferredItem<BlockItem> ENDER_LOAM = ITEMS.registerSimpleBlockItem(
             ModBlocks.ENDER_LOAM, new Item.Properties());
+    public static final DeferredItem<BlockItem> FROZEN_LOAM = ITEMS.registerSimpleBlockItem(
+            ModBlocks.FROZEN_LOAM, new Item.Properties());
+    public static final DeferredItem<BlockItem> DROWNED_LOAM = ITEMS.registerSimpleBlockItem(
+            ModBlocks.DROWNED_LOAM, new Item.Properties());
+
+    public static final DeferredItem<BlightLensItem> BLIGHT_LENS = ITEMS.registerItem(
+            "blight_lens", BlightLensItem::new, new Item.Properties().stacksTo(1));
 
     private ModItems() {}
 }

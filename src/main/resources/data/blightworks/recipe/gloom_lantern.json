@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "decorations",
+  "ingredients": [
+    {
+      "item": "minecraft:lantern"
+    },
+    {
+      "item": "blightworks:witherbile"
+    },
+    {
+      "item": "blightworks:blackout_glass"
+    }
+  ],
+  "result": {
+    "id": "blightworks:gloom_lantern",
+    "count": 1
+  }
+}

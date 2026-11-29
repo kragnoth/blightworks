@@ -1,6 +1,7 @@
 package dev.blightworks.block;
 
 import com.mojang.serialization.MapCodec;
+import dev.blightworks.block.gloom.Gloom;
 import dev.blightworks.block.loam.LoamConversion;
 import dev.blightworks.block.loam.LoamKind;
 import dev.blightworks.config.BlightConfig;
@@ -57,7 +58,7 @@ public class GraveLoamBlock extends Block {
         builder.add(DECAY);
     }
 
-    /** Slimeball / magma cream / chorus fruit: convert this patch into a variant (see LoamConversion). */
+    /** Slimeball / magma cream / chorus fruit / blue ice / kelp: convert this patch into a variant (see LoamConversion). */
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
             Player player, InteractionHand hand, BlockHitResult hitResult) {
@@ -77,8 +78,8 @@ public class GraveLoamBlock extends Block {
         if (BlightConfig.isDimensionBlacklisted(level)) {
             return;
         }
-        // Dark gate: one light read.
-        if (level.getMaxLocalRawBrightness(pos.above()) > BlightConfig.LIGHT_GATE.get()) {
+        // Dark gate: one light read (or a Gloom Lantern nearby).
+        if (!Gloom.isDark(level, pos)) {
             return;
         }
         // Max-decay (edge) loam no longer spreads, but it STILL spawns (v0.8.1: edge loam used to be inert).

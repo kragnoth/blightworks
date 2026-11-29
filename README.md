@@ -31,12 +31,14 @@ the belt parts and the Grinder Head for Ponder scenes.
 | | |
 |---|---|
 | **Grave Loam** | Spreading soil that spawns blighted monsters in the dark. Not a vanilla spawn surface. |
-| **Slime / Magma / Ender Loam** | Right-click Grave Loam with a slimeball, magma cream or chorus fruit to convert up to 16 connected blocks. Slime Loam adds slimes to the biome's monsters, Magma Loam adds magma cubes (Nether only), Ender Loam spawns only endermen in any dimension, and its endermen cannot teleport or pick up blocks. Witherbile turns them back. |
+| **Slime / Magma / Ender / Frozen / Drowned Loam** | Right-click Grave Loam with a slimeball, magma cream, chorus fruit, blue ice or kelp to convert up to 16 connected blocks. Slime Loam adds slimes to the biome's monsters, Magma Loam adds magma cubes (Nether only), Frozen Loam adds strays and Drowned Loam adds drowned (any dimension). Ender Loam spawns only endermen in any dimension, and its endermen cannot teleport or pick up blocks. Witherbile turns them back. |
 | **Low Shaft / Low Shaft with Gear** | The ends of a Low Belt. The gear end takes rotation from a shaft or cogwheel below it. |
 | **Low Belt Connector** | Click two ends, 1 to 32 blocks apart. Breaking a segment removes the whole belt; the connector on a free end lengthens it, a wrench shortens it, and contraptions move it as one piece, just like Create's belts. |
-| **Grinder Head** | Saw drum on a shaft. Sneak + right-click with an empty hand to take its storage out. Hit mobs do not fight back by default, so creepers will not blow up your farm. |
+| **Grinder Head** | Saw drum on a shaft. Sneak + right-click with an empty hand to take its storage out. Hit mobs do not fight back by default, so creepers will not blow up your farm. It also works **on contraptions**: on a bearing, gantry, piston or the front of a train it cuts while moving, and kill drops and XP nuggets go into the contraption's own storage (chests, barrels, vaults). Riders of the same contraption are never hit. It sticks to the block it is mounted on, no glue needed. |
 | **Blackout Glass** (+ pane, door, trapdoor) | See-through but blocks all light. The door and trapdoor open by hand or redstone and block light only while closed; zombies cannot break them. |
 | **Lapis Light / Lapis Lamp / Inverted Lapis Lamp** | *False light*: you see glowstone-level light, but mob spawning still sees darkness, so you can watch your farm without stopping it. |
+| **Gloom Lantern** | The opposite trick: loam within 8 blocks spawns and spreads as if it were dark, even in daylight, so open-air farms work. It gives no light and changes nothing else. Stands or hangs like a lantern. |
+| **Blight Lens** | A snooty brass monocle. Use it on any loam block to see what can spawn there and how likely each mob is (structure spawn lists included), plus darkness, headroom and how crowded the area already is. |
 
 ## Recipes
 
@@ -51,12 +53,14 @@ the belt parts and the Grinder Head for Ponder scenes.
 | Lapis Light | 2×2 checker of glowstone dust and lapis lazuli |
 | Lapis Lamp | redstone around a Lapis Light |
 | Inverted Lapis Lamp | shapeless: Lapis Lamp + redstone torch |
+| Gloom Lantern | shapeless: lantern + Witherbile + Blackout Glass |
+| Blight Lens | ` N ` / `NGN` / ` NC`: gold nuggets, glass pane, chain |
 
 ## Configuration
 
 Server config (`serverconfig/blightworks-server.toml`): Witherbile and Weakened Soul drop chances, loam spreading, light gate, spawn caps,
 blighted mob bonuses and lifetime, belt riders, Grinder Head damage per RPM, hit interval, stress, storage size,
-player damage and which mobs ignore it (`ignoreGrinderAttacks`). Entity tags: `blightworks:grave_loam_blacklist`
+player damage, damage on contraptions (`contraptionDamage`) and which mobs ignore it (`ignoreGrinderAttacks`), and the Gloom Lantern's radius. Entity tags: `blightworks:grave_loam_blacklist`
 (mobs plain Grave Loam never spawns) and `blightworks:grinder_no_aggro` (mobs that never target the grinder).
 
 ## Building

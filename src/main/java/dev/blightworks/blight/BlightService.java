@@ -195,6 +195,7 @@ public final class BlightService {
 
     public static void onServerStopped(ServerStoppedEvent event) {
         LOOSE.clear();
+        dev.blightworks.block.gloom.Gloom.clear();
     }
 
     // ---- attributes ----

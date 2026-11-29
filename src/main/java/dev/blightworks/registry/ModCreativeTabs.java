@@ -22,6 +22,9 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.SLIME_LOAM.get());
                         output.accept(ModItems.MAGMA_LOAM.get());
                         output.accept(ModItems.ENDER_LOAM.get());
+                        output.accept(ModItems.FROZEN_LOAM.get());
+                        output.accept(ModItems.DROWNED_LOAM.get());
+                        output.accept(ModItems.BLIGHT_LENS.get());
                         output.accept(ModItems.LOW_SHAFT.get());
                         output.accept(ModItems.LOW_GEAR.get());
                         output.accept(ModItems.LOW_BELT_CONNECTOR.get());
@@ -33,6 +36,7 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.LAPIS_LIGHT.get());
                         output.accept(ModItems.LAPIS_LAMP.get());
                         output.accept(ModItems.INVERTED_LAPIS_LAMP.get());
+                        output.accept(ModItems.GLOOM_LANTERN.get());
                     })
                     .build());
 

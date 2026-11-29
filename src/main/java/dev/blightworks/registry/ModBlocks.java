@@ -1,5 +1,6 @@
 package dev.blightworks.registry;
 
+import dev.blightworks.block.gloom.GloomLanternBlock;
 import dev.blightworks.Blightworks;
 import dev.blightworks.block.GraveLoamBlock;
 import dev.blightworks.block.glass.BlackoutDoorBlock;
@@ -148,6 +149,14 @@ public final class ModBlocks {
                     .lightLevel(state -> 0)
                     .explosionResistance(BLAST_PROOF));
 
+    public static final DeferredBlock<GloomLanternBlock> GLOOM_LANTERN = BLOCKS.registerBlock(
+            "gloom_lantern",
+            GloomLanternBlock::new,
+            BlockBehaviour.Properties.ofFullCopy(Blocks.LANTERN)
+                    .mapColor(MapColor.COLOR_BLACK)
+                    .lightLevel(state -> 0)
+                    .explosionResistance(BLAST_PROOF));
+
     // ---- Loam variants (converted Grave Loam, see LoamConversion) ----
 
     private static BlockBehaviour.Properties loam(MapColor color) {
@@ -165,6 +174,10 @@ public final class ModBlocks {
             "magma_loam", p -> new LoamVariantBlock(p, LoamKind.MAGMA), loam(MapColor.NETHER));
     public static final DeferredBlock<LoamVariantBlock> ENDER_LOAM = BLOCKS.registerBlock(
             "ender_loam", p -> new LoamVariantBlock(p, LoamKind.ENDER), loam(MapColor.COLOR_PURPLE));
+    public static final DeferredBlock<LoamVariantBlock> FROZEN_LOAM = BLOCKS.registerBlock(
+            "frozen_loam", p -> new LoamVariantBlock(p, LoamKind.FROZEN), loam(MapColor.ICE));
+    public static final DeferredBlock<LoamVariantBlock> DROWNED_LOAM = BLOCKS.registerBlock(
+            "drowned_loam", p -> new LoamVariantBlock(p, LoamKind.DROWNED), loam(MapColor.COLOR_CYAN));
 
     private ModBlocks() {}
 }

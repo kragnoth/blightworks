@@ -1,5 +1,6 @@
 package dev.blightworks.block.loam;
 
+import dev.blightworks.block.gloom.Gloom;
 import dev.blightworks.config.BlightConfig;
 import dev.blightworks.spawn.SpawnService;
 import net.minecraft.core.BlockPos;
@@ -35,7 +36,7 @@ public class LoamVariantBlock extends Block {
         if (BlightConfig.isDimensionBlacklisted(level)) {
             return;
         }
-        if (level.getMaxLocalRawBrightness(pos.above()) > BlightConfig.LIGHT_GATE.get()) {
+        if (!Gloom.isDark(level, pos)) {
             return;
         }
         SpawnService.tryLoamSpawn(level, pos, random, kind);

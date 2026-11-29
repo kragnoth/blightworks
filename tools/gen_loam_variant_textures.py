@@ -1,4 +1,4 @@
-"""Slime / Magma / Ender Loam textures: Grave Loam with its coloured flecks recoloured and its dark soil tinted.
+"""Slime / Magma / Ender / Frozen / Drowned Loam textures: Grave Loam with its coloured flecks recoloured and its dark soil tinted.
 Run from the repo root: python3 tools/gen_loam_variant_textures.py  (needs Pillow)."""
 import colorsys
 from PIL import Image
@@ -11,6 +11,8 @@ VARIANTS = {
     "slime_loam": (0.30, 1.0, (40, 90, 40), 0.18),
     "magma_loam": (0.04, 1.2, (110, 40, 10), 0.22),
     "ender_loam": (0.80, 1.0, (70, 30, 100), 0.20),
+    "frozen_loam": (0.55, 0.55, (180, 210, 228), 0.34),
+    "drowned_loam": (0.47, 1.0, (20, 70, 70), 0.24),
 }
 
 for name, (hue, sat_boost, tint, strength) in VARIANTS.items():

@@ -56,6 +56,7 @@ public class Blightworks {
         modBus.addListener((FMLCommonSetupEvent e) -> e.enqueueWork(() -> {
             GrinderService.registerStress();
             LowBeltContraptions.register();
+            GrinderService.registerContraptionSupport();
         }));
         NeoForge.EVENT_BUS.addListener(BlightService::onJoin);
         NeoForge.EVENT_BUS.addListener(BlightService::onLeave);

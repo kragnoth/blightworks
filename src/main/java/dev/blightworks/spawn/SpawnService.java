@@ -27,7 +27,9 @@ import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.entity.living.MobSpawnEvent;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -108,25 +110,66 @@ public final class SpawnService {
         level.addFreshEntity(mob);
     }
 
-    private static EntityType<?> pickType(ServerLevel level, BlockPos pos, RandomSource random, LoamKind kind) {
+    /** The weighted pool loam of this kind draws from here, and the variant's own mob (exempt from the blacklist). */
+    private record Pool(WeightedRandomList<MobSpawnSettings.SpawnerData> list, EntityType<?> extra) {}
+
+    private static Pool pool(ServerLevel level, BlockPos pos, LoamKind kind) {
         if (kind == LoamKind.ENDER) {
-            return EntityType.ENDERMAN; // Ender Loam: only endermen, any dimension
+            // Ender Loam: only endermen, any dimension
+            return new Pool(WeightedRandomList.create(new MobSpawnSettings.SpawnerData(EntityType.ENDERMAN, 1, 1, 1)),
+                    EntityType.ENDERMAN);
         }
         Holder<Biome> biome = level.getBiome(pos);
-        WeightedRandomList<MobSpawnSettings.SpawnerData> pool = level.getChunkSource().getGenerator()
+        WeightedRandomList<MobSpawnSettings.SpawnerData> list = level.getChunkSource().getGenerator()
                 .getMobsAt(biome, level.structureManager(), MobCategory.MONSTER, pos);
-        pool = EventHooks.getPotentialSpawns(level, MobCategory.MONSTER, pos, pool);
+        list = EventHooks.getPotentialSpawns(level, MobCategory.MONSTER, pos, list);
         // the variant's own mob joins the biome pool and is exempt from the blacklist
         EntityType<?> extra = switch (kind) {
             case SLIME -> EntityType.SLIME;
             case MAGMA -> level.dimension() == Level.NETHER ? EntityType.MAGMA_CUBE : null;
+            case FROZEN -> EntityType.STRAY;
+            case DROWNED -> EntityType.DROWNED;
             default -> null;
         };
         if (extra != null) {
-            List<MobSpawnSettings.SpawnerData> entries = new ArrayList<>(pool.unwrap());
+            List<MobSpawnSettings.SpawnerData> entries = new ArrayList<>(list.unwrap());
             entries.add(new MobSpawnSettings.SpawnerData(extra, BlightConfig.VARIANT_MOB_WEIGHT.get(), 1, 1));
-            pool = WeightedRandomList.create(entries);
+            list = WeightedRandomList.create(entries);
         }
+        return new Pool(list, extra);
+    }
+
+    /**
+     * What loam of this kind can spawn on top of {@code loamPos}, with each type's chance (0..1) after the blacklist.
+     * Types listed more than once are merged. Used by the Blight Lens.
+     */
+    public static Map<EntityType<?>, Double> candidates(ServerLevel level, BlockPos loamPos, LoamKind kind) {
+        Pool pool = pool(level, loamPos.above(), kind);
+        Map<EntityType<?>, Double> weights = new LinkedHashMap<>();
+        double total = 0.0D;
+        for (MobSpawnSettings.SpawnerData data : pool.list().unwrap()) {
+            if (data.type != pool.extra() && data.type.is(ModTags.GRAVE_LOAM_BLACKLIST)) {
+                continue;
+            }
+            int w = data.getWeight().asInt();
+            if (w <= 0) {
+                continue;
+            }
+            weights.merge(data.type, (double) w, Double::sum);
+            total += w;
+        }
+        if (total > 0.0D) {
+            for (Map.Entry<EntityType<?>, Double> e : weights.entrySet()) {
+                e.setValue(e.getValue() / total);
+            }
+        }
+        return weights;
+    }
+
+    private static EntityType<?> pickType(ServerLevel level, BlockPos pos, RandomSource random, LoamKind kind) {
+        Pool p = pool(level, pos, kind);
+        WeightedRandomList<MobSpawnSettings.SpawnerData> pool = p.list();
+        EntityType<?> extra = p.extra();
         if (pool.isEmpty()) {
             return null;
         }
@@ -137,6 +180,11 @@ public final class SpawnService {
             }
         }
         return null;
+    }
+
+    /** True if a mob has the two free blocks it needs on top of this loam. */
+    public static boolean hasRoom(ServerLevel level, BlockPos loamPos) {
+        return isFree(level, loamPos.above()) && isFree(level, loamPos.above(2));
     }
 
     private static boolean isFree(ServerLevel level, BlockPos pos) {

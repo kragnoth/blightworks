@@ -4,6 +4,8 @@
     "blightworks:grave_loam",
     "blightworks:slime_loam",
     "blightworks:magma_loam",
-    "blightworks:ender_loam"
+    "blightworks:ender_loam",
+    "blightworks:frozen_loam",
+    "blightworks:drowned_loam"
   ]
 }

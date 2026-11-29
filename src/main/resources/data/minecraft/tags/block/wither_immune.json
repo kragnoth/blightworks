@@ -15,6 +15,9 @@
     "blightworks:inverted_lapis_lamp",
     "blightworks:slime_loam",
     "blightworks:magma_loam",
-    "blightworks:ender_loam"
+    "blightworks:ender_loam",
+    "blightworks:frozen_loam",
+    "blightworks:drowned_loam",
+    "blightworks:gloom_lantern"
   ]
 }

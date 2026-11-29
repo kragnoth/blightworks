@@ -1,5 +1,6 @@
 package dev.blightworks.registry;
 
+import dev.blightworks.block.gloom.GloomLanternBlockEntity;
 import dev.blightworks.Blightworks;
 import dev.blightworks.block.grinder.GrinderHeadBlockEntity;
 import dev.blightworks.block.low.LowBeltBlockEntity;
@@ -33,6 +34,11 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GrinderHeadBlockEntity>> GRINDER_HEAD =
             BLOCK_ENTITIES.register("grinder_head",
                     () -> BlockEntityType.Builder.of(GrinderHeadBlockEntity::new, ModBlocks.GRINDER_HEAD.get())
+                            .build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GloomLanternBlockEntity>> GLOOM_LANTERN =
+            BLOCK_ENTITIES.register("gloom_lantern",
+                    () -> BlockEntityType.Builder.of(GloomLanternBlockEntity::new, ModBlocks.GLOOM_LANTERN.get())
                             .build(null));
 
     private ModBlockEntities() {}

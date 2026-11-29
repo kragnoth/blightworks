@@ -2,6 +2,8 @@ package dev.blightworks.block.grinder;
 
 import com.mojang.authlib.GameProfile;
 import com.simibubi.create.AllItems;
+import com.simibubi.create.api.behaviour.movement.MovementBehaviour;
+import com.simibubi.create.api.contraption.BlockMovementChecks;
 import com.simibubi.create.api.stress.BlockStressValues;
 import dev.blightworks.Blightworks;
 import dev.blightworks.config.BlightConfig;
@@ -31,7 +33,7 @@ import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
 
-/** Shared Grinder Head plumbing: the fake player that gets kill credit, aggro control, XP-to-nugget, stress. */
+/** Shared Grinder Head plumbing: the fake player that gets kill credit, aggro control, XP-to-nugget, stress, contraptions. */
 public final class GrinderService {
     private static final UUID FAKE_ID = UUID.nameUUIDFromBytes("blightworks:grinder".getBytes());
     private static final GameProfile PROFILE = new GameProfile(FAKE_ID, "[Blightworks Grinder]");
@@ -47,7 +49,25 @@ public final class GrinderService {
      * Which head last damaged each mob, so its kill drops go into that head's storage. Identity-keyed weak map
      * (server thread only): entries vanish with the entity, nothing is saved.
      */
-    private static final Map<Entity, GlobalPos> LAST_HIT = new MapMaker().weakKeys().makeMap();
+    private static final Map<Entity, KillSink> LAST_HIT = new MapMaker().weakKeys().makeMap();
+
+    /** Where the drops of a grinder kill go: a placed head's storage, or the storage of a moving contraption. */
+    public interface KillSink {
+        /** Stores what fits; returns the rest (the caller drops it at the mob). */
+        ItemStack store(ItemStack stack);
+    }
+
+    /** A placed Grinder Head, looked up when the drops arrive (it may have been broken or unloaded since). */
+    private record HeadSink(ServerLevel level, GlobalPos at) implements KillSink {
+        @Override
+        public ItemStack store(ItemStack stack) {
+            if (!at.dimension().equals(level.dimension()) || !level.isLoaded(at.pos())
+                    || !(level.getBlockEntity(at.pos()) instanceof GrinderHeadBlockEntity head)) {
+                return stack;
+            }
+            return head.store(stack);
+        }
+    }
 
     public static FakePlayer fakePlayer(ServerLevel level) {
         return FakePlayerFactory.get(level, PROFILE);
@@ -60,6 +80,17 @@ public final class GrinderService {
     /** Registers the stress impact (per RPM) with Create; reads the config lazily. */
     public static void registerStress() {
         BlockStressValues.IMPACTS.register(ModBlocks.GRINDER_HEAD.get(), BlightConfig::grinderStress);
+    }
+
+    /**
+     * Contraption support: the head works as an actor on bearings, gantries, pistons and trains, and is attached
+     * to the block it is mounted on (its support side), so it moves with that block without glue.
+     */
+    public static void registerContraptionSupport() {
+        MovementBehaviour.REGISTRY.register(ModBlocks.GRINDER_HEAD.get(), new GrinderMovementBehaviour());
+        BlockMovementChecks.registerAttachedCheck((state, world, pos, direction) ->
+                state.getBlock() instanceof GrinderHeadBlock && state.getValue(GrinderHeadBlock.SUPPORT) == direction
+                        ? BlockMovementChecks.CheckResult.SUCCESS : BlockMovementChecks.CheckResult.PASS);
     }
 
     /**
@@ -84,27 +115,28 @@ public final class GrinderService {
     }
 
     public static void noteHit(LivingEntity target, ServerLevel level, BlockPos head) {
-        LAST_HIT.put(target, GlobalPos.of(level.dimension(), head.immutable()));
+        LAST_HIT.put(target, new HeadSink(level, GlobalPos.of(level.dimension(), head.immutable())));
     }
 
-    /** The head that dealt the killing blow, if it still exists and its chunk is loaded. */
-    private static GrinderHeadBlockEntity killer(LivingEntity victim, DamageSource source) {
-        if (!isGrinder(source.getEntity()) || !(victim.level() instanceof ServerLevel level)) {
+    /** A hit by a Grinder Head riding a contraption (see {@link GrinderMovementBehaviour}). */
+    public static void noteHit(LivingEntity target, KillSink sink) {
+        LAST_HIT.put(target, sink);
+    }
+
+    /** Where the killing blow's drops go, if a grinder dealt it. */
+    private static KillSink killer(LivingEntity victim, DamageSource source) {
+        if (!isGrinder(source.getEntity()) || !(victim.level() instanceof ServerLevel)) {
             return null;
         }
-        GlobalPos at = LAST_HIT.get(victim);
-        if (at == null || !at.dimension().equals(level.dimension()) || !level.isLoaded(at.pos())) {
-            return null;
-        }
-        return level.getBlockEntity(at.pos()) instanceof GrinderHeadBlockEntity head ? head : null;
+        return LAST_HIT.get(victim);
     }
 
     /**
-     * Kill drops go into the killing head (LOW priority, so loot changes by other mods, e.g. Mob Rules, and our
+     * Kill drops go into the killing head, or the contraption storage of a moving one (LOW priority, so loot changes by other mods, e.g. Mob Rules, and our
      * Witherbile drop are already in the list). What does not fit stays in the list and drops in the world.
      */
     public static void onDrops(LivingDropsEvent event) {
-        GrinderHeadBlockEntity head = killer(event.getEntity(), event.getSource());
+        KillSink head = killer(event.getEntity(), event.getSource());
         if (head == null) {
             return;
         }
@@ -142,10 +174,9 @@ public final class GrinderService {
             return;
         }
         ItemStack stack = new ItemStack(AllItems.EXP_NUGGET.get(), nuggets);
-        GlobalPos at = LAST_HIT.get(event.getEntity());
-        if (at != null && at.dimension().equals(level.dimension()) && level.isLoaded(at.pos())
-                && level.getBlockEntity(at.pos()) instanceof GrinderHeadBlockEntity head) {
-            stack = head.store(stack);
+        KillSink sink = LAST_HIT.get(event.getEntity());
+        if (sink != null) {
+            stack = sink.store(stack);
         }
         if (!stack.isEmpty()) {
             level.addFreshEntity(new ItemEntity(level, event.getEntity().getX(), event.getEntity().getY() + 0.3D,
