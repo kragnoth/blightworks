@@ -26,7 +26,7 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 /**
  * Grave Loam: spreading dark soil. Never a vanilla spawn platform (isValidSpawn stays false).
  *
- * <p>Stage 2 behavior (legacy spec 5.2.2-5.2.3, daylight burn deliberately removed):
+ * <p>Behaviour (no daylight burn):
  * <ul>
  *   <li>Random tick ("slow"): dark gate, then 4 random samples in the 5x5x5 cube.</li>
  *   <li>Scheduled tick ("burst"): all 45 cells (3x5x3), light ignored, each conversion

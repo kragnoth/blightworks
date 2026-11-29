@@ -31,7 +31,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Grave Loam spawn pipeline (design 5.1). Deliberately does NOT use vanilla's SpawnPlacements
+ * Grave Loam spawn pipeline. Deliberately does NOT use vanilla's SpawnPlacements
  * floor check: the floor is Grave Loam by definition and isValidSpawn stays false.
  *
  * <p>Compatibility: spawns use {@link MobSpawnType#SPAWNER}, fire the NeoForge PositionCheck event
@@ -69,7 +69,7 @@ public final class SpawnService {
         if (type == null) {
             return;
         }
-        // 7. create and position BEFORE finalize (fixes legacy D4)
+        // 7. create and position BEFORE finalize
         Entity entity = type.create(level);
         if (!(entity instanceof Mob mob)) {
             if (entity != null) {
@@ -102,7 +102,7 @@ public final class SpawnService {
                 return;
             }
         }
-        // 9. blight BEFORE it joins the level (fixes legacy D6)
+        // 9. blight BEFORE it joins the level
         BlightService.markLoose(mob, level);
         // 11. plain addFreshEntity (not WithPassengers)
         level.addFreshEntity(mob);

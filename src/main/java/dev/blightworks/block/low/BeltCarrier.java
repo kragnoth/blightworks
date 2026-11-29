@@ -19,7 +19,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Entity carrying shared by belt segments and the shaft end blocks (Stage 6c / 6c.1). Same pattern as Create's
+ * Entity carrying shared by belt segments and the shaft end blocks. Same pattern as Create's
  * belt: blocks only REGISTER entities from entityInside (move() re-enters it), the block entity moves them on its
  * tick. Speed = RPM / 480 blocks per tick; direction = Create's getMovementFacing rule.
  */
@@ -142,7 +142,7 @@ public final class BeltCarrier {
                     .scale(diffCenter * Math.min(speed, 0.1D) * 4.0D);
             movement = movement.add(centering);
         }
-        // Stage 5b replaces this with real cargo state (NoAI); until then Slowness II keeps mobs from walking off.
+        // Slowness II keeps riding mobs from walking off the belt.
         if (!level.isClientSide && entity instanceof LivingEntity living && !(entity instanceof Player)) {
             living.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 10, 1, false, false));
         }

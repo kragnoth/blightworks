@@ -34,7 +34,7 @@ import net.neoforged.neoforge.items.ItemStackHandler;
  */
 public class GrinderHeadBlockEntity extends SimpleKineticBlockEntity {
     /**
-     * Kill storage (Stage 8, replaces the Death Silo): drops and XP nuggets of mobs this head kills go straight in.
+     * Kill storage: drops and XP nuggets of mobs this head kills go straight in.
      * One Create vault block's worth of slots by default ({@code grinder.storageSlots}). No GUI; emptied through the
      * extract-only capability (funnels, chutes, hoppers). Whatever does not fit drops in the world as before.
      */

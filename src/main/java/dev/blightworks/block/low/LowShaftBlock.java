@@ -25,7 +25,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Low Shaft (Stage 6a): a plain pass-through shaft whose axle sits at y = 4/16 inside a built-in casing that is
+ * Low Shaft: a plain pass-through shaft whose axle sits at y = 4/16 inside a built-in casing that is
  * 8/16 tall (the height of the future half-slab belt). The casing is a normal block model; the axle is drawn by
  * Flywheel with Create's own shaft model, so resource packs retexture it.
  *
@@ -33,7 +33,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * it connects to any shaft/cog block on its two axis faces and passes rotation straight through.
  */
 public class LowShaftBlock extends HorizontalAxisKineticBlock implements IBE<LowShaftBlockEntity> {
-    /** Create-style extension arrows (Stage 6d). Registered here so the helpers exist on both sides at load. */
+    /** Create-style extension arrows. Registered here so the helpers exist on both sides at load. */
     public static final int SHAFT_HELPER_ID = LowPlacement.registerShaftHelper();
     public static final int GEAR_HELPER_ID = LowPlacement.registerGearHelper();
 
@@ -76,7 +76,7 @@ public class LowShaftBlock extends HorizontalAxisKineticBlock implements IBE<Low
     }
 
 
-    // ---- Stage 6d: Create-like extension and break rules ----
+    // ---- Create-like extension and break rules ----
 
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,

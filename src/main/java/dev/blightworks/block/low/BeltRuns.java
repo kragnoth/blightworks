@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Create-style "a belt is one object" rules for the half-slab belt (Stage 6d).
+ * Create-style "a belt is one object" rules for the half-slab belt.
  *
  * <p>A "run" is the contiguous line of {@link LowBeltBlock} segments along one axis. Like Create's belt chain:
  * <ul>

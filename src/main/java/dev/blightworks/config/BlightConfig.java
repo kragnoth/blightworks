@@ -8,7 +8,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/** Server config. Witherbile drop chance (Stage 1) Grave Loam spread (2), spawning (3a) and blight (3b) settings. */
+/** Server config: Witherbile drops, Grave Loam spread and spawning, blighted mobs, belts and the Grinder Head. */
 public final class BlightConfig {
     public static final ModConfigSpec SPEC;
     public static final ModConfigSpec.DoubleValue WITHER_SKELETON_DROP_PERCENT;

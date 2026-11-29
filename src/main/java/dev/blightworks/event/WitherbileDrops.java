@@ -8,7 +8,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 
-/** Wither Skeleton -> Witherbile, chance read live from config (fixes legacy defect D5). */
+/** Wither Skeleton -> Witherbile, chance read live from config. */
 public final class WitherbileDrops {
     public static void onLivingDrops(LivingDropsEvent event) {
         LivingEntity entity = event.getEntity();

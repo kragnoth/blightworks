@@ -86,7 +86,7 @@ repositories {
 // copy create-1.21.1-${create_version}.jar from your game's mods folder into libs/ (see libs/README.txt).
 def createJars = fileTree(dir: 'libs', include: ['create-*.jar'])
 if (createJars.isEmpty()) {
-    throw new GradleException("Stage 4 needs Create on the compile classpath: copy create-1.21.1-${create_version}.jar into ${file('libs')} (see libs/README.txt).")
+    throw new GradleException("Blightworks needs Create on the compile classpath: copy create-1.21.1-${create_version}.jar into ${file('libs')} (see libs/README.txt).")
 }
 
 dependencies {

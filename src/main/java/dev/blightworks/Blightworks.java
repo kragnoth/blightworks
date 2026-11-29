@@ -1,11 +1,9 @@
 package dev.blightworks;
 
 import dev.blightworks.blight.BlightService;
-import com.mojang.logging.LogUtils;
 import dev.blightworks.client.ClientSetup;
 import dev.blightworks.block.grinder.GrinderService;
 import dev.blightworks.block.low.LowBeltContraptions;
-import dev.blightworks.compat.CreateProbe;
 import dev.blightworks.config.BlightConfig;
 import dev.blightworks.event.WitherbileDrops;
 import dev.blightworks.registry.ModAttachments;
@@ -61,10 +59,5 @@ public class Blightworks {
         NeoForge.EVENT_BUS.addListener(BlightService::onSplit);
         NeoForge.EVENT_BUS.addListener(BlightService::onEnderTeleport);
         NeoForge.EVENT_BUS.addListener(BlightService::onGriefing);
-        try {
-            LogUtils.getLogger().info("Blightworks: Create classes resolved: {}", CreateProbe.describe());
-        } catch (Throwable t) {
-            LogUtils.getLogger().warn("Blightworks: Create probe failed (wrong Create version?)", t);
-        }
     }
 }

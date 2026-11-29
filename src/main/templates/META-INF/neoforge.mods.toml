@@ -1,12 +1,16 @@
 modLoader = "javafml"
 loaderVersion = "${loader_version_range}"
 license = "${mod_license}"
+issueTrackerURL = "https://github.com/kragnoth/blightworks/issues"
 
 [[mods]]
 modId = "${mod_id}"
 version = "${mod_version}"
 displayName = "${mod_name}"
 authors = "${mod_authors}"
+logoFile = "blightworks_logo.png"
+displayURL = "https://github.com/kragnoth/blightworks"
+credits = "Built on Create. False-light lamps inspired by Random Things and Irregular Implements."
 description = '''${mod_description}'''
 
 [[dependencies.${mod_id}]]

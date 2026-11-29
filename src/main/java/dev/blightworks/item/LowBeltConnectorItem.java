@@ -24,12 +24,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Two-click belt connector (Stage 6b). Click a Low Shaft / Low Shaft with Gear, then another one on the same
+ * Two-click belt connector. Click a Low Shaft / Low Shaft with Gear, then another one on the same
  * horizontal line along the belt travel axis; the blocks between must be replaceable; two ends
  * side by side are belted directly (Create's length-2 belt, see {@link EndLinks}). Fills the gap with
  * {@link LowBeltBlock} segments facing from the first click to the second. Sneak-use clears the first click.
  *
- * <p>Stage 6d, Create-style extension: using the connector on the free OUTER half of a Low Shaft end that already has
+ * <p>Create-style extension: using the connector on the free OUTER half of a Low Shaft end that already has
  * a belt on its other side moves that end one block outward (the old end becomes a belt segment). Free, like Create's
  * {@code BeltSlicer.useConnector}. The drive end (Low Shaft with Gear) cannot be moved because its vertical feed
  * stays where it is; extend from the other end. Anywhere else the two-click behaviour is unchanged.

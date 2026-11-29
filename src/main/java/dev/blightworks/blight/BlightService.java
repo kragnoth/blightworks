@@ -53,7 +53,7 @@ public final class BlightService {
 
     // ---- state ----
 
-    /** Mark a not-yet-added mob as a loose blighted mob. Call BEFORE addFreshEntity (fixes legacy D6). */
+    /** Mark a not-yet-added mob as a loose blighted mob. Call BEFORE addFreshEntity. */
     public static void markLoose(Mob mob, ServerLevel level) {
         long deadline = level.getGameTime() + BlightConfig.LOOSE_LIFETIME_TICKS.get();
         mob.setData(ModAttachments.BLIGHTED.get(), new BlightData(false, deadline));

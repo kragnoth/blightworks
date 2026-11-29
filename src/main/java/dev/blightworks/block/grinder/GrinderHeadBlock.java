@@ -29,7 +29,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Grinder Head (Stage 7): a saw-disc drum on a shaft, held by a bracket. State = the shaft {@code axis} plus the
+ * Grinder Head: a saw-disc drum on a shaft, held by a bracket. State = the shaft {@code axis} plus the
  * {@code support} side (the face it is bolted to, always perpendicular to the axis), so every state is locked to a
  * valid combination. Placing it against a surface sets {@code support} to that surface; the axis prefers an
  * adjacent shaft/cog line (like Create's own placement), else the direction the player looks, sneak picks the other

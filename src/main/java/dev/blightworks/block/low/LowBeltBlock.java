@@ -25,7 +25,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * Half-slab belt segment (Stage 6b). Only placed by {@code LowBeltConnectorItem} between two low shaft ends.
+ * Half-slab belt segment. Only placed by {@code LowBeltConnectorItem} between two low shaft ends.
  * 8/16 tall: andesite casing body (0..5/16) hidden under Create's own top belt run (5..8/16, drawn by Flywheel).
  * {@code facing} is the travel direction. Kinetic: speed comes through the neighbouring chain (see
  * {@link LowBeltBlockEntity#link}); no stress impact yet.
@@ -58,7 +58,7 @@ public class LowBeltBlock extends KineticBlock implements IBE<LowBeltBlockEntity
         return new ItemStack(ModItems.LOW_BELT_CONNECTOR.get());
     }
 
-    /** Stage 6d: breaking any segment removes the whole belt, like Create (one connector drops from this block). */
+    /** Breaking any segment removes the whole belt, like Create (one connector drops from this block). */
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
         super.onRemove(state, level, pos, newState, isMoving);

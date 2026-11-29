@@ -28,7 +28,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
- * Create-style shaft extension for the low end blocks (Stage 6d). Holding a Low Shaft (or a Low Shaft with Gear) item
+ * Create-style shaft extension for the low end blocks. Holding a Low Shaft (or a Low Shaft with Gear) item
  * and looking at a low end block shows Create's placement arrows along its AXLE; right-click places the held block
  * one step further along the axle in the direction of the arrow. Built on Create's {@link PoleHelper} and Catnip's
  * {@link PlacementHelpers}, exactly like {@code ShaftBlock}; the arrows themselves are drawn by Catnip.

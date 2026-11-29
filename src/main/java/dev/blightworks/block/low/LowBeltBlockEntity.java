@@ -82,12 +82,12 @@ public class LowBeltBlockEntity extends KineticBlockEntity implements BeltCarryi
         return travelAxisOfEnd(state);
     }
 
-    /** Stage 6d: true if {@code state} is a half-slab belt segment travelling along {@code axis}. */
+    /** True if {@code state} is a half-slab belt segment travelling along {@code axis}. */
     public static boolean isBeltAlong(BlockState state, Direction.Axis axis) {
         return BeltRuns.isBelt(state, axis);
     }
 
-    /** Stage 6d: run an edit inside a belt without triggering the "break one end removes the belt" rules. */
+    /** Run an edit inside a belt without triggering the "break one end removes the belt" rules. */
     public static void suppressRunRules(Runnable edit) {
         BeltRuns.suppress(edit);
     }

@@ -29,7 +29,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Low Shaft with Gear (Stage 6a): the belt's drive end. A drive block with
+ * Low Shaft with Gear: the belt's drive end. A drive block with
  * built-in casing, 8/16 tall, whose axle sits at y = 4/16. It behaves as one rigid axle (all shaft faces turn the
  * same way), not like a gearbox.
  *
@@ -70,7 +70,7 @@ public class LowGearBlock extends KineticBlock implements IBE<LowGearBlockEntity
 
     // ---- IRotate ----
 
-    // ---- Stage 6d: Create-like extension and break rules ----
+    // ---- Create-like extension and break rules ----
 
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
