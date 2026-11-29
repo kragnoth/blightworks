@@ -58,6 +58,13 @@ public class LowBeltBlock extends KineticBlock implements IBE<LowBeltBlockEntity
         return new ItemStack(ModItems.LOW_BELT_CONNECTOR.get());
     }
 
+    /** Stage 6d: breaking any segment removes the whole belt, like Create (one connector drops from this block). */
+    @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
+        super.onRemove(state, level, pos, newState, isMoving);
+        BeltRuns.onSegmentRemoved(state, level, pos, newState, isMoving);
+    }
+
     // ---- entity carrying: registration only; the block entity moves passengers on its tick (as Create does) ----
 
     @Override

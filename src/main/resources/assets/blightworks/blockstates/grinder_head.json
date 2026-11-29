@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "axis_along_first=false,facing=down": {
+      "model": "blightworks:block/grinder_head",
+      "x": 90,
+      "y": 90
+    },
+    "axis_along_first=true,facing=down": {
+      "model": "blightworks:block/grinder_head",
+      "x": 90
+    },
+    "axis_along_first=false,facing=up": {
+      "model": "blightworks:block/grinder_head",
+      "x": 270,
+      "y": 90
+    },
+    "axis_along_first=true,facing=up": {
+      "model": "blightworks:block/grinder_head",
+      "x": 270
+    },
+    "axis_along_first=false,facing=north": {
+      "model": "blightworks:block/grinder_head_v"
+    },
+    "axis_along_first=true,facing=north": {
+      "model": "blightworks:block/grinder_head"
+    },
+    "axis_along_first=false,facing=south": {
+      "model": "blightworks:block/grinder_head_v",
+      "y": 180
+    },
+    "axis_along_first=true,facing=south": {
+      "model": "blightworks:block/grinder_head",
+      "y": 180
+    },
+    "axis_along_first=false,facing=west": {
+      "model": "blightworks:block/grinder_head",
+      "y": 270
+    },
+    "axis_along_first=true,facing=west": {
+      "model": "blightworks:block/grinder_head_v",
+      "y": 270
+    },
+    "axis_along_first=false,facing=east": {
+      "model": "blightworks:block/grinder_head",
+      "y": 90
+    },
+    "axis_along_first=true,facing=east": {
+      "model": "blightworks:block/grinder_head_v",
+      "y": 90
+    }
+  }
+}

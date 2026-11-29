@@ -4,13 +4,18 @@ import com.simibubi.create.content.kinetics.base.HorizontalAxisKineticBlock;
 import com.simibubi.create.foundation.block.IBE;
 import dev.blightworks.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -23,6 +28,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * it connects to any shaft/cog block on its two axis faces and passes rotation straight through.
  */
 public class LowShaftBlock extends HorizontalAxisKineticBlock implements IBE<LowShaftBlockEntity> {
+    /** Create-style extension arrows (Stage 6d). Registered here so the helpers exist on both sides at load. */
+    public static final int SHAFT_HELPER_ID = LowPlacement.registerShaftHelper();
+    public static final int GEAR_HELPER_ID = LowPlacement.registerGearHelper();
+
     /** Casing is inset 2px at both ends along the axle so 2px of axle stick out. */
     private static final VoxelShape SHAPE_X = Block.box(2.0D, 0.0D, 0.0D, 14.0D, 8.0D, 16.0D);
     private static final VoxelShape SHAPE_Z = Block.box(0.0D, 0.0D, 2.0D, 16.0D, 8.0D, 14.0D);
@@ -36,6 +45,28 @@ public class LowShaftBlock extends HorizontalAxisKineticBlock implements IBE<Low
         return state.getValue(HORIZONTAL_AXIS) == Direction.Axis.X ? SHAPE_X : SHAPE_Z;
     }
 
+
+    // ---- Stage 6d: Create-like extension and break rules ----
+
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+            Player player, InteractionHand hand, BlockHitResult hitResult) {
+        return LowPlacement.tryExtend(stack, state, level, pos, player, hand, hitResult);
+    }
+
+    @Override
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        if (player.isCreative()) {
+            BeltRuns.noteCreativeBreak(level, pos);
+        }
+        return super.playerWillDestroy(level, pos, state, player);
+    }
+
+    @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
+        super.onRemove(state, level, pos, newState, isMoving);
+        BeltRuns.onEndRemoved(state, level, pos, newState, isMoving);
+    }
 
     // ---- the top of this end block carries entities like a belt segment ----
 

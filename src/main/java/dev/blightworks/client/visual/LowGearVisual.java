@@ -15,28 +15,25 @@ import dev.engine_room.flywheel.lib.visual.SimpleTickableVisual;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.function.Consumer;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 
 /**
- * Flywheel visual of the Low Shaft with Gear. Mirrors Create's GearboxVisual (same per-face speed rules) but only
- * draws the two horizontal axle stubs, lowered 4/16. The vertical (DOWN) shaft and the gear are hidden by the
- * casing, so nothing is drawn for them.
+ * Flywheel visual of the Low Shaft with Gear. Draws a half shaft on every shaft face (the two horizontal axle stubs
+ * and the DOWN input stub), lowered 4/16 like the axle. All faces show the block's own speed: the block is one rigid
+ * axle (see LowGearBlockEntity), not a gearbox, so there are no per-face sign flips. The gear itself stays hidden.
  */
 public class LowGearVisual extends KineticBlockEntityVisual<LowGearBlockEntity> implements SimpleTickableVisual {
     protected final EnumMap<Direction, RotatingInstance> keys = new EnumMap<>(Direction.class);
-    protected Direction sourceFacing;
     private final BeltTopInstances top;
 
     public LowGearVisual(VisualizationContext context, LowGearBlockEntity blockEntity, float partialTick) {
         super(context, blockEntity, partialTick);
         final Direction.Axis travelAxis = blockState.getValue(LowGearBlock.AXIS);
-        updateSourceFacing();
-
         var instancer = instancerProvider().instancer(AllInstanceTypes.ROTATING,
                 Models.partial(AllPartialModels.SHAFT_HALF));
-        for (Direction direction : Direction.Plane.HORIZONTAL) {
-            if (direction.getAxis() == travelAxis) {
+        for (Direction direction : Direction.values()) {
+            // Same faces as LowGearBlock.hasShaftTowards: everything off the travel axis except UP.
+            if (direction == Direction.UP || direction.getAxis() == travelAxis) {
                 continue;
             }
             RotatingInstance instance = instancer.createInstance();
@@ -64,30 +61,13 @@ public class LowGearVisual extends KineticBlockEntityVisual<LowGearBlockEntity> 
         refreshTop(false);
     }
 
+    /** Rigid axle: every face turns at the block's own speed (no gearbox sign flips). */
     private float getSpeed(Direction direction) {
-        float speed = blockEntity.getSpeed();
-        if (speed != 0 && sourceFacing != null) {
-            if (sourceFacing.getAxis() == direction.getAxis()) {
-                speed *= sourceFacing == direction ? 1 : -1;
-            } else if (sourceFacing.getAxisDirection() == direction.getAxisDirection()) {
-                speed *= -1;
-            }
-        }
-        return speed;
-    }
-
-    protected void updateSourceFacing() {
-        if (blockEntity.hasSource()) {
-            BlockPos source = blockEntity.source.subtract(pos);
-            sourceFacing = Direction.getNearest(source.getX(), source.getY(), source.getZ());
-        } else {
-            sourceFacing = null;
-        }
+        return blockEntity.getSpeed();
     }
 
     @Override
     public void update(float pt) {
-        updateSourceFacing();
         for (Map.Entry<Direction, RotatingInstance> entry : keys.entrySet()) {
             Direction direction = entry.getKey();
             entry.getValue()

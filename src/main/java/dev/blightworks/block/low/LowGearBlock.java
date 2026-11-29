@@ -4,7 +4,11 @@ import com.simibubi.create.content.kinetics.base.KineticBlock;
 import com.simibubi.create.foundation.block.IBE;
 import dev.blightworks.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -18,18 +22,20 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Low Shaft with Gear (Stage 6a): the belt's drive end. A gearbox-style block (Create's own gearbox logic) with
- * built-in casing, 8/16 tall, whose axle sits at y = 4/16.
+ * Low Shaft with Gear (Stage 6a): the belt's drive end. A drive block with
+ * built-in casing, 8/16 tall, whose axle sits at y = 4/16. It behaves as one rigid axle (all shaft faces turn the
+ * same way), not like a gearbox.
  *
  * <p>{@code axis} is the belt's TRAVEL axis (the axis the player faces when placing), the same meaning as the axis
  * of Create's gearbox: shafts exist on every face whose axis is not {@code axis}, except UP. For {@code axis=x} the
  * axle stubs stick out of the north and south faces (the pulley axle, perpendicular to the belt) and a regular
- * vertical Create shaft or cogwheel under the block feeds it through the DOWN face. The gear is hidden inside the
- * casing (the "cheat": no visible bevel pair).
+ * vertical Create shaft or cogwheel under the block feeds it through the DOWN face. The bevel pair is hidden inside
+ * the casing (the "cheat"); the visual shows the two axle stubs and the DOWN input stub.
  */
 public class LowGearBlock extends KineticBlock implements IBE<LowGearBlockEntity> {
     public static final Property<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
@@ -60,6 +66,28 @@ public class LowGearBlock extends KineticBlock implements IBE<LowGearBlockEntity
     }
 
     // ---- IRotate ----
+
+    // ---- Stage 6d: Create-like extension and break rules ----
+
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+            Player player, InteractionHand hand, BlockHitResult hitResult) {
+        return LowPlacement.tryExtend(stack, state, level, pos, player, hand, hitResult);
+    }
+
+    @Override
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        if (player.isCreative()) {
+            BeltRuns.noteCreativeBreak(level, pos);
+        }
+        return super.playerWillDestroy(level, pos, state, player);
+    }
+
+    @Override
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
+        super.onRemove(state, level, pos, newState, isMoving);
+        BeltRuns.onEndRemoved(state, level, pos, newState, isMoving);
+    }
 
     @Override
     public boolean hasShaftTowards(LevelReader world, BlockPos pos, BlockState state, Direction face) {

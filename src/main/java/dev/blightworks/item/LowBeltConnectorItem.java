@@ -2,6 +2,7 @@ package dev.blightworks.item;
 
 import dev.blightworks.block.low.LowBeltBlock;
 import dev.blightworks.block.low.LowBeltBlockEntity;
+import dev.blightworks.block.low.LowShaftBlock;
 import dev.blightworks.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -18,11 +19,17 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Two-click belt connector (Stage 6b). Click a Low Shaft / Low Shaft with Gear, then another one on the same
  * horizontal line along the belt travel axis; the blocks between must be replaceable. Fills the gap with
  * {@link LowBeltBlock} segments facing from the first click to the second. Sneak-use clears the first click.
+ *
+ * <p>Stage 6d, Create-style extension: using the connector on the free OUTER half of a Low Shaft end that already has
+ * a belt on its other side moves that end one block outward (the old end becomes a belt segment). Free, like Create's
+ * {@code BeltSlicer.useConnector}. The drive end (Low Shaft with Gear) cannot be moved because its vertical feed
+ * stays where it is; extend from the other end. Anywhere else the two-click behaviour is unchanged.
  */
 public class LowBeltConnectorItem extends Item {
     public static final int MAX_LENGTH = 32;
@@ -54,6 +61,11 @@ public class LowBeltConnectorItem extends Item {
             return InteractionResult.SUCCESS;
         }
 
+        InteractionResult extended = tryExtend(level, player, clicked, state, ctx.getClickLocation());
+        if (extended != null) {
+            return extended;
+        }
+
         CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         if (!tag.contains(KEY)) {
             tag.putLong(KEY, clicked.asLong());
@@ -74,6 +86,66 @@ public class LowBeltConnectorItem extends Item {
             stack.shrink(1);
         }
         return InteractionResult.SUCCESS;
+    }
+
+    /**
+     * Create-style extension (see class doc). Returns null when this click is not an extension attempt, so the caller
+     * falls through to the two-click behaviour.
+     */
+    private static InteractionResult tryExtend(Level level, Player player, BlockPos clicked, BlockState state,
+            Vec3 hit) {
+        Direction.Axis travel = LowBeltBlockEntity.endTravelAxis(state);
+        if (travel == null) {
+            return null;
+        }
+        Vec3 rel = hit.subtract(Vec3.atCenterOf(clicked));
+        double along = travel.choose(rel.x, rel.y, rel.z);
+        Direction out = Direction.get(along > 0 ? Direction.AxisDirection.POSITIVE : Direction.AxisDirection.NEGATIVE,
+                travel);
+        Direction in = out.getOpposite();
+
+        BlockState innerState = level.getBlockState(clicked.relative(in));
+        if (!isBeltOnSide(innerState, travel)) {
+            return null; // nothing to extend on this side
+        }
+        BlockPos next = clicked.relative(out);
+        if (!level.isLoaded(next) || !level.getBlockState(next).canBeReplaced()) {
+            return null; // not a free end: let the two-click logic handle it
+        }
+        if (!(state.getBlock() instanceof LowShaftBlock)) {
+            message(player, "message.blightworks.connector_extend_gear");
+            return InteractionResult.FAIL;
+        }
+
+        int segments = countRun(level, clicked.relative(in), in, travel);
+        if (segments + 2 > MAX_LENGTH) {
+            message(player, "message.blightworks.connector_length");
+            return InteractionResult.FAIL;
+        }
+
+        Direction facing = innerState.getValue(LowBeltBlock.FACING);
+        BlockState belt = ModBlocks.LOW_BELT.get().defaultBlockState().setValue(LowBeltBlock.FACING, facing);
+        // The end moves outward: the old end block becomes a segment, a copy of it is placed beyond.
+        LowBeltBlockEntity.suppressRunRules(() -> {
+            level.setBlock(clicked, belt, 3);
+            level.setBlock(next, state, 3);
+        });
+        level.playSound(null, clicked, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 0.5F, 1.0F);
+        return InteractionResult.SUCCESS;
+    }
+
+    private static boolean isBeltOnSide(BlockState state, Direction.Axis axis) {
+        return LowBeltBlockEntity.isBeltAlong(state, axis);
+    }
+
+    private static int countRun(Level level, BlockPos start, Direction dir, Direction.Axis axis) {
+        int count = 0;
+        BlockPos pos = start;
+        while (count < 128 && level.isLoaded(pos) && LowBeltBlockEntity.isBeltAlong(level.getBlockState(pos), axis)) {
+            count++;
+            pos = pos.relative(dir);
+        }
+        return count;
     }
 
     /** Returns a lang key for the error, or null on success. */

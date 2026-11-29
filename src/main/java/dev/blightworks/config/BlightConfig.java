@@ -28,6 +28,13 @@ public final class BlightConfig {
     public static final ModConfigSpec.IntValue BELT_MAX_LENGTH;
     public static final ModConfigSpec.BooleanValue BELT_PUSH_PLAYERS;
     public static final ModConfigSpec.BooleanValue BELT_PUSH_ITEMS;
+    public static final ModConfigSpec.DoubleValue GRINDER_DAMAGE_AT_16;
+    public static final ModConfigSpec.DoubleValue GRINDER_DAMAGE_AT_256;
+    public static final ModConfigSpec.DoubleValue GRINDER_DAMAGE_PER_STEP_BEYOND;
+    public static final ModConfigSpec.IntValue GRINDER_HIT_INTERVAL;
+    public static final ModConfigSpec.BooleanValue GRINDER_DAMAGES_PLAYERS;
+    public static final ModConfigSpec.DoubleValue GRINDER_STRESS;
+    public static final ModConfigSpec.IntValue GRINDER_XP_PER_NUGGET;
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -82,7 +89,25 @@ public final class BlightConfig {
         BELT_PUSH_PLAYERS = b.comment("Belts carry players (not while sneaking or flying).").define("pushPlayers", true);
         BELT_PUSH_ITEMS = b.comment("Belts carry dropped items.").define("pushItems", true);
         b.pop();
+        b.push("grinder");
+        GRINDER_DAMAGE_AT_16 = b.comment("Damage per hit at 16 RPM (the first step).")
+                .defineInRange("damageAt16", 2.0D, 0.0D, 1000.0D);
+        GRINDER_DAMAGE_AT_256 = b.comment("Damage per hit at 256 RPM (a diamond sword is 7). Steps in between are linear, one per 16 RPM.")
+                .defineInRange("damageAt256", 7.0D, 0.0D, 1000.0D);
+        GRINDER_DAMAGE_PER_STEP_BEYOND = b.comment("Extra damage for every further 16 RPM past 256 (like Sharpness).")
+                .defineInRange("damagePerStepBeyond", 0.5D, 0.0D, 1000.0D);
+        GRINDER_HIT_INTERVAL = b.comment("Ticks between hits.").defineInRange("hitIntervalTicks", 10, 1, 200);
+        GRINDER_DAMAGES_PLAYERS = b.comment("The grinder also hurts players.").define("damagesPlayers", false);
+        GRINDER_STRESS = b.comment("Stress impact at 1 RPM (Create's mechanical saw is 4).")
+                .defineInRange("stressImpact", 8.0D, 0.0D, 1000.0D);
+        GRINDER_XP_PER_NUGGET = b.comment("Experience points per Create experience nugget when a grinder kill drops XP.")
+                .defineInRange("xpPerNugget", 3, 1, 100);
+        b.pop();
         SPEC = b.build();
+    }
+
+    public static double grinderStress() {
+        return SPEC.isLoaded() ? GRINDER_STRESS.get() : 8.0D;
     }
 
     // Belt accessors are safe to call before the SERVER config has loaded (client before sync): they fall back to defaults.

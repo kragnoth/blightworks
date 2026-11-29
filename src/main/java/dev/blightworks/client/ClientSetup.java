@@ -1,5 +1,6 @@
 package dev.blightworks.client;
 
+import dev.blightworks.client.visual.GrinderHeadVisual;
 import dev.blightworks.client.visual.LowBeltVisual;
 import dev.blightworks.client.visual.LowGearVisual;
 import dev.blightworks.client.visual.LowShaftVisual;
@@ -24,6 +25,10 @@ public final class ClientSetup {
                 .apply();
         SimpleBlockEntityVisualizer.builder(ModBlockEntities.LOW_BELT.get())
                 .factory(LowBeltVisual::new)
+                .skipVanillaRender(be -> true)
+                .apply();
+        SimpleBlockEntityVisualizer.builder(ModBlockEntities.GRINDER_HEAD.get())
+                .factory(GrinderHeadVisual::new)
                 .skipVanillaRender(be -> true)
                 .apply();
     }

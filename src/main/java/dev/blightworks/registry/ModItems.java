@@ -27,5 +27,8 @@ public final class ModItems {
     public static final DeferredItem<LowBeltConnectorItem> LOW_BELT_CONNECTOR = ITEMS.registerItem(
             "low_belt_connector", LowBeltConnectorItem::new, new Item.Properties());
 
+    public static final DeferredItem<BlockItem> GRINDER_HEAD = ITEMS.registerSimpleBlockItem(
+            ModBlocks.GRINDER_HEAD, new Item.Properties());
+
     private ModItems() {}
 }

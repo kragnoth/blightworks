@@ -3,6 +3,7 @@ package dev.blightworks.registry;
 import dev.blightworks.Blightworks;
 import dev.blightworks.block.GraveLoamBlock;
 import dev.blightworks.block.belt.CogtreadBeltBlock;
+import dev.blightworks.block.grinder.GrinderHeadBlock;
 import dev.blightworks.block.low.LowBeltBlock;
 import dev.blightworks.block.low.LowGearBlock;
 import dev.blightworks.block.low.LowShaftBlock;
@@ -57,6 +58,15 @@ public final class ModBlocks {
                     .mapColor(MapColor.STONE)
                     .strength(0.8F)
                     .sound(SoundType.WOOL)
+                    .noOcclusion());
+
+    public static final DeferredBlock<GrinderHeadBlock> GRINDER_HEAD = BLOCKS.registerBlock(
+            "grinder_head",
+            GrinderHeadBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(2.0F)
+                    .sound(SoundType.METAL)
                     .noOcclusion());
 
     private ModBlocks() {}
