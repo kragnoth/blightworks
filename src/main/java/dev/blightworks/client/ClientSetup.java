@@ -6,7 +6,12 @@ import dev.blightworks.client.visual.LowGearVisual;
 import dev.blightworks.client.visual.LowShaftVisual;
 import dev.blightworks.registry.ModBlockEntities;
 import dev.engine_room.flywheel.lib.visualization.SimpleBlockEntityVisualizer;
+import dev.blightworks.client.render.GrinderHeadRenderer;
+import dev.blightworks.client.render.LowBeltRenderer;
+import dev.blightworks.client.render.LowGearRenderer;
+import dev.blightworks.client.render.LowShaftRenderer;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
 /**
  * Client-only registration of Flywheel visualizers, the same way Create's block entity builder does it
@@ -31,6 +36,18 @@ public final class ClientSetup {
                 .factory(GrinderHeadVisual::new)
                 .skipVanillaRender(be -> true)
                 .apply();
+    }
+
+    /**
+     * Fallback renderers for when Flywheel visualization is unavailable (backend off, unsupported GPU/driver, some
+     * shader setups). Like Create's own kinetic renderers they draw nothing while Flywheel is active, and Flywheel
+     * also skips them through skipVanillaRender above.
+     */
+    public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(ModBlockEntities.LOW_SHAFT.get(), LowShaftRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.LOW_GEAR.get(), LowGearRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.LOW_BELT.get(), LowBeltRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.GRINDER_HEAD.get(), GrinderHeadRenderer::new);
     }
 
     private ClientSetup() {}

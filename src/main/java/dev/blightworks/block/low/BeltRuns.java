@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -32,6 +33,11 @@ final class BeltRuns {
 
     private static final ThreadLocal<Boolean> SUPPRESS = ThreadLocal.withInitial(() -> Boolean.FALSE);
 
+    /**
+     * Set by playerWillDestroy and read by the onRemove that follows it in the same server call. Server thread only
+     * (playerWillDestroy also runs on the client, which must not touch this) and tied to its level.
+     */
+    private static ResourceKey<Level> creativeBreakLevel = null; // a key, not the Level, so no world is retained
     private static long creativeBreakTick = Long.MIN_VALUE;
     private static long creativeBreakPos = Long.MIN_VALUE;
 
@@ -53,12 +59,22 @@ final class BeltRuns {
 
     /** Called from playerWillDestroy of the end blocks so the following onRemove knows not to pop a connector. */
     static void noteCreativeBreak(Level level, BlockPos pos) {
+        if (level.isClientSide) {
+            return;
+        }
+        creativeBreakLevel = level.dimension();
         creativeBreakTick = level.getGameTime();
         creativeBreakPos = pos.asLong();
     }
 
+    /** Consumes the note, so a later removal of the same block in the same tick (e.g. a re-place) is not mistaken for it. */
     private static boolean isCreativeBreak(Level level, BlockPos pos) {
-        return creativeBreakTick == level.getGameTime() && creativeBreakPos == pos.asLong();
+        boolean match = level.dimension().equals(creativeBreakLevel) && creativeBreakTick == level.getGameTime()
+                && creativeBreakPos == pos.asLong();
+        if (match) {
+            creativeBreakLevel = null;
+        }
+        return match;
     }
 
     static boolean isBelt(BlockState state, Direction.Axis axis) {

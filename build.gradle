@@ -4,7 +4,25 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.141'
 }
 
-version = mod_version
+// ---- Build number: every compile gets its own version, mod_version + "." + mod_build (0.15.0.1, 0.15.0.2, ...),
+// so no two compiled jars share a name or a mods.toml version. mod_build in gradle.properties is bumped at
+// configuration time whenever a task that compiles is requested; skip with -PnoBump. mod_version is yours to set
+// by hand (bump it for releases); mod_build keeps counting across version changes.
+def compilingTasks = ['build', 'assemble', 'jar', 'classes', 'compileJava', 'runClient', 'runServer', 'runData']
+def requested = gradle.startParameter.taskNames.collect { it.tokenize(':').last() }
+def buildNumber = (project.findProperty('mod_build') ?: '0') as int
+if (!project.hasProperty('noBump') && requested.any { it in compilingTasks }) {
+    buildNumber++
+    def propsFile = file('gradle.properties')
+    def text = propsFile.getText('UTF-8')
+    text = text =~ /(?m)^mod_build=.*$/ ? text.replaceFirst(/(?m)^mod_build=.*$/, "mod_build=${buildNumber}")
+            : text.replaceFirst(/(?m)^(mod_version=.*)$/, "\$1\nmod_build=${buildNumber}")
+    propsFile.write(text, 'UTF-8')
+}
+def fullVersion = "${mod_version}.${buildNumber}"
+logger.lifecycle("Blightworks ${fullVersion}")
+
+version = fullVersion
 group = mod_group_id
 
 base {
@@ -69,9 +87,16 @@ if (createJars.isEmpty()) {
 dependencies {
     // Compile-only: Create is a runtime mod in the game, not bundled. Dependencies below mirror Create 6.0.10's own build.gradle.
     compileOnly createJars
-    compileOnly "dev.engine-room.flywheel:flywheel-neoforge-api-${minecraft_version}:${flywheel_version}"
-    compileOnly "com.tterrag.registrate:Registrate:${registrate_version}"
-    compileOnly "net.createmod.ponder:ponder-neoforge:${ponder_version}+mc${minecraft_version}"
+    // Flywheel, Ponder (+ Catnip) and Registrate: taken from the copies Create bundles (unzip its META-INF/jarjar/*.jar
+    // into libs/bundled), else from Maven.
+    def bundled = fileTree(dir: 'libs/bundled', include: ['*.jar'])
+    if (!bundled.isEmpty()) {
+        compileOnly bundled
+    } else {
+        compileOnly "dev.engine-room.flywheel:flywheel-neoforge-api-${minecraft_version}:${flywheel_version}"
+        compileOnly "com.tterrag.registrate:Registrate:${registrate_version}"
+        compileOnly "net.createmod.ponder:ponder-neoforge:${ponder_version}+mc${minecraft_version}"
+    }
 }
 
 var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
@@ -85,7 +110,7 @@ var generateModMetadata = tasks.register('generateModMetadata', ProcessResources
             mod_id                 : mod_id,
             mod_name               : mod_name,
             mod_license            : mod_license,
-            mod_version            : mod_version,
+            mod_version            : fullVersion,
             mod_authors            : mod_authors,
             mod_description        : mod_description
     ]

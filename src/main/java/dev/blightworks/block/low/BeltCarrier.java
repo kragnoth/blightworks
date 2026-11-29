@@ -1,11 +1,10 @@
 package dev.blightworks.block.low;
 
 import dev.blightworks.block.belt.CogtreadBeltBlock;
-import java.util.Collections;
+import com.google.common.collect.MapMaker;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
-import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -24,8 +23,14 @@ import net.minecraft.world.phys.Vec3;
  * tick. Speed = RPM / 480 blocks per tick; direction = Create's getMovementFacing rule.
  */
 public final class BeltCarrier {
-    /** Entities already moved this game tick by ANY carrier (an entity on a border touches two blocks). */
-    private static final Map<Entity, Long> LAST_MOVED = Collections.synchronizedMap(new WeakHashMap<>());
+    /**
+     * Game tick in which each entity was last moved by ANY carrier (an entity on a border touches two blocks).
+     * Keyed by object identity, one map per side: {@link Entity#equals} compares network ids, and on a local
+     * client the client copy and the server copy of an entity share an id, so an equals-keyed map shared by both
+     * threads made one side skip moves the other side had just made. Weak keys let removed entities be collected.
+     */
+    private static final Map<Entity, Long> LAST_MOVED_SERVER = new MapMaker().weakKeys().makeMap();
+    private static final Map<Entity, Long> LAST_MOVED_CLIENT = new MapMaker().weakKeys().makeMap();
 
     private final Map<Entity, int[]> passengers = new HashMap<>();
     private final Map<Entity, int[]> pending = new HashMap<>();
@@ -101,7 +106,8 @@ public final class BeltCarrier {
         if (entity.getY() < pos.getY() + 0.4D) {
             return;
         }
-        Long last = LAST_MOVED.get(entity);
+        Map<Entity, Long> lastMoved = level.isClientSide ? LAST_MOVED_CLIENT : LAST_MOVED_SERVER;
+        Long last = lastMoved.get(entity);
         if (last != null && last == now) {
             return;
         }
@@ -112,7 +118,7 @@ public final class BeltCarrier {
         if (Math.abs(diffCenter) > 0.75D) {
             return;
         }
-        LAST_MOVED.put(entity, now);
+        lastMoved.put(entity, now);
 
         Vec3 movement = Vec3.atLowerCornerOf(facing.getNormal()).scale(speed);
         boolean steering = entity instanceof LivingEntity steerer && (steerer.zza != 0 || steerer.xxa != 0);

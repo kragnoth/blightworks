@@ -1,81 +1,166 @@
 package dev.blightworks.block.grinder;
 
-import com.simibubi.create.content.kinetics.base.DirectionalAxisKineticBlock;
-import com.simibubi.create.content.kinetics.simpleRelays.ICogWheel;
+import com.simibubi.create.content.kinetics.base.IRotate;
+import com.simibubi.create.content.kinetics.base.RotatedPillarKineticBlock;
 import com.simibubi.create.foundation.block.IBE;
 import dev.blightworks.registry.ModBlockEntities;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * Grinder Head (Stage 7): a kinetic consumer you can place facing any of the six directions (the front is the side
- * with the blades). Same orientation model as Create's mechanical saw ({@link DirectionalAxisKineticBlock}): the
- * axle runs perpendicular to the facing, shafts connect to both axle ends, and it is also a small cog, so a cogwheel
- * next to it (above, below or beside, with a parallel axis) drives it too.
+ * Grinder Head (Stage 7): a saw-disc drum on a shaft, held by a bracket. State = the shaft {@code axis} plus the
+ * {@code support} side (the face it is bolted to, always perpendicular to the axis), so every state is locked to a
+ * valid combination. Placing it against a surface sets {@code support} to that surface; the axis prefers an
+ * adjacent shaft/cog line (like Create's own placement), else the direction the player looks, sneak picks the other
+ * one. Create's wrench rotates both about the clicked face. Shafts connect to both axle ends. Not a cog: put a cogwheel on a shaft end to drive it.
  */
-public class GrinderHeadBlock extends DirectionalAxisKineticBlock implements IBE<GrinderHeadBlockEntity>, ICogWheel {
-    private static final VoxelShape SHAPE_X = Block.box(0.0D, 1.0D, 1.0D, 16.0D, 15.0D, 15.0D);
-    private static final VoxelShape SHAPE_Y = Block.box(1.0D, 0.0D, 1.0D, 15.0D, 16.0D, 15.0D);
-    private static final VoxelShape SHAPE_Z = Block.box(1.0D, 1.0D, 0.0D, 15.0D, 15.0D, 16.0D);
+public class GrinderHeadBlock extends RotatedPillarKineticBlock implements IBE<GrinderHeadBlockEntity> {
+    public static final DirectionProperty SUPPORT = DirectionProperty.create("support", Direction.values());
+
+    private static final VoxelShape[][] SHAPES = new VoxelShape[3][6];
+
+    static {
+        for (Direction.Axis axis : Direction.Axis.values()) {
+            for (Direction support : Direction.values()) {
+                if (support.getAxis() == axis) {
+                    continue; // filled below with the default bracket
+                }
+                VoxelShape axle = switch (axis) {
+                    case X -> Block.box(0.0D, 1.0D, 1.0D, 16.0D, 15.0D, 15.0D);
+                    case Y -> Block.box(1.0D, 0.0D, 1.0D, 15.0D, 16.0D, 15.0D);
+                    case Z -> Block.box(1.0D, 1.0D, 0.0D, 15.0D, 15.0D, 16.0D);
+                };
+                // brackets: full length along the axle, 14 wide across (Create bracket base), support surface to shaft centre
+                double[] lo = {1.0D, 1.0D, 1.0D};
+                double[] hi = {15.0D, 15.0D, 15.0D};
+                lo[axis.ordinal()] = 0.0D;
+                hi[axis.ordinal()] = 16.0D;
+                int a = support.getAxis().ordinal();
+                lo[a] = support.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 8.0D : 0.0D;
+                hi[a] = support.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 16.0D : 8.0D;
+                SHAPES[axis.ordinal()][support.ordinal()] =
+                        Shapes.or(axle, Block.box(lo[0], lo[1], lo[2], hi[0], hi[1], hi[2]));
+            }
+            // States with support on the axle axis are never placed, but a debug stick or /setblock can make them;
+            // give them the same shape (and, in the blockstate file, the same model) as the default bracket.
+            Direction fallback = defaultSupport(axis);
+            for (Direction support : Direction.values()) {
+                if (support.getAxis() == axis) {
+                    SHAPES[axis.ordinal()][support.ordinal()] = SHAPES[axis.ordinal()][fallback.ordinal()];
+                }
+            }
+        }
+    }
+
+    private static Direction defaultSupport(Direction.Axis axis) {
+        return axis == Direction.Axis.Y ? Direction.EAST : Direction.DOWN;
+    }
 
     public GrinderHeadBlock(Properties properties) {
         super(properties);
+        registerDefaultState(defaultBlockState().setValue(AXIS, Direction.Axis.X).setValue(SUPPORT, Direction.DOWN));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(SUPPORT);
+        super.createBlockStateDefinition(builder); // adds AXIS
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        Direction support = context.getClickedFace().getOpposite();
+        Level level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+
+        // candidate axes are the two perpendicular to the support; horizontal ones first
+        List<Direction.Axis> candidates = new ArrayList<>(2);
+        for (Direction.Axis axis : new Direction.Axis[] {Direction.Axis.X, Direction.Axis.Z, Direction.Axis.Y}) {
+            if (axis != support.getAxis()) {
+                candidates.add(axis);
+            }
+        }
+        Direction.Axis chosen = null;
+        for (Direction.Axis axis : candidates) {
+            for (Direction.AxisDirection sign : Direction.AxisDirection.values()) {
+                Direction dir = Direction.get(sign, axis);
+                BlockPos neighbourPos = pos.relative(dir);
+                BlockState neighbour = level.getBlockState(neighbourPos);
+                if (neighbour.getBlock() instanceof IRotate rotate
+                        && rotate.hasShaftTowards(level, neighbourPos, neighbour, dir.getOpposite())) {
+                    chosen = axis;
+                }
+            }
+            if (chosen != null) {
+                break;
+            }
+        }
+        if (chosen == null) {
+            Direction.Axis look = context.getHorizontalDirection().getAxis();
+            chosen = candidates.contains(look) ? look : candidates.get(0);
+            if (context.getPlayer() != null && context.getPlayer().isShiftKeyDown()) {
+                chosen = candidates.get(0) == chosen ? candidates.get(1) : candidates.get(0);
+            }
+        }
+        return defaultBlockState().setValue(AXIS, chosen).setValue(SUPPORT, support);
     }
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return switch (getRotationAxis(state)) {
-            case X -> SHAPE_X;
-            case Y -> SHAPE_Y;
-            case Z -> SHAPE_Z;
-        };
+        return SHAPES[state.getValue(AXIS).ordinal()][state.getValue(SUPPORT).ordinal()];
     }
 
-    /** The 1x1 cell in front of the blades. */
-    public static BlockPos frontCell(BlockPos pos, BlockState state) {
-        return pos.relative(state.getValue(FACING));
+    // ---- IRotate: RotatedPillarKineticBlock provides neither method (KineticBlock.hasShaftTowards returns false) ----
+
+    @Override
+    public Direction.Axis getRotationAxis(BlockState state) {
+        return state.getValue(AXIS);
     }
 
-    /**
-     * Blockstate rotation (degrees) that turns a base model to this state, as {x, y, model}. model 0 = base with the
-     * axle along X, model 1 = base with the axle along Y (front is north in both); blockstates cannot rotate about Z,
-     * so the vertical-axle case has its own model. Must match the generator of blockstates/grinder_head.json.
-     */
-    public static int[] modelRotation(Direction facing, Direction.Axis axle) {
-        int[][] bases = {{1, 0, 0}, {0, 1, 0}};
-        for (int m = 0; m < 2; m++) {
-            for (int x = 0; x < 360; x += 90) {
-                for (int y = 0; y < 360; y += 90) {
-                    int[] f = rotate(new int[] {0, 0, -1}, x, y);
-                    int[] a = rotate(bases[m], x, y);
-                    Direction.Axis axisOfA = a[0] != 0 ? Direction.Axis.X : a[1] != 0 ? Direction.Axis.Y : Direction.Axis.Z;
-                    if (f[0] == facing.getStepX() && f[1] == facing.getStepY() && f[2] == facing.getStepZ()
-                            && axisOfA == axle) {
-                        return new int[] {x, y, m};
-                    }
-                }
-            }
-        }
-        return new int[] {0, 0, 0};
+    @Override
+    public boolean hasShaftTowards(LevelReader world, BlockPos pos, BlockState state, Direction face) {
+        return face.getAxis() == state.getValue(AXIS);
     }
 
-    /** Vanilla blockstate rotation: x first, then y, both clockwise-positive (so the math angle is negative). */
-    private static int[] rotate(int[] v, int xDeg, int yDeg) {
-        int cx = (int) Math.round(Math.cos(Math.toRadians(-xDeg)));
-        int sx = (int) Math.round(Math.sin(Math.toRadians(-xDeg)));
-        int y1 = v[1] * cx - v[2] * sx;
-        int z1 = v[1] * sx + v[2] * cx;
-        int cy = (int) Math.round(Math.cos(Math.toRadians(-yDeg)));
-        int sy = (int) Math.round(Math.sin(Math.toRadians(-yDeg)));
-        int x2 = v[0] * cy + z1 * sy;
-        int z2 = -v[0] * sy + z1 * cy;
-        return new int[] {x2, y1, z2};
+    // ---- rotation / wrench keep axis and support perpendicular ----
+
+    @Override
+    public BlockState rotate(BlockState state, Rotation rotation) {
+        Direction axle = rotation.rotate(Direction.get(Direction.AxisDirection.POSITIVE, state.getValue(AXIS)));
+        return state.setValue(AXIS, axle.getAxis()).setValue(SUPPORT, rotation.rotate(state.getValue(SUPPORT)));
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, Mirror mirror) {
+        // the axle axis is unchanged by a mirror; only the bracket side flips
+        return state.setValue(SUPPORT, mirror.mirror(state.getValue(SUPPORT)));
+    }
+
+    /** Create's wrench: turn the whole head a quarter about the clicked face. */
+    @Override
+    public BlockState getRotatedBlockState(BlockState state, Direction targetedFace) {
+        Direction.Axis turn = targetedFace.getAxis();
+        Direction axle = Direction.get(Direction.AxisDirection.POSITIVE, state.getValue(AXIS));
+        Direction support = state.getValue(SUPPORT);
+        Direction newAxle = axle.getAxis() == turn ? axle : axle.getClockWise(turn);
+        Direction newSupport = support.getAxis() == turn ? support : support.getClockWise(turn);
+        return state.setValue(AXIS, newAxle.getAxis()).setValue(SUPPORT, newSupport);
     }
 
     @Override

@@ -4,6 +4,7 @@ import dev.blightworks.blight.BlightService;
 import com.mojang.logging.LogUtils;
 import dev.blightworks.client.ClientSetup;
 import dev.blightworks.block.grinder.GrinderService;
+import dev.blightworks.block.low.LowBeltContraptions;
 import dev.blightworks.compat.CreateProbe;
 import dev.blightworks.config.BlightConfig;
 import dev.blightworks.event.WitherbileDrops;
@@ -34,11 +35,16 @@ public class Blightworks {
         if (FMLEnvironment.dist == Dist.CLIENT) {
             dev.blightworks.client.GrinderPartials.init();
             modBus.addListener(ClientSetup::onClientSetup);
+            modBus.addListener(ClientSetup::onRegisterRenderers);
         }
         container.registerConfig(ModConfig.Type.SERVER, BlightConfig.SPEC);
         NeoForge.EVENT_BUS.addListener(WitherbileDrops::onLivingDrops);
         NeoForge.EVENT_BUS.addListener(GrinderService::onExperienceDrop);
-        modBus.addListener((FMLCommonSetupEvent e) -> e.enqueueWork(GrinderService::registerStress));
+        NeoForge.EVENT_BUS.addListener(GrinderService::onChangeTarget);
+        modBus.addListener((FMLCommonSetupEvent e) -> e.enqueueWork(() -> {
+            GrinderService.registerStress();
+            LowBeltContraptions.register();
+        }));
         NeoForge.EVENT_BUS.addListener(BlightService::onJoin);
         NeoForge.EVENT_BUS.addListener(BlightService::onLeave);
         NeoForge.EVENT_BUS.addListener(BlightService::onLevelTick);

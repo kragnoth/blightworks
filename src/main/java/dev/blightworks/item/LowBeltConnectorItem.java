@@ -1,5 +1,6 @@
 package dev.blightworks.item;
 
+import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import dev.blightworks.block.low.LowBeltBlock;
 import dev.blightworks.block.low.LowBeltBlockEntity;
 import dev.blightworks.block.low.LowShaftBlock;
@@ -61,31 +62,60 @@ public class LowBeltConnectorItem extends Item {
             return InteractionResult.SUCCESS;
         }
 
-        InteractionResult extended = tryExtend(level, player, clicked, state, ctx.getClickLocation());
-        if (extended != null) {
-            return extended;
+        // Extension only when no first end is pending, so a second click on an end that already has a belt is
+        // always read as completing the pending connection.
+        boolean pending = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).contains(KEY);
+        if (!pending) {
+            InteractionResult extended = tryExtend(level, player, clicked, state, ctx.getClickLocation());
+            if (extended != null) {
+                return extended;
+            }
         }
 
+        // Create's BeltConnectorItem rules: a stored first end that is no longer a valid end, or is too far away,
+        // is dropped and this click starts over; a failed second click keeps the first end; clicking the first end
+        // again clears it; a 5-tick cooldown follows every click that sets or completes a belt.
         CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        if (tag.contains(KEY)) {
+            BlockPos stored = BlockPos.of(tag.getLong(KEY));
+            if (LowBeltBlockEntity.endTravelAxis(level.getBlockState(stored)) == null
+                    || !stored.closerThan(clicked, MAX_LENGTH * 2)) {
+                stack.remove(DataComponents.CUSTOM_DATA);
+                tag.remove(KEY);
+            }
+        }
         if (!tag.contains(KEY)) {
             tag.putLong(KEY, clicked.asLong());
             stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
             message(player, "message.blightworks.connector_first");
+            cooldown(player);
             return InteractionResult.SUCCESS;
         }
 
         BlockPos first = BlockPos.of(tag.getLong(KEY));
-        stack.remove(DataComponents.CUSTOM_DATA);
+        if (first.equals(clicked)) {
+            stack.remove(DataComponents.CUSTOM_DATA);
+            message(player, "message.blightworks.connector_cleared");
+            return InteractionResult.SUCCESS;
+        }
         String error = connect(level, first, clicked);
         if (error != null) {
             message(player, error);
-            return InteractionResult.FAIL;
+            return InteractionResult.FAIL; // first end kept, as in Create
         }
+        stack.remove(DataComponents.CUSTOM_DATA);
         level.playSound(null, clicked, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 0.5F, 1.0F);
         if (player != null && !player.getAbilities().instabuild) {
             stack.shrink(1);
         }
+        cooldown(player);
         return InteractionResult.SUCCESS;
+    }
+
+    private void cooldown(Player player) {
+        if (player != null) {
+            player.getCooldowns().addCooldown(this, 5);
+        }
     }
 
     /**
@@ -166,6 +196,15 @@ public class LowBeltConnectorItem extends Item {
         Direction.Axis b = LowBeltBlockEntity.endTravelAxis(level.getBlockState(second));
         if (a != dir.getAxis() || b != dir.getAxis()) {
             return "message.blightworks.connector_axis";
+        }
+        // Create refuses to join two pulleys already turning in opposite directions (it would break the network)
+        if (level.getBlockEntity(first) instanceof KineticBlockEntity k1
+                && level.getBlockEntity(second) instanceof KineticBlockEntity k2) {
+            float s1 = k1.getTheoreticalSpeed();
+            float s2 = k2.getTheoreticalSpeed();
+            if (s1 != 0 && s2 != 0 && Math.signum(s1) != Math.signum(s2)) {
+                return "message.blightworks.connector_speed";
+            }
         }
         for (int i = 1; i < length; i++) {
             BlockPos p = first.relative(dir, i);

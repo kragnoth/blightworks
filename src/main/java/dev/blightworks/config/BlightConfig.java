@@ -35,6 +35,17 @@ public final class BlightConfig {
     public static final ModConfigSpec.BooleanValue GRINDER_DAMAGES_PLAYERS;
     public static final ModConfigSpec.DoubleValue GRINDER_STRESS;
     public static final ModConfigSpec.IntValue GRINDER_XP_PER_NUGGET;
+    public static final ModConfigSpec.EnumValue<GrinderAggro> GRINDER_AGGRO;
+
+    /** Which mobs ignore the grinder after being hit (same idea as Create's ignoreDeployerAttacks). */
+    public enum GrinderAggro {
+        /** No mob turns on the grinder. */
+        ALL,
+        /** Creepers and anything in the blightworks:grinder_no_aggro entity tag (add modded exploding mobs there). */
+        EXPLODERS,
+        /** Vanilla behaviour: every hit mob targets the grinder. */
+        NONE
+    }
 
     static {
         ModConfigSpec.Builder b = new ModConfigSpec.Builder();
@@ -102,6 +113,9 @@ public final class BlightConfig {
                 .defineInRange("stressImpact", 8.0D, 0.0D, 1000.0D);
         GRINDER_XP_PER_NUGGET = b.comment("Experience points per Create experience nugget when a grinder kill drops XP.")
                 .defineInRange("xpPerNugget", 3, 1, 100);
+        GRINDER_AGGRO = b.comment("Which hit mobs ignore the grinder instead of targeting it (like Create's ignoreDeployerAttacks).",
+                        "ALL = none retaliate; EXPLODERS = creepers and the blightworks:grinder_no_aggro entity tag; NONE = all retaliate.")
+                .defineEnum("ignoreGrinderAttacks", GrinderAggro.EXPLODERS);
         b.pop();
         SPEC = b.build();
     }

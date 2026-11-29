@@ -20,5 +20,9 @@ public final class ModTags {
     public static final TagKey<Block> SPAWN_SPACE_OK = TagKey.create(
             Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(Blightworks.MODID, "spawn_space_ok"));
 
+    /** Mobs that never target a Grinder Head that hurt them (ignoreGrinderAttacks = EXPLODERS). Creepers are always included. */
+    public static final TagKey<EntityType<?>> GRINDER_NO_AGGRO = TagKey.create(
+            Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(Blightworks.MODID, "grinder_no_aggro"));
+
     private ModTags() {}
 }

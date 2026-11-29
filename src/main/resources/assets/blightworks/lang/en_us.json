@@ -15,5 +15,9 @@
   "message.blightworks.connector_axis": "Both ends must have their axle across the belt direction.",
   "message.blightworks.connector_blocked": "Something is in the way.",
   "message.blightworks.connector_extend_gear": "The drive end cannot be moved. Extend the belt from the other end.",
-  "block.blightworks.grinder_head": "Grinder Head"
+  "block.blightworks.grinder_head": "Grinder Head",
+  "death.attack.blightworks.grinder": "%1$s was ground up by a Grinder Head",
+  "death.attack.blightworks.grinder.player": "%1$s was ground up by a Grinder Head while fighting %2$s",
+  "message.blightworks.connector_speed": "The two ends are turning in opposite directions.",
+  "message.blightworks.wrench_drive_end": "The drive end cannot be moved. Shorten the belt from the other end."
 }

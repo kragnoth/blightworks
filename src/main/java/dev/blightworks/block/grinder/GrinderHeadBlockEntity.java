@@ -1,6 +1,6 @@
 package dev.blightworks.block.grinder;
 
-import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import com.simibubi.create.content.kinetics.simpleRelays.SimpleKineticBlockEntity;
 import dev.blightworks.config.BlightConfig;
 import dev.blightworks.registry.ModBlockEntities;
 import java.util.List;
@@ -10,6 +10,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
@@ -20,18 +21,12 @@ import net.neoforged.neoforge.common.util.FakePlayer;
 
 /**
  * Server logic of the Grinder Head. Every {@code grinder.hitIntervalTicks} ticks, while turning at 16 RPM or more,
- * it damages living entities in the cell in front of it (two blocks tall for horizontal facings, so a mob standing
- * on a half-slab belt beside or below the head is caught). Damage steps up every 16 RPM, see {@link #damageFor}.
+ * it damages living entities touching the disc drum (the head's cell plus 0.45 blocks around it, perpendicular to the axle). Damage steps up every 16 RPM, see {@link #damageFor}.
  * Damage is dealt by a fake player so XP and player-only drops are produced; see {@link GrinderService}.
  */
-public class GrinderHeadBlockEntity extends KineticBlockEntity {
+public class GrinderHeadBlockEntity extends SimpleKineticBlockEntity {
     public GrinderHeadBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.GRINDER_HEAD.get(), pos, state);
-    }
-
-    @Override
-    protected boolean isNoisy() {
-        return false;
     }
 
     /** 0 below 16 RPM; 2 at 16 ... 7 at 256 in 16 linear steps; then +0.5 per further 16 RPM (all configurable). */
@@ -61,14 +56,12 @@ public class GrinderHeadBlockEntity extends KineticBlockEntity {
         if (damage <= 0.0D) {
             return;
         }
-        Direction facing = getBlockState().getValue(GrinderHeadBlock.FACING);
-        BlockPos front = worldPosition.relative(facing);
-        // the cell in front, reaching half a block back into the head so mobs pressed against the discs are caught
-        AABB box = new AABB(front).inflate(-0.02D)
-                .expandTowards(-facing.getStepX() * 0.5D, -facing.getStepY() * 0.5D, -facing.getStepZ() * 0.5D);
-        if (facing.getAxis().isHorizontal()) {
-            box = box.expandTowards(0.0D, 1.0D, 0.0D);
-        }
+        // the head's own cell, reaching 0.45 out sideways (perpendicular to the axle) so mobs pressed against the discs are caught
+        Direction.Axis axle = getBlockState().getValue(GrinderHeadBlock.AXIS);
+        AABB box = new AABB(worldPosition).inflate(
+                axle == Direction.Axis.X ? -0.02D : 0.45D,
+                axle == Direction.Axis.Y ? -0.02D : 0.45D,
+                axle == Direction.Axis.Z ? -0.02D : 0.45D);
         boolean hurtPlayers = BlightConfig.GRINDER_DAMAGES_PLAYERS.get();
         List<LivingEntity> targets = server.getEntitiesOfClass(LivingEntity.class, box,
                 e -> e.isAlive() && !(e instanceof ArmorStand) && !(e instanceof FakePlayer)
@@ -78,10 +71,15 @@ public class GrinderHeadBlockEntity extends KineticBlockEntity {
         }
         FakePlayer fake = GrinderService.fakePlayer(server);
         fake.setPos(worldPosition.getX() + 0.5D, worldPosition.getY(), worldPosition.getZ() + 0.5D);
+        // Mobs: a fake-player attack, so kills count as player kills (XP, player-only loot); retaliation is filtered
+        // in GrinderService.onChangeTarget. Players: an attacker-less grinder damage type, because a fake-player
+        // attack on a player is refused when the server has PvP off.
+        DamageSource mobSource = server.damageSources().playerAttack(fake);
+        DamageSource playerSource = server.damageSources().source(GrinderService.GRINDER_DAMAGE);
         boolean hitAny = false;
         for (LivingEntity target : targets) {
             Vec3 velocity = target.getDeltaMovement();
-            if (target.hurt(server.damageSources().playerAttack(fake), (float) damage)) {
+            if (target.hurt(target instanceof Player ? playerSource : mobSource, (float) damage)) {
                 hitAny = true;
                 // no knockback (it would throw mobs off the belt) and let our own interval decide the next hit
                 target.setDeltaMovement(velocity);

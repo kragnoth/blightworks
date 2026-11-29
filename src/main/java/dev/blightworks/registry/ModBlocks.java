@@ -22,7 +22,9 @@ public final class ModBlocks {
             GraveLoamBlock::new,
             BlockBehaviour.Properties.ofFullCopy(Blocks.SOUL_SOIL)
                     .strength(0.5F)
-                    .randomTicks());
+                    .randomTicks()
+                    // never a vanilla spawn surface; loam mobs come only from SpawnService (blighted, capped)
+                    .isValidSpawn((state, level, pos, type) -> false));
 
     public static final DeferredBlock<CogtreadBeltBlock> COGTREAD_BELT = BLOCKS.registerBlock(
             "cogtread_belt",

@@ -1,19 +1,20 @@
 {
   "render_type": "minecraft:cutout",
   "textures": {
-    "casing": "create:block/andesite_casing",
+    "metal": "create:block/bracket_metal",
+    "plate": "create:block/bracket_plate_metal",
     "saw": "blightworks:block/grinder_saw",
-    "particle": "create:block/andesite_casing"
+    "particle": "create:block/bracket_metal"
   },
   "elements": [
     {
       "from": [
-        4,
+        4.0,
         1,
         1
       ],
       "to": [
-        5,
+        5.0,
         15,
         15
       ],
@@ -40,12 +41,12 @@
     },
     {
       "from": [
-        6,
+        6.333,
         1,
         1
       ],
       "to": [
-        7,
+        7.333,
         15,
         15
       ],
@@ -72,12 +73,12 @@
     },
     {
       "from": [
-        8,
+        8.667,
         1,
         1
       ],
       "to": [
-        9,
+        9.667,
         15,
         15
       ],
@@ -104,44 +105,12 @@
     },
     {
       "from": [
-        10,
+        11.0,
         1,
         1
       ],
       "to": [
-        11,
-        15,
-        15
-      ],
-      "faces": {
-        "west": {
-          "texture": "#saw",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        },
-        "east": {
-          "texture": "#saw",
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        }
-      }
-    },
-    {
-      "from": [
-        12,
-        1,
-        1
-      ],
-      "to": [
-        13,
+        12.0,
         15,
         15
       ],

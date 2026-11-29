@@ -4,66 +4,64 @@ import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntityVisual;
 import com.simibubi.create.content.kinetics.base.RotatingInstance;
 import com.simibubi.create.foundation.render.AllInstanceTypes;
-import dev.blightworks.block.grinder.GrinderHeadBlock;
 import dev.blightworks.block.grinder.GrinderHeadBlockEntity;
 import dev.blightworks.client.GrinderPartials;
 import dev.engine_room.flywheel.api.instance.Instance;
 import dev.engine_room.flywheel.api.visualization.VisualizationContext;
 import dev.engine_room.flywheel.lib.model.Models;
+import dev.engine_room.flywheel.lib.visual.SimpleTickableVisual;
 import java.util.function.Consumer;
 import net.minecraft.core.Direction;
-import org.joml.Quaternionf;
 
 /**
  * Flywheel visual of the Grinder Head: Create's own shaft model on the axle plus our saw-disc partial (vanilla
  * stonecutter saw texture), both spinning about the axle. The static casing/frame is the normal block model.
+ *
+ * <p>The axle axis is fixed for the lifetime of a visual: a block state change (wrench, rotation) makes Flywheel
+ * rebuild the visual, so orientation is set once here and {@link #update} only refreshes speed; {@link #tick} applies the overstress tint.
  */
-public class GrinderHeadVisual extends KineticBlockEntityVisual<GrinderHeadBlockEntity> {
+public class GrinderHeadVisual extends KineticBlockEntityVisual<GrinderHeadBlockEntity>
+        implements SimpleTickableVisual {
     protected final RotatingInstance shaft;
-    protected RotatingInstance blades;
-    private int bladeModel;
+    protected final RotatingInstance blades;
+    private final Direction.Axis axle;
 
     public GrinderHeadVisual(VisualizationContext context, GrinderHeadBlockEntity blockEntity, float partialTick) {
         super(context, blockEntity, partialTick);
+        axle = rotationAxis();
+
         shaft = instancerProvider().instancer(AllInstanceTypes.ROTATING, Models.partial(AllPartialModels.SHAFT))
                 .createInstance();
-        bladeModel = rotation()[2];
-        blades = createBlades();
-        apply();
-    }
+        // rotateToFace multiplies onto the base rotation, so it must only ever run once per instance
+        shaft.rotateToFace(Direction.UP, axle).setPosition(getVisualPosition());
 
-    private int[] rotation() {
-        return GrinderHeadBlock.modelRotation(blockEntity.getBlockState().getValue(GrinderHeadBlock.FACING),
-                rotationAxis());
-    }
-
-    private RotatingInstance createBlades() {
-        return instancerProvider().instancer(AllInstanceTypes.ROTATING,
-                Models.partial(bladeModel == 0 ? GrinderPartials.BLADES : GrinderPartials.BLADES_V)).createInstance();
-    }
-
-    private void apply() {
-        int[] xy = rotation();
-        if (xy[2] != bladeModel) {
-            blades.delete();
-            bladeModel = xy[2];
-            blades = createBlades();
+        // Blades partial: authored with the axle along X (Z = X turned 90 degrees about Y) or along Y.
+        blades = instancerProvider().instancer(AllInstanceTypes.ROTATING,
+                Models.partial(axle == Direction.Axis.Y ? GrinderPartials.BLADES_V : GrinderPartials.BLADES))
+                .createInstance();
+        if (axle == Direction.Axis.Z) {
+            blades.rotation.rotationY((float) -Math.PI / 2.0F);
         }
-        Direction.Axis axle = rotationAxis();
-        Quaternionf q = new Quaternionf()
-                .rotateY((float) Math.toRadians(-xy[1]))
-                .rotateX((float) Math.toRadians(-xy[0]));
-        // The axle is at the block centre again (a regulation shaft position), so no offset is needed.
-        shaft.rotateToFace(Direction.UP, axle).setup(blockEntity).setPosition(getVisualPosition()).setChanged();
+        blades.setPosition(getVisualPosition());
 
-        blades.setup(blockEntity, axle, blockEntity.getSpeed()).setPosition(getVisualPosition());
-        blades.rotation.set(q);
-        blades.setChanged();
+        refresh();
+    }
+
+    /** Speed and offset; orientation never changes here. */
+    private void refresh() {
+        shaft.setup(blockEntity, axle, blockEntity.getSpeed()).setChanged();
+        blades.setup(blockEntity, axle, blockEntity.getSpeed()).setChanged();
+    }
+
+    /** Create's red/green overstress flash fades over several ticks, so it is applied per tick (as SingleAxisRotatingVisual does). */
+    @Override
+    public void tick(Context context) {
+        applyOverstressEffect(blockEntity, shaft, blades);
     }
 
     @Override
     public void update(float pt) {
-        apply();
+        refresh();
     }
 
     @Override

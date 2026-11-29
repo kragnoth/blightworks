@@ -5,6 +5,8 @@ import com.simibubi.create.foundation.block.IBE;
 import dev.blightworks.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -73,6 +75,15 @@ public class LowGearBlock extends KineticBlock implements IBE<LowGearBlockEntity
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
             Player player, InteractionHand hand, BlockHitResult hitResult) {
         return LowPlacement.tryExtend(stack, state, level, pos, player, hand, hitResult);
+    }
+
+    /** Create's wrench must not turn an end that carries a belt (it would break the belt); shortening is in useItemOn. */
+    @Override
+    public InteractionResult onWrenched(BlockState state, UseOnContext context) {
+        if (LowPlacement.hasBelt(context.getLevel(), context.getClickedPos(), state)) {
+            return InteractionResult.PASS;
+        }
+        return super.onWrenched(state, context);
     }
 
     @Override

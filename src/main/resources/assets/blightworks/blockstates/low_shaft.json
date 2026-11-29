@@ -1,6 +1,11 @@
 {
   "variants": {
-    "axis=x": { "model": "blightworks:block/low_belt_body" },
-    "axis=z": { "model": "blightworks:block/low_belt_body", "y": 90 }
+    "axis=x": {
+      "model": "blightworks:block/low_belt_end"
+    },
+    "axis=z": {
+      "model": "blightworks:block/low_belt_end",
+      "y": 90
+    }
   }
 }

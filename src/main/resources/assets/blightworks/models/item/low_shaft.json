@@ -1,1 +1,3 @@
-{ "parent": "blightworks:block/low_casing" }
+{
+  "parent": "blightworks:block/low_belt_end"
+}

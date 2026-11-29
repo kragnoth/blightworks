@@ -1,0 +1,112 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "belt": "create:block/belt/andesite_belt_casing",
+    "casing": "create:block/andesite_casing",
+    "particle": "create:block/andesite_casing",
+    "gearbox": "create:block/gearbox"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        0
+      ],
+      "to": [
+        14,
+        5,
+        16
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            2,
+            0,
+            14,
+            16
+          ],
+          "texture": "#casing"
+        },
+        "up": {
+          "uv": [
+            2,
+            0,
+            14,
+            16
+          ],
+          "texture": "#casing"
+        },
+        "north": {
+          "uv": [
+            4,
+            6.75,
+            8,
+            8
+          ],
+          "texture": "#belt"
+        },
+        "south": {
+          "uv": [
+            4,
+            6.75,
+            8,
+            8
+          ],
+          "texture": "#belt"
+        },
+        "west": {
+          "uv": [
+            0,
+            0.5,
+            4,
+            1.75
+          ],
+          "texture": "#belt"
+        },
+        "east": {
+          "uv": [
+            0,
+            0.5,
+            4,
+            1.75
+          ],
+          "texture": "#belt"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        0.5,
+        4
+      ],
+      "to": [
+        13,
+        5,
+        12
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            4,
+            6,
+            12,
+            10.5
+          ],
+          "texture": "#gearbox"
+        },
+        "east": {
+          "uv": [
+            4,
+            6,
+            12,
+            10.5
+          ],
+          "texture": "#gearbox"
+        }
+      }
+    }
+  ]
+}
