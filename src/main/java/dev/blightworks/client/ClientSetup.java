@@ -5,7 +5,14 @@ import dev.blightworks.client.visual.LowBeltVisual;
 import dev.blightworks.client.visual.LowGearVisual;
 import dev.blightworks.client.visual.LowShaftVisual;
 import dev.blightworks.registry.ModBlockEntities;
+import dev.blightworks.registry.ModItems;
+import net.createmod.catnip.lang.FontHelper;
+import net.createmod.ponder.foundation.PonderIndex;
+import net.minecraft.world.item.Item;
 import dev.engine_room.flywheel.lib.visualization.SimpleBlockEntityVisualizer;
+import com.simibubi.create.foundation.item.ItemDescription;
+import com.simibubi.create.foundation.item.TooltipModifier;
+import dev.blightworks.client.ponder.BlightworksPonderPlugin;
 import dev.blightworks.client.render.GrinderHeadRenderer;
 import dev.blightworks.client.render.LowBeltRenderer;
 import dev.blightworks.client.render.LowGearRenderer;
@@ -20,6 +27,14 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
  */
 public final class ClientSetup {
     public static void onClientSetup(FMLClientSetupEvent event) {
+        // Ponder scenes (like CreateClient) and Create-style hold-Shift descriptions from the .tooltip.* lang keys
+        PonderIndex.addPlugin(new BlightworksPonderPlugin());
+        event.enqueueWork(() -> {
+            for (Item item : new Item[] {ModItems.WITHERBILE.get(), ModItems.GRAVE_LOAM.get(), ModItems.LOW_SHAFT.get(),
+                    ModItems.LOW_GEAR.get(), ModItems.LOW_BELT_CONNECTOR.get(), ModItems.GRINDER_HEAD.get()}) {
+                TooltipModifier.REGISTRY.register(item, new ItemDescription.Modifier(item, FontHelper.Palette.STANDARD_CREATE));
+            }
+        });
         SimpleBlockEntityVisualizer.builder(ModBlockEntities.LOW_SHAFT.get())
                 .factory(LowShaftVisual::new)
                 .skipVanillaRender(be -> true)
