@@ -56,6 +56,9 @@ public class Blightworks {
         NeoForge.EVENT_BUS.addListener(BlightService::onLeave);
         NeoForge.EVENT_BUS.addListener(BlightService::onLevelTick);
         NeoForge.EVENT_BUS.addListener(BlightService::onServerStopped);
+        NeoForge.EVENT_BUS.addListener(BlightService::onSplit);
+        NeoForge.EVENT_BUS.addListener(BlightService::onEnderTeleport);
+        NeoForge.EVENT_BUS.addListener(BlightService::onGriefing);
         try {
             LogUtils.getLogger().info("Blightworks: Create classes resolved: {}", CreateProbe.describe());
         } catch (Throwable t) {

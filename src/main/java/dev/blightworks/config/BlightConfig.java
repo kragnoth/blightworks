@@ -24,6 +24,7 @@ public final class BlightConfig {
     public static final ModConfigSpec.BooleanValue RESPECT_PROTECTION;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> DIMENSION_BLACKLIST;
     public static final ModConfigSpec.IntValue LIGHT_GATE;
+    public static final ModConfigSpec.IntValue VARIANT_MOB_WEIGHT;
     public static final ModConfigSpec.BooleanValue BELT_PUSH_PLAYERS;
     public static final ModConfigSpec.BooleanValue BELT_PUSH_ITEMS;
     public static final ModConfigSpec.DoubleValue GRINDER_DAMAGE_AT_16;
@@ -79,6 +80,9 @@ public final class BlightConfig {
         LIGHT_GATE = b
                 .comment("Slow spread only runs when the light level above the block is at or below this.")
                 .defineInRange("lightGate", 4, 0, 15);
+        VARIANT_MOB_WEIGHT = b.comment("Spawn weight of the slime (Slime Loam) or magma cube (Magma Loam, Nether only) added to the biome's",
+                        "monster list. Most overworld monsters are 100, so 100 means about one spawn in six is the variant's mob.")
+                .defineInRange("variantMobWeight", 100, 1, 10000);
         b.pop();
         b.push("blight");
         BONUS_ENABLED = b.comment("Apply the attack and speed bonus to blighted mobs.").define("bonusEnabled", true);

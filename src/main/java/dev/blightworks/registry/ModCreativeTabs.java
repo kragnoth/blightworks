@@ -19,6 +19,9 @@ public final class ModCreativeTabs {
                     .displayItems((params, output) -> {
                         output.accept(ModItems.WITHERBILE.get());
                         output.accept(ModItems.GRAVE_LOAM.get());
+                        output.accept(ModItems.SLIME_LOAM.get());
+                        output.accept(ModItems.MAGMA_LOAM.get());
+                        output.accept(ModItems.ENDER_LOAM.get());
                         output.accept(ModItems.LOW_SHAFT.get());
                         output.accept(ModItems.LOW_GEAR.get());
                         output.accept(ModItems.LOW_BELT_CONNECTOR.get());

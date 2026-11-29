@@ -1,6 +1,7 @@
 package dev.blightworks.spawn;
 
 import dev.blightworks.blight.BlightService;
+import dev.blightworks.block.loam.LoamKind;
 import dev.blightworks.config.BlightConfig;
 import dev.blightworks.registry.ModTags;
 import net.minecraft.core.BlockPos;
@@ -14,6 +15,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.monster.Slime;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.block.state.BlockState;
@@ -23,6 +26,8 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.entity.living.MobSpawnEvent;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -42,7 +47,7 @@ public final class SpawnService {
      * One spawn attempt on a Grave Loam block. The CALLER must already have applied the dark gate
      * (design step 2) so a random tick that also wants to spread reads light only once.
      */
-    public static void tryLoamSpawn(ServerLevel level, BlockPos loamPos, RandomSource random) {
+    public static void tryLoamSpawn(ServerLevel level, BlockPos loamPos, RandomSource random, LoamKind kind) {
         // 1. toggle
         if (!BlightConfig.SPAWNING_ENABLED.get() || level.getDifficulty() == Difficulty.PEACEFUL
                 || BlightConfig.isDimensionBlacklisted(level)) {
@@ -60,7 +65,7 @@ public final class SpawnService {
             return;
         }
         // 5. pick a type from the biome's monster pool (structure overrides + mod hooks included)
-        EntityType<?> type = pickType(level, spawnPos, random);
+        EntityType<?> type = pickType(level, spawnPos, random, kind);
         if (type == null) {
             return;
         }
@@ -88,23 +93,46 @@ public final class SpawnService {
         }
         // 8. finalize (fires FinalizeSpawnEvent) with SPAWNER type, after positioning
         EventHooks.finalizeMobSpawn(mob, level, level.getCurrentDifficultyAt(spawnPos), MobSpawnType.SPAWNER, null);
+        // finalizeSpawn picks a slime / magma cube size (1, 2 or 4): shrink it until it fits the space
+        if (mob instanceof Slime slime) {
+            while (!level.noCollision(slime) && slime.getSize() > 1) {
+                slime.setSize(slime.getSize() / 2, true);
+            }
+            if (!level.noCollision(slime)) {
+                return;
+            }
+        }
         // 9. blight BEFORE it joins the level (fixes legacy D6)
         BlightService.markLoose(mob, level);
         // 11. plain addFreshEntity (not WithPassengers)
         level.addFreshEntity(mob);
     }
 
-    private static EntityType<?> pickType(ServerLevel level, BlockPos pos, RandomSource random) {
+    private static EntityType<?> pickType(ServerLevel level, BlockPos pos, RandomSource random, LoamKind kind) {
+        if (kind == LoamKind.ENDER) {
+            return EntityType.ENDERMAN; // Ender Loam: only endermen, any dimension
+        }
         Holder<Biome> biome = level.getBiome(pos);
         WeightedRandomList<MobSpawnSettings.SpawnerData> pool = level.getChunkSource().getGenerator()
                 .getMobsAt(biome, level.structureManager(), MobCategory.MONSTER, pos);
         pool = EventHooks.getPotentialSpawns(level, MobCategory.MONSTER, pos, pool);
+        // the variant's own mob joins the biome pool and is exempt from the blacklist
+        EntityType<?> extra = switch (kind) {
+            case SLIME -> EntityType.SLIME;
+            case MAGMA -> level.dimension() == Level.NETHER ? EntityType.MAGMA_CUBE : null;
+            default -> null;
+        };
+        if (extra != null) {
+            List<MobSpawnSettings.SpawnerData> entries = new ArrayList<>(pool.unwrap());
+            entries.add(new MobSpawnSettings.SpawnerData(extra, BlightConfig.VARIANT_MOB_WEIGHT.get(), 1, 1));
+            pool = WeightedRandomList.create(entries);
+        }
         if (pool.isEmpty()) {
             return null;
         }
         for (int i = 0; i < TYPE_PICK_TRIES; i++) {
             Optional<MobSpawnSettings.SpawnerData> pick = pool.getRandom(random);
-            if (pick.isPresent() && !pick.get().type.is(ModTags.GRAVE_LOAM_BLACKLIST)) {
+            if (pick.isPresent() && (pick.get().type == extra || !pick.get().type.is(ModTags.GRAVE_LOAM_BLACKLIST))) {
                 return pick.get().type;
             }
         }

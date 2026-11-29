@@ -1,5 +1,7 @@
 package dev.blightworks.item;
 
+import dev.blightworks.block.loam.LoamConversion;
+import dev.blightworks.block.loam.LoamVariantBlock;
 import dev.blightworks.registry.ModBlocks;
 import dev.blightworks.registry.ModTags;
 import net.minecraft.core.BlockPos;
@@ -26,6 +28,17 @@ public class WitherbileItem extends Item {
         BlockState state = level.getBlockState(pos);
         Player player = context.getPlayer();
 
+        // Witherbile on Slime / Magma / Ender Loam turns the patch (up to 16 blocks) back into Grave Loam.
+        if (state.getBlock() instanceof LoamVariantBlock) {
+            if (player != null && !player.mayUseItemAt(pos, context.getClickedFace(), context.getItemInHand())) {
+                return InteractionResult.FAIL;
+            }
+            if (level instanceof ServerLevel server && LoamConversion.revert(server, pos) > 0) {
+                level.playSound(null, pos, SoundEvents.SOUL_SAND_PLACE, SoundSource.BLOCKS, 1.0F, 0.8F);
+                context.getItemInHand().consume(1, player);
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
         // Client and server agree: only valid targets report success (no arm-swing on junk).
         if (!state.is(ModTags.GRAVE_LOAM_REPLACEABLE) || state.is(ModBlocks.GRAVE_LOAM.get())) {
             return InteractionResult.PASS;

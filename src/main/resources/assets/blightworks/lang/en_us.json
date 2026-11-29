@@ -89,5 +89,19 @@
   "block.blightworks.lapis_lamp.tooltip.behaviour1": "Lights up as bright as glowstone. Spawning, Grave Loam and other game rules still see darkness.",
   "block.blightworks.inverted_lapis_lamp.tooltip.summary": "A Lapis Lamp that is _on without a signal_ and turns off when powered. Its light is _false light_, like the Lapis Lamp's.",
   "block.blightworks.inverted_lapis_lamp.tooltip.condition1": "When powered by redstone",
-  "block.blightworks.inverted_lapis_lamp.tooltip.behaviour1": "Turns off. Unpowered it shines as bright as glowstone, for players only."
+  "block.blightworks.inverted_lapis_lamp.tooltip.behaviour1": "Turns off. Unpowered it shines as bright as glowstone, for players only.",
+  "block.blightworks.slime_loam": "Slime Loam",
+  "block.blightworks.magma_loam": "Magma Loam",
+  "block.blightworks.ender_loam": "Ender Loam",
+  "block.blightworks.grave_loam.tooltip.condition3": "Right-Click with a Slimeball, Magma Cream or Chorus Fruit",
+  "block.blightworks.grave_loam.tooltip.behaviour3": "Turns up to _16_ connected loam blocks into _Slime_, _Magma_ or _Ender Loam_.",
+  "block.blightworks.slime_loam.tooltip.summary": "Grave Loam laced with slime. Spawns the biome's monsters _and slimes_ in the dark.",
+  "block.blightworks.slime_loam.tooltip.condition1": "Notes",
+  "block.blightworks.slime_loam.tooltip.behaviour1": "Does not spread. Slimes are sized to fit the space. _Witherbile_ turns it back into Grave Loam.",
+  "block.blightworks.magma_loam.tooltip.summary": "Grave Loam laced with magma. In the _Nether_ it spawns the biome's monsters _and magma cubes_ in the dark.",
+  "block.blightworks.magma_loam.tooltip.condition1": "Outside the Nether",
+  "block.blightworks.magma_loam.tooltip.behaviour1": "Spawns like plain Grave Loam. Does not spread. _Witherbile_ turns it back into Grave Loam.",
+  "block.blightworks.ender_loam.tooltip.summary": "Grave Loam laced with chorus. Spawns _only endermen_, in _any dimension_, in the dark.",
+  "block.blightworks.ender_loam.tooltip.condition1": "Its endermen",
+  "block.blightworks.ender_loam.tooltip.behaviour1": "_Cannot teleport_ and do not pick up blocks. They need _3 blocks_ of headroom. Does not spread. _Witherbile_ turns it back into Grave Loam."
 }

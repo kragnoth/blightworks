@@ -46,5 +46,12 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> INVERTED_LAPIS_LAMP = ITEMS.registerSimpleBlockItem(
             ModBlocks.INVERTED_LAPIS_LAMP, new Item.Properties());
 
+    public static final DeferredItem<BlockItem> SLIME_LOAM = ITEMS.registerSimpleBlockItem(
+            ModBlocks.SLIME_LOAM, new Item.Properties());
+    public static final DeferredItem<BlockItem> MAGMA_LOAM = ITEMS.registerSimpleBlockItem(
+            ModBlocks.MAGMA_LOAM, new Item.Properties());
+    public static final DeferredItem<BlockItem> ENDER_LOAM = ITEMS.registerSimpleBlockItem(
+            ModBlocks.ENDER_LOAM, new Item.Properties());
+
     private ModItems() {}
 }

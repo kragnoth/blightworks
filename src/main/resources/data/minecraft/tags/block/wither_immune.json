@@ -12,6 +12,9 @@
     "blightworks:blackout_glass_trapdoor",
     "blightworks:lapis_light",
     "blightworks:lapis_lamp",
-    "blightworks:inverted_lapis_lamp"
+    "blightworks:inverted_lapis_lamp",
+    "blightworks:slime_loam",
+    "blightworks:magma_loam",
+    "blightworks:ender_loam"
   ]
 }

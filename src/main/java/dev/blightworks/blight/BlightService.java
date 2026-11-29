@@ -14,7 +14,11 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.entity.monster.EnderMan;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.EntityMobGriefingEvent;
+import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
+import net.neoforged.neoforge.event.entity.living.MobSplitEvent;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
@@ -131,6 +135,32 @@ public final class BlightService {
         // Discard after iterating: discard() fires the leave event, which edits the set.
         for (Mob m : expired) {
             m.discard();
+        }
+    }
+
+    /** Slime / magma cube children inherit the parent's blight (same deadline), so they time out and count too. */
+    public static void onSplit(MobSplitEvent event) {
+        Mob parent = event.getParent();
+        if (!parent.hasData(ModAttachments.BLIGHTED.get())) {
+            return;
+        }
+        BlightData data = parent.getData(ModAttachments.BLIGHTED.get());
+        for (Mob child : event.getChildren()) {
+            child.setData(ModAttachments.BLIGHTED.get(), data);
+        }
+    }
+
+    /** Blighted endermen (Ender Loam) never teleport, so damage, water and daylight cannot carry them off the line. */
+    public static void onEnderTeleport(EntityTeleportEvent.EnderEntity event) {
+        if (event.getEntityLiving() instanceof EnderMan enderman && isBlighted(enderman)) {
+            event.setCanceled(true);
+        }
+    }
+
+    /** Blighted endermen do not pick up blocks (Grave Loam counts as dirt, which endermen grab). */
+    public static void onGriefing(EntityMobGriefingEvent event) {
+        if (event.getEntity() instanceof EnderMan enderman && isBlighted(enderman)) {
+            event.setCanGrief(false);
         }
     }
 

@@ -24,5 +24,9 @@ public final class ModTags {
     public static final TagKey<EntityType<?>> GRINDER_NO_AGGRO = TagKey.create(
             Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(Blightworks.MODID, "grinder_no_aggro"));
 
+    /** Every loam block (Grave, Slime, Magma, Ender): what loam conversion walks through. */
+    public static final TagKey<Block> LOAM = TagKey.create(
+            Registries.BLOCK, ResourceLocation.fromNamespaceAndPath(Blightworks.MODID, "loam"));
+
     private ModTags() {}
 }

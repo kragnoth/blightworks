@@ -83,6 +83,10 @@ Keeps legacy mechanics: `decay` 0..15 blockstate, random ticking, darkness gate 
 4. Add to `mineable/shovel`.
 5. No server-side particles; client `animateTick` smoke only, as legacy.
 
+### 4.2a Loam variants [USER, v0.20.0]
+- Slimeball / magma cream / chorus fruit on loam converts up to 16 connected blocks into Slime / Magma / Ender Loam (one item per use); Witherbile reverts. Variants do not spread.
+- Slime Loam: biome monsters + slimes (`soil.variantMobWeight`). Magma Loam: biome monsters + magma cubes, Nether only. Ender Loam: only endermen, any dimension; blighted endermen cannot teleport or pick up blocks. The blacklist tag is lifted only for the variant's own mob. Slime children inherit the parent's blight.
+
 ### 4.3 Low Belt: the powered mob conveyor [USER, as built]
 The thin 1/16 Cogtread Belt of the early stages was removed in v0.16.3. The conveyor is a half-slab belt built like Create's:
 - **Ends:** Low Shaft (plain pulley) and Low Shaft with Gear (drive end, fed from a Create shaft or cog below; a rigid axle, both stubs turn the same way). Both are 8/16 tall with Create's belt casing look, axle at 4/16, and carry mobs on top.

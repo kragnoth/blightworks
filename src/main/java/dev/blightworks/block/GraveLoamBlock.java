@@ -1,7 +1,15 @@
 package dev.blightworks.block;
 
 import com.mojang.serialization.MapCodec;
+import dev.blightworks.block.loam.LoamConversion;
+import dev.blightworks.block.loam.LoamKind;
 import dev.blightworks.config.BlightConfig;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
 import dev.blightworks.registry.ModTags;
 import dev.blightworks.spawn.SpawnService;
 import net.minecraft.core.BlockPos;
@@ -49,6 +57,13 @@ public class GraveLoamBlock extends Block {
         builder.add(DECAY);
     }
 
+    /** Slimeball / magma cream / chorus fruit: convert this patch into a variant (see LoamConversion). */
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+            Player player, InteractionHand hand, BlockHitResult hitResult) {
+        return LoamConversion.tryConvert(stack, state, level, pos, player, hitResult);
+    }
+
     /** Used by Witherbile: place a decay-0 block and queue the burst tick. */
     public void placeAndBurst(ServerLevel level, BlockPos pos) {
         level.setBlockAndUpdate(pos, defaultBlockState());
@@ -68,7 +83,7 @@ public class GraveLoamBlock extends Block {
         }
         // Max-decay (edge) loam no longer spreads, but it STILL spawns (v0.8.1: edge loam used to be inert).
         if (state.getValue(DECAY) >= MAX_DECAY || !BlightConfig.SPREAD_ENABLED.get()) {
-            SpawnService.tryLoamSpawn(level, pos, random);
+            SpawnService.tryLoamSpawn(level, pos, random, LoamKind.GRAVE);
             return;
         }
         for (BlockPos sample : BlockPos.randomInCube(random, 4, pos, 2)) {
@@ -78,7 +93,7 @@ public class GraveLoamBlock extends Block {
             }
         }
         // Dark gate already passed above; hand off to the spawn pipeline.
-        SpawnService.tryLoamSpawn(level, pos, random);
+        SpawnService.tryLoamSpawn(level, pos, random, LoamKind.GRAVE);
     }
 
     @Override

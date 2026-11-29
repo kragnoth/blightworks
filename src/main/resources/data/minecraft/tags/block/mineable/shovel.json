@@ -1,1 +1,9 @@
-{ "replace": false, "values": [ "blightworks:grave_loam" ] }
+{
+  "replace": false,
+  "values": [
+    "blightworks:grave_loam",
+    "blightworks:slime_loam",
+    "blightworks:magma_loam",
+    "blightworks:ender_loam"
+  ]
+}
