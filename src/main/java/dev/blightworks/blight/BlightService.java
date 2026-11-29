@@ -3,6 +3,8 @@ package dev.blightworks.blight;
 import dev.blightworks.Blightworks;
 import dev.blightworks.config.BlightConfig;
 import dev.blightworks.registry.ModAttachments;
+import dev.blightworks.registry.ModEffects;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.core.Holder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
@@ -55,9 +57,25 @@ public final class BlightService {
     public static void markLoose(Mob mob, ServerLevel level) {
         long deadline = level.getGameTime() + BlightConfig.LOOSE_LIFETIME_TICKS.get();
         mob.setData(ModAttachments.BLIGHTED.get(), new BlightData(false, deadline));
+        showMarker(mob, BlightConfig.LOOSE_LIFETIME_TICKS.get());
         // Persistent mobs are skipped by vanilla's mob-cap count and far-away despawn, so loam farms do not
         // suppress natural spawns. Our own deadline (swept every second) removes them.
         mob.setPersistenceRequired();
+    }
+
+    /**
+     * The visible "Blighted" effect (particles, Jade/WTHIT line). Its duration mirrors the remaining lifetime; cargo
+     * (no lifetime) gets an infinite one. Re-applied by the sweep if something cleared it.
+     */
+    private static void showMarker(Mob mob, int ticks) {
+        mob.addEffect(new MobEffectInstance(ModEffects.BLIGHTED, ticks < 0 ? MobEffectInstance.INFINITE_DURATION : ticks,
+                0, false, true, true));
+    }
+
+    /** Remaining lifetime in ticks, or -1 for cargo / no lifetime. */
+    public static int remainingTicks(Mob mob, long gameTime) {
+        BlightData data = mob.getData(ModAttachments.BLIGHTED.get());
+        return data.cargo() ? -1 : (int) Math.max(0L, data.deadline() - gameTime);
     }
 
     public static boolean isBlighted(Mob mob) {
@@ -130,6 +148,8 @@ public final class BlightService {
                 it.remove();
             } else if (now >= m.getData(ModAttachments.BLIGHTED.get()).deadline()) {
                 expired.add(m);
+            } else if (!m.hasEffect(ModEffects.BLIGHTED)) {
+                showMarker(m, remainingTicks(m, now));
             }
         }
         // Discard after iterating: discard() fires the leave event, which edits the set.
@@ -145,8 +165,10 @@ public final class BlightService {
             return;
         }
         BlightData data = parent.getData(ModAttachments.BLIGHTED.get());
+        int left = remainingTicks(parent, parent.level().getGameTime());
         for (Mob child : event.getChildren()) {
             child.setData(ModAttachments.BLIGHTED.get(), data);
+            showMarker(child, left);
         }
     }
 

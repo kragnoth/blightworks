@@ -75,6 +75,11 @@ repositories {
     maven { url = 'https://maven.ithundxr.dev/snapshots' }        // Registrate
     // NeoForge config api port, needed by Ponder (as in Create's build.gradle)
     maven { url = 'https://raw.githubusercontent.com/Fuzss/modresources/main/maven' }
+    // Modrinth's Maven, only for the optional Jade compile-time API
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
 }
 
 // Create itself comes from a local jar so no Maven build-number suffix has to be guessed:
@@ -85,6 +90,8 @@ if (createJars.isEmpty()) {
 }
 
 dependencies {
+    // Optional: Jade tooltip line for blighted mobs (compat/jade). Compile-only; the mod runs without Jade.
+    compileOnly "maven.modrinth:jade:${jade_version}"
     // Compile-only: Create is a runtime mod in the game, not bundled. Dependencies below mirror Create 6.0.10's own build.gradle.
     compileOnly createJars
     // Flywheel, Ponder (+ Catnip) and Registrate: taken from the copies Create bundles (unzip its META-INF/jarjar/*.jar

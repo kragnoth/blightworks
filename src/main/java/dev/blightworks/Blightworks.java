@@ -12,6 +12,7 @@ import dev.blightworks.registry.ModAttachments;
 import dev.blightworks.registry.ModBlockEntities;
 import dev.blightworks.registry.ModBlocks;
 import dev.blightworks.registry.ModCreativeTabs;
+import dev.blightworks.registry.ModEffects;
 import dev.blightworks.registry.ModItems;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
@@ -32,6 +33,7 @@ public class Blightworks {
     public Blightworks(IEventBus modBus, ModContainer container) {
         ModAttachments.ATTACHMENTS.register(modBus);
         ModBlocks.BLOCKS.register(modBus);
+        ModEffects.EFFECTS.register(modBus);
         ModBlockEntities.BLOCK_ENTITIES.register(modBus);
         ModItems.ITEMS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);

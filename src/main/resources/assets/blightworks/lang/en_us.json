@@ -103,5 +103,9 @@
   "block.blightworks.magma_loam.tooltip.behaviour1": "Spawns like plain Grave Loam. Does not spread. _Witherbile_ turns it back into Grave Loam.",
   "block.blightworks.ender_loam.tooltip.summary": "Grave Loam laced with chorus. Spawns _only endermen_, in _any dimension_, in the dark.",
   "block.blightworks.ender_loam.tooltip.condition1": "Its endermen",
-  "block.blightworks.ender_loam.tooltip.behaviour1": "_Cannot teleport_ and do not pick up blocks. They need _3 blocks_ of headroom. Does not spread. _Witherbile_ turns it back into Grave Loam."
+  "block.blightworks.ender_loam.tooltip.behaviour1": "_Cannot teleport_ and do not pick up blocks. They need _3 blocks_ of headroom. Does not spread. _Witherbile_ turns it back into Grave Loam.",
+  "effect.blightworks.blighted": "Blighted",
+  "jade.blightworks.blighted": "Blighted",
+  "jade.blightworks.blighted_time": "Blighted, %s s left",
+  "config.jade.plugin_blightworks.blight": "Blighted mobs"
 }
