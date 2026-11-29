@@ -1,5 +1,6 @@
 package dev.blightworks.block.low;
 
+import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import dev.blightworks.registry.ModItems;
 import java.util.ArrayList;
 import java.util.List;
@@ -135,7 +136,18 @@ final class BeltRuns {
         boolean creative = isCreativeBreak(level, pos);
         Direction forward = positive(travel);
         for (Direction side : new Direction[] {forward, forward.getOpposite()}) {
-            List<BlockPos> run = walk(level, pos.relative(side), side, travel);
+            BlockPos next = pos.relative(side);
+            BlockState partner = level.getBlockState(next);
+            if (EndLinks.pair(state, side, partner)) {
+                // direct end-to-end belt: the partner stays (like Create keeps the other pulley) but loses its link
+                suppress(() -> KineticBlockEntity.switchToBlockState(level, next,
+                        EndLinks.with(partner, side.getOpposite(), false)));
+                if (!creative) {
+                    Block.popResource(level, pos, new ItemStack(ModItems.LOW_BELT_CONNECTOR.get()));
+                }
+                continue;
+            }
+            List<BlockPos> run = walk(level, next, side, travel);
             if (run.isEmpty()) {
                 continue;
             }

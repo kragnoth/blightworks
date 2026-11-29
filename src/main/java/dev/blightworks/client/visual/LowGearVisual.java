@@ -49,7 +49,8 @@ public class LowGearVisual extends KineticBlockEntityVisual<LowGearBlockEntity> 
     }
 
     private void refreshTop(boolean force) {
-        if (top.update(force, blockEntity.getLevel(), blockEntity.getBlockPos(), getVisualPosition(),
+        if (top.update(force, blockEntity.getLevel(), blockEntity.getBlockPos(), blockEntity.getBlockState(),
+                getVisualPosition(),
                 blockEntity.getBlockState().getValue(LowGearBlock.AXIS), blockEntity.getSpeed(),
                 RotatingInstance.colorFromBE(blockEntity))) {
             relight(top.instances());

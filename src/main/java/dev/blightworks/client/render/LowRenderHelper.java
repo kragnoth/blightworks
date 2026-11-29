@@ -5,7 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.simibubi.create.AllPartialModels;
 import com.simibubi.create.AllSpriteShifts;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
-import dev.blightworks.block.low.LowBeltBlock;
+import dev.blightworks.block.low.EndLinks;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import net.createmod.catnip.animation.AnimationTickHolder;
 import net.createmod.catnip.math.AngleHelper;
@@ -66,8 +66,9 @@ final class LowRenderHelper {
         BlockPos pos = be.getBlockPos();
         Direction neg = Direction.fromAxisAndDirection(travel, Direction.AxisDirection.NEGATIVE);
         Direction posDir = neg.getOpposite();
-        boolean beltNeg = hasBelt(level, pos.relative(neg), travel);
-        boolean beltPos = hasBelt(level, pos.relative(posDir), travel);
+        BlockState self = be.getBlockState();
+        boolean beltNeg = level != null && EndLinks.beltOnSide(self, neg, level.getBlockState(pos.relative(neg)));
+        boolean beltPos = level != null && EndLinks.beltOnSide(self, posDir, level.getBlockState(pos.relative(posDir)));
         if (beltNeg && beltPos) {
             beltPiece(be, AllPartialModels.BELT_MIDDLE, posDir, ms, vb, light);
         } else if (beltNeg) {
@@ -78,13 +79,5 @@ final class LowRenderHelper {
             beltPiece(be, AllPartialModels.BELT_START, neg, ms, vb, light);
             beltPiece(be, AllPartialModels.BELT_START, posDir, ms, vb, light);
         }
-    }
-
-    private static boolean hasBelt(Level level, BlockPos pos, Direction.Axis axis) {
-        if (level == null) {
-            return false;
-        }
-        BlockState state = level.getBlockState(pos);
-        return state.getBlock() instanceof LowBeltBlock && state.getValue(LowBeltBlock.FACING).getAxis() == axis;
     }
 }

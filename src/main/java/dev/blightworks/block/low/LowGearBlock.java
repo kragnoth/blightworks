@@ -48,12 +48,13 @@ public class LowGearBlock extends KineticBlock implements IBE<LowGearBlockEntity
 
     public LowGearBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(AXIS, Direction.Axis.X));
+        registerDefaultState(defaultBlockState().setValue(AXIS, Direction.Axis.X)
+                .setValue(EndLinks.LINK_NEG, false).setValue(EndLinks.LINK_POS, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(AXIS);
+        builder.add(AXIS, EndLinks.LINK_NEG, EndLinks.LINK_POS);
         super.createBlockStateDefinition(builder);
     }
 
@@ -113,12 +114,22 @@ public class LowGearBlock extends KineticBlock implements IBE<LowGearBlockEntity
     @Override
     protected BlockState rotate(BlockState state, Rotation rotation) {
         Direction.Axis axis = state.getValue(AXIS);
-        return state.setValue(AXIS, rotation.rotate(Direction.get(Direction.AxisDirection.POSITIVE, axis)).getAxis());
+        return EndLinks.transform(state,
+                state.setValue(AXIS, rotation.rotate(Direction.get(Direction.AxisDirection.POSITIVE, axis)).getAxis()),
+                rotation::rotate);
     }
 
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
-        return state;
+        return EndLinks.transform(state, state, mirror::mirror);
+    }
+
+    /** A change of the end-to-end link changes the kinetic connections, so Create must re-propagate. */
+    @Override
+    protected boolean areStatesKineticallyEquivalent(BlockState oldState, BlockState newState) {
+        return super.areStatesKineticallyEquivalent(oldState, newState)
+                && oldState.getValue(EndLinks.LINK_NEG) == newState.getValue(EndLinks.LINK_NEG)
+                && oldState.getValue(EndLinks.LINK_POS) == newState.getValue(EndLinks.LINK_POS);
     }
 
 

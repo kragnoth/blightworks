@@ -123,7 +123,7 @@ Placed at the end of a belt line facing the incoming belt; spinning blade array 
 - The Death Silo is dropped: the Grinder Head already turns kill XP into Create experience nuggets, so the head itself now stores what it kills.
 - Each head holds one Create item vault block's worth of slots (`grinder.storageSlots`, default 20, 0 = off). Drops of mobs it kills (items, equipment, our Witherbile, other mods' loot changes) and the XP nuggets go straight in; no item or orb entities are created for them.
 - Full: whatever does not fit drops in the world as before, so nothing is ever voided. Players killed by a head are not captured.
-- No GUI. Emptied by automation through an extract-only item handler on every face (Create funnels, chutes, hoppers); nothing can be inserted. Comparator output = fill level. Breaking the head spills the contents like a vault.
+- No GUI. Sneak + right-click with an empty hand empties it into the player's inventory (like a Create millstone). Emptied by automation through an extract-only item handler on every face (Create funnels, chutes, hoppers); nothing can be inserted. Comparator output = fill level. Breaking the head spills the contents like a vault.
 
 ### 4.8 Wrench
 Create's wrench (`IWrenchable`) is the only tool: rotate belts and drive/grinder, dismantle. No custom tool. [USER]

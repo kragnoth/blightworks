@@ -39,7 +39,8 @@ public class LowShaftVisual extends KineticBlockEntityVisual<LowShaftBlockEntity
 
     private void refreshTop(boolean force) {
         Direction.Axis axis = LowBeltBlockEntity.endTravelAxis(blockEntity.getBlockState());
-        if (axis != null && top.update(force, blockEntity.getLevel(), blockEntity.getBlockPos(), getVisualPosition(),
+        if (axis != null && top.update(force, blockEntity.getLevel(), blockEntity.getBlockPos(), blockEntity.getBlockState(),
+                getVisualPosition(),
                 axis, blockEntity.getSpeed(), RotatingInstance.colorFromBE(blockEntity))) {
             relight(top.instances());
         }

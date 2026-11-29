@@ -1,9 +1,30 @@
 {
   "variants": {
-    "axis=x": {
+    "axis=x,link_neg=false,link_pos=false": {
       "model": "blightworks:block/low_belt_end"
     },
-    "axis=z": {
+    "axis=x,link_neg=false,link_pos=true": {
+      "model": "blightworks:block/low_belt_end"
+    },
+    "axis=x,link_neg=true,link_pos=false": {
+      "model": "blightworks:block/low_belt_end"
+    },
+    "axis=x,link_neg=true,link_pos=true": {
+      "model": "blightworks:block/low_belt_end"
+    },
+    "axis=z,link_neg=false,link_pos=false": {
+      "model": "blightworks:block/low_belt_end",
+      "y": 90
+    },
+    "axis=z,link_neg=false,link_pos=true": {
+      "model": "blightworks:block/low_belt_end",
+      "y": 90
+    },
+    "axis=z,link_neg=true,link_pos=false": {
+      "model": "blightworks:block/low_belt_end",
+      "y": 90
+    },
+    "axis=z,link_neg=true,link_pos=true": {
       "model": "blightworks:block/low_belt_end",
       "y": 90
     }

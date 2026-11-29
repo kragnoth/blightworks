@@ -1,6 +1,7 @@
 package dev.blightworks.item;
 
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import dev.blightworks.block.low.EndLinks;
 import dev.blightworks.block.low.LowBeltBlock;
 import dev.blightworks.block.low.LowBeltBlockEntity;
 import dev.blightworks.block.low.LowShaftBlock;
@@ -24,7 +25,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Two-click belt connector (Stage 6b). Click a Low Shaft / Low Shaft with Gear, then another one on the same
- * horizontal line along the belt travel axis; the blocks between must be replaceable. Fills the gap with
+ * horizontal line along the belt travel axis; the blocks between must be replaceable; two ends
+ * side by side are belted directly (Create's length-2 belt, see {@link EndLinks}). Fills the gap with
  * {@link LowBeltBlock} segments facing from the first click to the second. Sneak-use clears the first click.
  *
  * <p>Stage 6d, Create-style extension: using the connector on the free OUTER half of a Low Shaft end that already has
@@ -135,11 +137,13 @@ public class LowBeltConnectorItem extends Item {
         Direction in = out.getOpposite();
 
         BlockState innerState = level.getBlockState(clicked.relative(in));
-        if (!isBeltOnSide(innerState, travel)) {
+        boolean directPair = EndLinks.pair(state, in, innerState); // a length-2 belt (no segment yet)
+        if (!isBeltOnSide(innerState, travel) && !directPair) {
             return null; // nothing to extend on this side
         }
         BlockPos next = clicked.relative(out);
-        if (!level.isLoaded(next) || !level.getBlockState(next).canBeReplaced()) {
+        if (!level.isLoaded(next) || !level.getBlockState(next).canBeReplaced()
+                || EndLinks.linked(state, out)) {
             return null; // not a free end: let the two-click logic handle it
         }
         if (!(state.getBlock() instanceof LowShaftBlock)) {
@@ -153,12 +157,18 @@ public class LowBeltConnectorItem extends Item {
             return InteractionResult.FAIL;
         }
 
-        Direction facing = innerState.getValue(LowBeltBlock.FACING);
+        // facing only sets the axis (movement comes from the speed sign); copy the neighbour's when there is one
+        Direction facing = directPair ? out : innerState.getValue(LowBeltBlock.FACING);
         BlockState belt = ModBlocks.LOW_BELT.get().defaultBlockState().setValue(LowBeltBlock.FACING, facing);
-        // The end moves outward: the old end block becomes a segment, a copy of it is placed beyond.
+        BlockPos innerPos = clicked.relative(in);
+        // The end moves outward: the old end block becomes a segment, a copy of it is placed beyond. A direct pair
+        // becomes a normal belt with one segment, so both link flags go.
         LowBeltBlockEntity.suppressRunRules(() -> {
             level.setBlock(clicked, belt, 3);
-            level.setBlock(next, state, 3);
+            level.setBlock(next, EndLinks.clear(state), 3);
+            if (directPair) {
+                KineticBlockEntity.switchToBlockState(level, innerPos, EndLinks.with(innerState, out, false));
+            }
         });
         level.playSound(null, clicked, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 0.5F, 1.0F);
         return InteractionResult.SUCCESS;
@@ -189,7 +199,7 @@ public class LowBeltConnectorItem extends Item {
         }
         Direction dir = Direction.getNearest(diff.getX(), 0, diff.getZ());
         int length = Math.abs(diff.getX() + diff.getZ());
-        if (length < 2 || length > MAX_LENGTH) {
+        if (length < 1 || length > MAX_LENGTH) {
             return "message.blightworks.connector_length";
         }
         Direction.Axis a = LowBeltBlockEntity.endTravelAxis(level.getBlockState(first));
@@ -211,6 +221,17 @@ public class LowBeltConnectorItem extends Item {
             if (!level.getBlockState(p).canBeReplaced()) {
                 return "message.blightworks.connector_blocked";
             }
+        }
+        if (length == 1) {
+            // two end blocks side by side: a direct belt with no segment, like Create's length-2 belt
+            BlockState s1 = level.getBlockState(first);
+            BlockState s2 = level.getBlockState(second);
+            if (EndLinks.linked(s1, dir) || EndLinks.linked(s2, dir.getOpposite())) {
+                return "message.blightworks.connector_blocked";
+            }
+            KineticBlockEntity.switchToBlockState(level, first, EndLinks.with(s1, dir, true));
+            KineticBlockEntity.switchToBlockState(level, second, EndLinks.with(s2, dir.getOpposite(), true));
+            return null;
         }
         BlockState belt = ModBlocks.LOW_BELT.get().defaultBlockState().setValue(LowBeltBlock.FACING, dir);
         for (int i = 1; i < length; i++) {

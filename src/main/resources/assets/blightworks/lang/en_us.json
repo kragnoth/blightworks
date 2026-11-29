@@ -11,7 +11,7 @@
   "message.blightworks.connector_cleared": "Connector cleared.",
   "message.blightworks.connector_unloaded": "Both ends must be loaded.",
   "message.blightworks.connector_line": "Ends must be on one straight horizontal line.",
-  "message.blightworks.connector_length": "Ends must be 2 to 32 blocks apart.",
+  "message.blightworks.connector_length": "Ends must be 1 to 32 blocks apart.",
   "message.blightworks.connector_axis": "Both ends must have their axle across the belt direction.",
   "message.blightworks.connector_blocked": "Something is in the way.",
   "message.blightworks.connector_extend_gear": "The drive end cannot be moved. Extend the belt from the other end.",

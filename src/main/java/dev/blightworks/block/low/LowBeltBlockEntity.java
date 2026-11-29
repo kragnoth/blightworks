@@ -68,7 +68,9 @@ public class LowBeltBlockEntity extends KineticBlockEntity implements BeltCarryi
         boolean fromBelt = from.getBlock() instanceof LowBeltBlock;
         boolean toBelt = to.getBlock() instanceof LowBeltBlock;
         if (!fromBelt && !toBelt) {
-            return 0.0F;
+            // two end blocks belted directly to each other (Create's length-2 belt)
+            Direction side = Direction.getNearest(diff.getX(), diff.getY(), diff.getZ());
+            return EndLinks.pair(from, side, to) ? 1.0F : 0.0F;
         }
         Direction.Axis a = fromBelt ? from.getValue(LowBeltBlock.FACING).getAxis() : travelAxisOfEnd(from);
         Direction.Axis b = toBelt ? to.getValue(LowBeltBlock.FACING).getAxis() : travelAxisOfEnd(to);

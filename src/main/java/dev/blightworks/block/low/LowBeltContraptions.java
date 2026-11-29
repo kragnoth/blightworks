@@ -26,8 +26,9 @@ public final class LowBeltContraptions {
             BlockState neighbour = world.getBlockState(pos.relative(direction));
             boolean selfIsBelt = BeltRuns.isBelt(state, axis);
             boolean neighbourIsBelt = BeltRuns.isBelt(neighbour, axis);
-            // segment <-> segment, segment <-> end, end <-> segment; never end <-> end (no belt between them)
-            if (neighbourIsBelt || selfIsBelt && travelAxis(neighbour) == axis) {
+            // segment <-> segment, segment <-> end, end <-> segment; end <-> end only for a direct pair
+            if (neighbourIsBelt || selfIsBelt && travelAxis(neighbour) == axis
+                    || !selfIsBelt && EndLinks.pair(state, direction, neighbour)) {
                 return CheckResult.SUCCESS;
             }
             return CheckResult.PASS;

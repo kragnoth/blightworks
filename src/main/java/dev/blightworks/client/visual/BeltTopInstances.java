@@ -5,7 +5,7 @@ import com.simibubi.create.AllSpriteShifts;
 import com.simibubi.create.content.kinetics.belt.BeltVisual;
 import com.simibubi.create.content.processing.burner.ScrollInstance;
 import com.simibubi.create.foundation.render.AllInstanceTypes;
-import dev.blightworks.block.low.LowBeltBlock;
+import dev.blightworks.block.low.EndLinks;
 import dev.engine_room.flywheel.api.visualization.VisualizationContext;
 import dev.engine_room.flywheel.lib.model.Models;
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
@@ -16,6 +16,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import org.joml.Quaternionf;
 
 /**
@@ -46,12 +47,12 @@ final class BeltTopInstances {
      * @param force true to also re-apply speed/position (visual update); false for the cheap per-tick check
      * @return true when the pieces were rebuilt (the caller must relight)
      */
-    boolean update(boolean force, Level level, BlockPos worldPos, Vec3i visualPos, Direction.Axis axis, float speed,
-            int rgb) {
+    boolean update(boolean force, Level level, BlockPos worldPos, BlockState self, Vec3i visualPos,
+            Direction.Axis axis, float speed, int rgb) {
         Direction neg = Direction.fromAxisAndDirection(axis, Direction.AxisDirection.NEGATIVE);
         Direction pos = neg.getOpposite();
-        int newKey = (hasBelt(level, worldPos.relative(neg), axis) ? 1 : 0)
-                | (hasBelt(level, worldPos.relative(pos), axis) ? 2 : 0);
+        int newKey = (hasBelt(level, worldPos, self, neg) ? 1 : 0)
+                | (hasBelt(level, worldPos, self, pos) ? 2 : 0);
         boolean rebuilt = newKey != key;
         if (rebuilt) {
             rebuild(newKey, neg, pos);
@@ -65,12 +66,12 @@ final class BeltTopInstances {
         return rebuilt;
     }
 
-    private static boolean hasBelt(Level level, BlockPos pos, Direction.Axis axis) {
+    /** Belt continues on {@code side}: a segment there, or a directly linked end block (EndLinks). */
+    private static boolean hasBelt(Level level, BlockPos worldPos, BlockState self, Direction side) {
         if (level == null) {
             return false;
         }
-        var state = level.getBlockState(pos);
-        return state.getBlock() instanceof LowBeltBlock && state.getValue(LowBeltBlock.FACING).getAxis() == axis;
+        return EndLinks.beltOnSide(self, side, level.getBlockState(worldPos.relative(side)));
     }
 
     private void rebuild(int newKey, Direction neg, Direction pos) {

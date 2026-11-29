@@ -15,6 +15,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -40,6 +43,31 @@ public class LowShaftBlock extends HorizontalAxisKineticBlock implements IBE<Low
 
     public LowShaftBlock(Properties properties) {
         super(properties);
+        registerDefaultState(defaultBlockState().setValue(EndLinks.LINK_NEG, false).setValue(EndLinks.LINK_POS, false));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(EndLinks.LINK_NEG, EndLinks.LINK_POS);
+        super.createBlockStateDefinition(builder);
+    }
+
+    @Override
+    public BlockState rotate(BlockState state, Rotation rotation) {
+        return EndLinks.transform(state, super.rotate(state, rotation), rotation::rotate);
+    }
+
+    @Override
+    public BlockState mirror(BlockState state, Mirror mirror) {
+        return EndLinks.transform(state, state, mirror::mirror);
+    }
+
+    /** A change of the end-to-end link changes the kinetic connections, so Create must re-propagate. */
+    @Override
+    protected boolean areStatesKineticallyEquivalent(BlockState oldState, BlockState newState) {
+        return super.areStatesKineticallyEquivalent(oldState, newState)
+                && oldState.getValue(EndLinks.LINK_NEG) == newState.getValue(EndLinks.LINK_NEG)
+                && oldState.getValue(EndLinks.LINK_POS) == newState.getValue(EndLinks.LINK_POS);
     }
 
     @Override

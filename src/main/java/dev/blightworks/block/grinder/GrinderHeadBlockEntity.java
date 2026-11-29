@@ -95,6 +95,25 @@ public class GrinderHeadBlockEntity extends SimpleKineticBlockEntity {
         return ItemHandlerHelper.insertItemStacked(storage, stack, false);
     }
 
+    /**
+     * Manual emptying (sneak + empty hand on the head), like taking the output out of a Create millstone: every
+     * stack goes to the player's inventory, anything that does not fit drops at the player.
+     * @return true if anything was taken
+     */
+    public boolean giveContentsTo(Player player) {
+        boolean any = false;
+        for (int slot = 0; slot < storage.getSlots(); slot++) {
+            ItemStack stack = storage.getStackInSlot(slot);
+            if (stack.isEmpty()) {
+                continue;
+            }
+            any = true;
+            player.getInventory().placeItemBackInInventory(stack.copy());
+            storage.setStackInSlot(slot, ItemStack.EMPTY);
+        }
+        return any;
+    }
+
     public int comparatorSignal() {
         return ItemHandlerHelper.calcRedstoneFromInventory(storage);
     }

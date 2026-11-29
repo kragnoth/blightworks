@@ -8,6 +8,11 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -161,6 +166,24 @@ public class GrinderHeadBlock extends RotatedPillarKineticBlock implements IBE<G
         Direction newAxle = axle.getAxis() == turn ? axle : axle.getClockWise(turn);
         Direction newSupport = support.getAxis() == turn ? support : support.getClockWise(turn);
         return state.setValue(AXIS, newAxle.getAxis()).setValue(SUPPORT, newSupport);
+    }
+
+    // ---- manual emptying: sneak + right-click with an empty hand (like a Create millstone's output) ----
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
+            BlockHitResult hitResult) {
+        if (!player.isShiftKeyDown()) {
+            return InteractionResult.PASS;
+        }
+        if (level.isClientSide) {
+            return InteractionResult.SUCCESS;
+        }
+        if (level.getBlockEntity(pos) instanceof GrinderHeadBlockEntity head && head.giveContentsTo(player)) {
+            level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.2F,
+                    1.0F + level.random.nextFloat());
+        }
+        return InteractionResult.SUCCESS;
     }
 
     // ---- comparator: storage fill level, like a Create vault ----

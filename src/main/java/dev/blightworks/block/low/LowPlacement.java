@@ -2,6 +2,7 @@ package dev.blightworks.block.low;
 
 import com.simibubi.create.content.equipment.extendoGrip.ExtendoGripItem;
 import com.simibubi.create.AllItems;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.foundation.placement.PoleHelper;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 import java.util.List;
@@ -88,8 +89,8 @@ public final class LowPlacement {
     /**
      * Create's wrench shortening ({@code BeltSlicer.useWrench}, "Shorten from End"): a wrench on the OUTER half of a
      * belt end moves that end one block inward; the segment next to it becomes the end and the old end block goes.
-     * Nothing is returned (a belt costs one connector whatever its length). Refused when only one segment is left
-     * (Create refuses at length 2). The drive end (Low Shaft with Gear) never moves, like connector extension.
+     * Nothing is returned (a belt costs one connector whatever its length). Refused for a direct
+     * pair (Create refuses at length 2, i.e. a direct pair; one segment left shortens to a direct pair). The drive end (Low Shaft with Gear) never moves, like connector extension.
      * Anything else falls through to the wrench's normal behaviour.
      */
     private static ItemInteractionResult tryShorten(BlockState state, Level level, BlockPos pos, Player player,
@@ -104,8 +105,10 @@ public final class LowPlacement {
                 travel);
         BlockPos inner = pos.relative(out.getOpposite());
         BlockState innerState = level.getBlockState(inner);
-        // only a true end, clicked on its outer half: belt behind the click, no belt beyond it
-        if (!BeltRuns.isBelt(innerState, travel) || BeltRuns.isBelt(level.getBlockState(pos.relative(out)), travel)) {
+        // only a true end, clicked on its outer half: segment behind the click, no belt beyond it. A direct pair
+        // (no segment) is Create's minimum length-2 belt and cannot be shortened.
+        if (!BeltRuns.isBelt(innerState, travel)
+                || EndLinks.beltOnSide(state, out, level.getBlockState(pos.relative(out)))) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!(state.getBlock() instanceof LowShaftBlock)) {
@@ -114,15 +117,27 @@ public final class LowPlacement {
             }
             return ItemInteractionResult.FAIL;
         }
-        if (BeltRuns.walk(level, inner, out.getOpposite(), travel).size() <= 1) {
-            return ItemInteractionResult.FAIL;
-        }
+        int segments = BeltRuns.walk(level, inner, out.getOpposite(), travel).size();
         if (level.isClientSide) {
             return ItemInteractionResult.SUCCESS;
         }
+        Direction in = out.getOpposite();
+        BlockPos far = inner.relative(in);
+        BlockState newEnd = EndLinks.clear(state);
+        boolean pairUp = segments == 1; // last segment goes: the two ends become a direct pair (length 2)
+        if (pairUp) {
+            newEnd = EndLinks.with(newEnd, in, true);
+        }
+        BlockState placed = newEnd;
         BeltRuns.suppress(() -> {
-            level.setBlock(inner, state, Block.UPDATE_ALL);
+            level.setBlock(inner, placed, Block.UPDATE_ALL);
             level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+            if (pairUp) {
+                BlockState farState = level.getBlockState(far);
+                if (LowBeltBlockEntity.endTravelAxis(farState) == travel) {
+                    KineticBlockEntity.switchToBlockState(level, far, EndLinks.with(farState, out, true));
+                }
+            }
         });
         level.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, pos, Block.getId(state));
         return ItemInteractionResult.SUCCESS;
@@ -135,8 +150,8 @@ public final class LowPlacement {
             return false;
         }
         Direction d = Direction.get(Direction.AxisDirection.POSITIVE, travel);
-        return BeltRuns.isBelt(level.getBlockState(pos.relative(d)), travel)
-                || BeltRuns.isBelt(level.getBlockState(pos.relative(d.getOpposite())), travel);
+        return EndLinks.beltOnSide(state, d, level.getBlockState(pos.relative(d)))
+                || EndLinks.beltOnSide(state, d.getOpposite(), level.getBlockState(pos.relative(d.getOpposite())));
     }
 
     private static final class AxleHelper extends PoleHelper<Direction.Axis> {
