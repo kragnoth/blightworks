@@ -14,12 +14,15 @@ import dev.blightworks.registry.ModBlocks;
 import dev.blightworks.registry.ModCreativeTabs;
 import dev.blightworks.registry.ModItems;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 @Mod(Blightworks.MODID)
@@ -41,6 +44,10 @@ public class Blightworks {
         NeoForge.EVENT_BUS.addListener(WitherbileDrops::onLivingDrops);
         NeoForge.EVENT_BUS.addListener(GrinderService::onExperienceDrop);
         NeoForge.EVENT_BUS.addListener(GrinderService::onChangeTarget);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOW, GrinderService::onDrops);
+        // funnels, chutes and hoppers empty the grinder's kill storage (extract only)
+        modBus.addListener((RegisterCapabilitiesEvent e) -> e.registerBlockEntity(Capabilities.ItemHandler.BLOCK,
+                ModBlockEntities.GRINDER_HEAD.get(), (be, side) -> be.extractOnlyHandler()));
         modBus.addListener((FMLCommonSetupEvent e) -> e.enqueueWork(() -> {
             GrinderService.registerStress();
             LowBeltContraptions.register();

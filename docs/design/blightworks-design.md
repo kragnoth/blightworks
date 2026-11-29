@@ -119,13 +119,11 @@ Placed at the end of a belt line facing the incoming belt; spinning blade array 
 - **Mechanism (recommended):** the engine itself runs spawn attempts on Grave Loam positions in its radius at a rate proportional to RPM, instead of multiplying per-block tick odds (O(attempts), not O(blocks)). Passive random-tick spawning on loam continues at the base rate. [DEFAULT]
 - Respects all caps. Needs Witherbile to craft; no fuel. Redstone on/off. Visuals: pumping pistons, steam, glowing slot when active.
 
-### 4.7 Death Silo: growing vault-style loot and XP store [USER]
-- **Behaves exactly like a Create vault or tank:** blocks placed adjacent merge into one larger multiblock, and capacity grows with block count. Size limits follow Create's vault/tank connectivity pattern (`ConnectivityHandler`, `IMultiBlockEntityContainer`, with `ItemVault` as the inventory model). [VERIFY limits and implementation]
-- **Stores items and Create XP nuggets** (`create:experience_nugget`). XP orbs convert to nuggets on intake (3 XP each assumed [VERIFY]); a controller keeps a fractional-XP remainder so none is lost.
-- **Intake:** picks up nearby dropped items and XP orbs, vault-style. See §5.3 for how this relates to normal drops. [USER]
-- **Output:** standard item-handler capability on all faces (Create funnels/chutes, hoppers); vault-like GUI. Nuggets are ordinary items.
-- **Capacity:** configurable slots per block, defaulting to Create vault's. [DEFAULT]
-- Breaking a segment splits the multiblock and redistributes contents like vaults. [VERIFY approach]
+### 4.7 Grinder storage (replaces the Death Silo) [USER, v0.16.0]
+- The Death Silo is dropped: the Grinder Head already turns kill XP into Create experience nuggets, so the head itself now stores what it kills.
+- Each head holds one Create item vault block's worth of slots (`grinder.storageSlots`, default 20, 0 = off). Drops of mobs it kills (items, equipment, our Witherbile, other mods' loot changes) and the XP nuggets go straight in; no item or orb entities are created for them.
+- Full: whatever does not fit drops in the world as before, so nothing is ever voided. Players killed by a head are not captured.
+- No GUI. Emptied by automation through an extract-only item handler on every face (Create funnels, chutes, hoppers); nothing can be inserted. Comparator output = fill level. Breaking the head spills the contents like a vault.
 
 ### 4.8 Wrench
 Create's wrench (`IWrenchable`) is the only tool: rotate belts and drive/grinder, dismantle. No custom tool. [USER]
@@ -310,7 +308,7 @@ data/: tags, loot tables, recipes, damage_type, GLM
 4. Cargo state: NoAI, uncounted, sunburn immunity.
 5. Power the belts: drive stub, kinetic network, RPM-driven speed and scrolling tread.
 6. Grinder Head + fake-player credit hook + normal drops off the belt end.
-7. Death Silo (growing multiblock, intake, XP nuggets).
+7. Grinder storage (kill drops and nuggets stored in the head, extract-only; replaces the Death Silo).
 8. Summoning Engine.
 9. Art/audio, config, recipes/progression.
 10. Performance pass against §9 (profile a 200-mob loaded line).

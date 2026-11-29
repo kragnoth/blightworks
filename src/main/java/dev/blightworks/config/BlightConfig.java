@@ -36,6 +36,7 @@ public final class BlightConfig {
     public static final ModConfigSpec.DoubleValue GRINDER_STRESS;
     public static final ModConfigSpec.IntValue GRINDER_XP_PER_NUGGET;
     public static final ModConfigSpec.EnumValue<GrinderAggro> GRINDER_AGGRO;
+    public static final ModConfigSpec.IntValue GRINDER_STORAGE_SLOTS;
 
     /** Which mobs ignore the grinder after being hit (same idea as Create's ignoreDeployerAttacks). */
     public enum GrinderAggro {
@@ -116,8 +117,17 @@ public final class BlightConfig {
         GRINDER_AGGRO = b.comment("Which hit mobs ignore the grinder instead of targeting it (like Create's ignoreDeployerAttacks).",
                         "ALL = none retaliate; EXPLODERS = creepers and the blightworks:grinder_no_aggro entity tag; NONE = all retaliate.")
                 .defineEnum("ignoreGrinderAttacks", GrinderAggro.EXPLODERS);
+        GRINDER_STORAGE_SLOTS = b.comment("Slots in each Grinder Head's kill storage (default = one Create item vault block).",
+                        "Kill drops and XP nuggets go in; what does not fit drops in the world. 0 = no storage, everything drops.",
+                        "Existing heads keep their size if this is lowered (no items are lost) and grow if it is raised.")
+                .defineInRange("storageSlots", 20, 0, 2048);
         b.pop();
         SPEC = b.build();
+    }
+
+    /** Safe before the SERVER config is loaded (block entities can be built on the client): falls back to 20. */
+    public static int grinderStorageSlots() {
+        return SPEC.isLoaded() ? GRINDER_STORAGE_SLOTS.get() : 20;
     }
 
     public static double grinderStress() {

@@ -163,6 +163,18 @@ public class GrinderHeadBlock extends RotatedPillarKineticBlock implements IBE<G
         return state.setValue(AXIS, newAxle.getAxis()).setValue(SUPPORT, newSupport);
     }
 
+    // ---- comparator: storage fill level, like a Create vault ----
+
+    @Override
+    protected boolean hasAnalogOutputSignal(BlockState state) {
+        return true;
+    }
+
+    @Override
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+        return level.getBlockEntity(pos) instanceof GrinderHeadBlockEntity head ? head.comparatorSignal() : 0;
+    }
+
     @Override
     public Class<GrinderHeadBlockEntity> getBlockEntityClass() {
         return GrinderHeadBlockEntity.class;
