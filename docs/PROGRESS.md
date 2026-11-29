@@ -5,7 +5,11 @@ Legacy mechanics reference: `docs/design/cursed-evil-behavior-spec.md`. `cursed-
 Working rule: each stage is small, ends with a zip, and stops to ask permission before the next one.
 Bump `mod_version` in `gradle.properties` on any major change.
 
-## Current: v0.16.1 (user requests on top of Stage 8), not yet built
+## Current: v0.16.2 (blast-proof blocks), not yet built
+- All six blocks (Grave Loam, Cogtread Belt, Low Shaft, Low Shaft with Gear, Low Belt, Grinder Head) have bedrock explosion resistance (3,600,000) and are in `minecraft:wither_immune` and `minecraft:dragon_immune`, so TNT, creepers, withers (body, skulls including blue ones), beds/anchors and the dragon cannot break them. Mining speed unchanged.
+- VERIFY: TNT and a charged creeper next to a belt line and a grinder; a wither in the farm.
+
+## Previous: v0.16.1 (user requests on top of Stage 8), not yet built
 - Direct end-to-end belts (Create's length-2 belt): two Low Shaft / Low Shaft with Gear ends standing next to each other can be joined by the connector (distance now 1..32). New blockstate flags `link_neg`/`link_pos` on both end blocks (`block/low/EndLinks`), always set and cleared in pairs; part of kinetic equivalence so Create re-propagates when they change. A linked pair: passes rotation ratio 1, draws one continuous top run (no caps between), moves together on contraptions, blocks wrench rotation, survives rotate/mirror. Breaking one end unlinks the other and pops one connector (none in creative). Wrench-shortening a belt with one segment left turns it into a direct pair; a direct pair cannot be shortened (Create's minimum length 2). Connector extension works from a direct pair (it becomes a one-segment belt).
 - Grinder Head: sneak + right-click with an empty hand moves the whole storage into the player's inventory (overflow drops at the player), like taking a Create millstone's output.
 - VERIFY: connect two adjacent ends (both kinds, both orders), rotation passes, belt top is continuous and mobs are carried across; break either end (one connector, partner keeps its block and shows end caps again); extend from a pair; shorten a 1-segment belt to a pair; wrench cannot rotate a paired end; sneak-empty the grinder with a full and a near-full inventory.

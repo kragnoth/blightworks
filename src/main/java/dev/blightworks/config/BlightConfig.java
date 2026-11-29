@@ -37,6 +37,7 @@ public final class BlightConfig {
     public static final ModConfigSpec.IntValue GRINDER_XP_PER_NUGGET;
     public static final ModConfigSpec.EnumValue<GrinderAggro> GRINDER_AGGRO;
     public static final ModConfigSpec.IntValue GRINDER_STORAGE_SLOTS;
+    public static final ModConfigSpec.BooleanValue MOB_EXPLOSION_PROOF;
 
     /** Which mobs ignore the grinder after being hit (same idea as Create's ignoreDeployerAttacks). */
     public enum GrinderAggro {
@@ -122,12 +123,21 @@ public final class BlightConfig {
                         "Existing heads keep their size if this is lowered (no items are lost) and grow if it is raised.")
                 .defineInRange("storageSlots", 20, 0, 2048);
         b.pop();
+        b.push("blocks");
+        MOB_EXPLOSION_PROOF = b.comment("All Blightworks blocks survive explosions caused by mobs (creepers, ghast fireballs,",
+                        "wither skulls, modded exploding mobs). Explosions caused by players or with no source break them as usual.")
+                .define("mobExplosionProof", true);
+        b.pop();
         SPEC = b.build();
     }
 
     /** Safe before the SERVER config is loaded (block entities can be built on the client): falls back to 20. */
     public static int grinderStorageSlots() {
         return SPEC.isLoaded() ? GRINDER_STORAGE_SLOTS.get() : 20;
+    }
+
+    public static boolean mobExplosionProof() {
+        return !SPEC.isLoaded() || MOB_EXPLOSION_PROOF.get();
     }
 
     public static double grinderStress() {

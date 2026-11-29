@@ -7,6 +7,7 @@ import dev.blightworks.block.grinder.GrinderService;
 import dev.blightworks.block.low.LowBeltContraptions;
 import dev.blightworks.compat.CreateProbe;
 import dev.blightworks.config.BlightConfig;
+import dev.blightworks.event.ExplosionGuard;
 import dev.blightworks.event.WitherbileDrops;
 import dev.blightworks.registry.ModAttachments;
 import dev.blightworks.registry.ModBlockEntities;
@@ -42,6 +43,7 @@ public class Blightworks {
         }
         container.registerConfig(ModConfig.Type.SERVER, BlightConfig.SPEC);
         NeoForge.EVENT_BUS.addListener(WitherbileDrops::onLivingDrops);
+        NeoForge.EVENT_BUS.addListener(ExplosionGuard::onDetonate);
         NeoForge.EVENT_BUS.addListener(GrinderService::onExperienceDrop);
         NeoForge.EVENT_BUS.addListener(GrinderService::onChangeTarget);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, GrinderService::onDrops);
