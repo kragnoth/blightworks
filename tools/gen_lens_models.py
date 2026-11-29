@@ -1,8 +1,9 @@
 """Worn Blight Lens models, the parts texture they use, and the Lensed Goggles icon.
 
-The worn monocle is an item model drawn in the item's "head" view (like Create's goggles), in skin pixels: the head
-spans x 4..12, the face is at z 4 and the eyes are on row y 7..8 (where Create's goggle lenses sit). x 9..11 is the
-wearer's right eye.
+The worn monocle is an item model drawn in the item's "head" view (like Create's goggles), in skin pixels: with the
+head transform below the head spans x 4..12 and y 0.4..8.4, the face is at z 4, and the eyes sit on the fifth row
+from the top (y 3.4..4.4). Create's goggles sit higher, pushed up on the forehead (their lenses are at y 7..8).
+x 9..11 is the wearer's right eye.
 
 Usage (repo root): python3 tools/gen_lens_models.py <create-1.21.1-6.0.10.jar>  (needs Pillow).
 """
@@ -43,7 +44,7 @@ def box(frm, to, uv, faces=("north", "south", "east", "west", "up", "down")):
 
 def monocle(dz):
     """Monocle elements over the right eye; dz moves it forward (negative = further from the face)."""
-    cx, cy, r, t = 10.0, 7.5, 1.75, 0.5
+    cx, cy, r, t = 10.0, 3.9, 1.75, 0.5
     z0, z1 = 3.25 + dz, 3.75 + dz
     x0, x1, y0, y1 = cx - r, cx + r, cy - r, cy + r
     return [
@@ -68,8 +69,9 @@ def main(create_jar):
     worn = {"render_type": "minecraft:translucent", "textures": {"parts": "blightworks:item/blight_lens_parts",
             "particle": "blightworks:item/blight_lens_parts"}, "display": HEAD_DISPLAY}
     write("models/item/blight_lens_worn.json", dict(worn, elements=monocle(0.0)))
-    # over Create's goggles (their frames sit at z 3..4), so a little further out
-    write("models/item/blight_lens_worn_goggles.json", dict(worn, elements=monocle(-0.95)))
+    # with Create's goggles: they sit on the forehead, the monocle on the eye just below, so no offset needed;
+    # nudged out a touch to clear the goggles' strap
+    write("models/item/blight_lens_worn_goggles.json", dict(worn, elements=monocle(-0.1)))
 
     write("models/item/blight_lens.json", {
         "loader": "neoforge:separate_transforms",
