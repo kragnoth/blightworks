@@ -6,7 +6,8 @@ Create-powered mob farming for Minecraft 1.21.1 (NeoForge). Blight the soil, let
 them down a half-slab belt and grind them up, all running on Create rotation.
 
 **Requires:** NeoForge 21.1, [Create](https://www.curseforge.com/minecraft/mc-mods/create) 6.0.10 or later (6.0.x).
-**Optional:** [Jade](https://www.curseforge.com/minecraft/mc-mods/jade) (shows how long a blighted mob has left).
+**Optional:** [Jade](https://www.curseforge.com/minecraft/mc-mods/jade) (shows how long a blighted mob has left),
+[Curios](https://www.curseforge.com/minecraft/mc-mods/curios) (wear the Blight Lens or Lensed Goggles in the head slot).
 **Tarbound:** with Tarbound installed, blighted mobs have a small chance (2%) to drop a Weakened Soul.
 
 ## How it works
@@ -38,7 +39,8 @@ the belt parts and the Grinder Head for Ponder scenes.
 | **Blackout Glass** (+ pane, door, trapdoor) | See-through but blocks all light. The door and trapdoor open by hand or redstone and block light only while closed; zombies cannot break them. |
 | **Lapis Light / Lapis Lamp / Inverted Lapis Lamp** | *False light*: you see glowstone-level light, but mob spawning still sees darkness, so you can watch your farm without stopping it. |
 | **Gloom Lantern** | The opposite trick: loam within 8 blocks spawns and spreads as if it were dark, even in daylight, so open-air farms work. It gives no light and changes nothing else. Stands or hangs like a lantern. |
-| **Blight Lens** | A snooty brass monocle. Use it on any loam block to see what can spawn there and how likely each mob is (structure spawn lists included), plus darkness, headroom and how crowded the area already is. |
+| **Blight Lens** | A snooty brass monocle. Use it on any loam block to see what can spawn there and how likely each mob is (structure spawn lists included), plus darkness, headroom and how crowded the area already is. Wear it (helmet slot, or a Curios head slot) and it sits on your right eye; looking at loam then shows a short report next to the crosshair. |
+| **Lensed Goggles** | Engineer's Goggles with a Blight Lens riveted over one eye: Create's goggle overlays and the Lens report in one head slot. |
 
 ## Recipes
 
@@ -55,6 +57,7 @@ the belt parts and the Grinder Head for Ponder scenes.
 | Inverted Lapis Lamp | shapeless: Lapis Lamp + redstone torch |
 | Gloom Lantern | shapeless: lantern + Witherbile + Blackout Glass |
 | Blight Lens | ` N ` / `NGN` / ` NC`: gold nuggets, glass pane, chain |
+| Lensed Goggles | shapeless: Engineer's Goggles + Blight Lens |
 
 ## Configuration
 

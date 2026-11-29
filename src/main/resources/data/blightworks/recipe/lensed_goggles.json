@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "tools",
+  "ingredients": [
+    {
+      "item": "create:goggles"
+    },
+    {
+      "item": "blightworks:blight_lens"
+    }
+  ],
+  "result": {
+    "id": "blightworks:lensed_goggles",
+    "count": 1
+  }
+}

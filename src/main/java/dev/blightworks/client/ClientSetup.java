@@ -36,8 +36,11 @@ public final class ClientSetup {
                     ModItems.BLACKOUT_GLASS_TRAPDOOR.get(), ModItems.LAPIS_LIGHT.get(), ModItems.LAPIS_LAMP.get(),
                     ModItems.INVERTED_LAPIS_LAMP.get(), ModItems.SLIME_LOAM.get(), ModItems.MAGMA_LOAM.get(),
                     ModItems.ENDER_LOAM.get(), ModItems.FROZEN_LOAM.get(), ModItems.DROWNED_LOAM.get(),
-                    ModItems.GLOOM_LANTERN.get(), ModItems.BLIGHT_LENS.get()}) {
+                    ModItems.GLOOM_LANTERN.get(), ModItems.BLIGHT_LENS.get(), ModItems.LENSED_GOGGLES.get()}) {
                 TooltipModifier.REGISTRY.register(item, new ItemDescription.Modifier(item, FontHelper.Palette.STANDARD_CREATE));
+            }
+            if (net.neoforged.fml.ModList.get().isLoaded("curios")) {
+                dev.blightworks.compat.curios.LensCurioRenderer.register();
             }
         });
         SimpleBlockEntityVisualizer.builder(ModBlockEntities.LOW_SHAFT.get())

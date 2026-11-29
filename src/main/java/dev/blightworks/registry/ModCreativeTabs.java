@@ -25,6 +25,7 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.FROZEN_LOAM.get());
                         output.accept(ModItems.DROWNED_LOAM.get());
                         output.accept(ModItems.BLIGHT_LENS.get());
+                        output.accept(ModItems.LENSED_GOGGLES.get());
                         output.accept(ModItems.LOW_SHAFT.get());
                         output.accept(ModItems.LOW_GEAR.get());
                         output.accept(ModItems.LOW_BELT_CONNECTOR.get());

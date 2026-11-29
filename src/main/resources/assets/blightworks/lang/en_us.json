@@ -137,5 +137,22 @@
   "item.blightworks.blight_lens.crowd": "Blighted nearby: %s of %s.",
   "item.blightworks.blight_lens.none": "Nothing deigns to grow here.",
   "item.blightworks.blight_lens.candidates": "Prospective guests:",
-  "item.blightworks.blight_lens.more": "  ...and %s lesser sorts."
+  "item.blightworks.blight_lens.more": "  ...and %s lesser sorts.",
+  "item.blightworks.blight_lens.tooltip.condition2": "When worn",
+  "item.blightworks.blight_lens.tooltip.behaviour2": "Goes in the _helmet slot_ or a _Curios head slot_. Looking at loam shows a _short report_ next to the crosshair.",
+  "item.blightworks.lensed_goggles": "Lensed Goggles",
+  "item.blightworks.lensed_goggles.tooltip.summary": "Engineer's Goggles with a _Blight Lens_ riveted over one eye, so a single head slot does both.",
+  "item.blightworks.lensed_goggles.tooltip.condition1": "When worn",
+  "item.blightworks.lensed_goggles.tooltip.behaviour1": "Works as _Engineer's Goggles_ (kinetic and info overlays) and shows the _Blight Lens_ report when looking at loam.",
+  "item.blightworks.lensed_goggles.tooltip.condition2": "When used on loam",
+  "item.blightworks.lensed_goggles.tooltip.behaviour2": "Gives the full Blight Lens report in chat.",
+  "blightworks.lens.hud.off": "Spawning is off here",
+  "blightworks.lens.hud.dark": "Dark",
+  "blightworks.lens.hud.gloom": "Gloom",
+  "blightworks.lens.hud.bright": "Too bright (%s)",
+  "blightworks.lens.hud.room": "Room",
+  "blightworks.lens.hud.cramped": "Cramped",
+  "blightworks.lens.hud.crowd": "%s of %s blighted nearby",
+  "blightworks.lens.hud.none": "Nothing spawns here",
+  "blightworks.lens.hud.more": "+%s more"
 }

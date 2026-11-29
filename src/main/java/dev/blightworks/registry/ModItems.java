@@ -1,6 +1,7 @@
 package dev.blightworks.registry;
 
 import dev.blightworks.item.BlightLensItem;
+import dev.blightworks.item.LensedGogglesItem;
 import dev.blightworks.Blightworks;
 import dev.blightworks.item.LowBeltConnectorItem;
 import dev.blightworks.item.WitherbileItem;
@@ -63,6 +64,9 @@ public final class ModItems {
 
     public static final DeferredItem<BlightLensItem> BLIGHT_LENS = ITEMS.registerItem(
             "blight_lens", BlightLensItem::new, new Item.Properties().stacksTo(1));
+
+    public static final DeferredItem<LensedGogglesItem> LENSED_GOGGLES = ITEMS.registerItem(
+            "lensed_goggles", LensedGogglesItem::new, new Item.Properties().stacksTo(1));
 
     private ModItems() {}
 }

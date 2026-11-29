@@ -7,6 +7,9 @@ import dev.blightworks.block.low.LowBeltContraptions;
 import dev.blightworks.config.BlightConfig;
 import dev.blightworks.compat.TarboundSoulDrops;
 import dev.blightworks.event.WitherbileDrops;
+import dev.blightworks.lens.LensNetwork;
+import dev.blightworks.lens.LensWear;
+import com.simibubi.create.content.equipment.goggles.GogglesItem;
 import dev.blightworks.registry.ModAttachments;
 import dev.blightworks.registry.ModBlockEntities;
 import dev.blightworks.registry.ModBlocks;
@@ -41,8 +44,14 @@ public class Blightworks {
             dev.blightworks.client.GrinderPartials.init();
             modBus.addListener(ClientSetup::onClientSetup);
             modBus.addListener(ClientSetup::onRegisterRenderers);
+            modBus.addListener(dev.blightworks.client.LensOverlay::registerLayer);
+            NeoForge.EVENT_BUS.addListener(dev.blightworks.client.LensOverlay::onClientTick);
         }
         container.registerConfig(ModConfig.Type.SERVER, BlightConfig.SPEC);
+        modBus.addListener(LensNetwork::register);
+        if (ModList.get().isLoaded("curios")) {
+            dev.blightworks.compat.curios.BlightCurios.init();
+        }
         NeoForge.EVENT_BUS.addListener(WitherbileDrops::onLivingDrops);
         if (ModList.get().isLoaded("tarbound")) {
             NeoForge.EVENT_BUS.addListener(TarboundSoulDrops::onLivingDrops);
@@ -57,6 +66,8 @@ public class Blightworks {
             GrinderService.registerStress();
             LowBeltContraptions.register();
             GrinderService.registerContraptionSupport();
+            // the Lensed Goggles count as Create's Engineer's Goggles (stress and info overlays)
+            GogglesItem.addIsWearingPredicate(LensWear::isWearingLensedGoggles);
         }));
         NeoForge.EVENT_BUS.addListener(BlightService::onJoin);
         NeoForge.EVENT_BUS.addListener(BlightService::onLeave);

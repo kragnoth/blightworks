@@ -75,6 +75,11 @@ repositories {
     maven { url = 'https://maven.ithundxr.dev/snapshots' }        // Registrate
     // NeoForge config api port, needed by Ponder (as in Create's build.gradle)
     maven { url = 'https://raw.githubusercontent.com/Fuzss/modresources/main/maven' }
+    // Curios API (optional head slot for the Blight Lens / Lensed Goggles), as in Create's build.gradle
+    exclusiveContent {
+        forRepository { maven { url = 'https://maven.theillusivec4.top/' } }
+        filter { includeGroup 'top.theillusivec4.curios' }
+    }
     // Modrinth's Maven, only for the optional Jade compile-time API
     exclusiveContent {
         forRepository { maven { url = 'https://api.modrinth.com/maven' } }
@@ -92,6 +97,8 @@ if (createJars.isEmpty()) {
 dependencies {
     // Optional: Jade tooltip line for blighted mobs (compat/jade). Compile-only; the mod runs without Jade.
     compileOnly "maven.modrinth:jade:${jade_version}"
+    // Optional: wear the Blight Lens / Lensed Goggles in a Curios head slot (compat/curios). Compile-only.
+    compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}+${minecraft_version}:api"
     // Compile-only: Create is a runtime mod in the game, not bundled. Dependencies below mirror Create 6.0.10's own build.gradle.
     compileOnly createJars
     // Flywheel, Ponder (+ Catnip) and Registrate: taken from the copies Create bundles (unzip its META-INF/jarjar/*.jar

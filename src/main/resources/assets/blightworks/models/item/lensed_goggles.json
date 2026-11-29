@@ -1,0 +1,39 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "minecraft:item/generated",
+    "textures": {
+      "layer0": "blightworks:item/lensed_goggles"
+    }
+  },
+  "perspectives": {
+    "head": {
+      "loader": "neoforge:composite",
+      "textures": {
+        "particle": "create:block/brass_casing"
+      },
+      "display": {
+        "head": {
+          "translation": [
+            0,
+            5.75,
+            0
+          ],
+          "scale": [
+            1.6,
+            1.6,
+            1.6
+          ]
+        }
+      },
+      "children": {
+        "goggles": {
+          "parent": "create:block/goggles"
+        },
+        "monocle": {
+          "parent": "blightworks:item/blight_lens_worn_goggles"
+        }
+      }
+    }
+  }
+}
