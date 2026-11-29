@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_trapdoor_top",
+  "textures": {
+    "texture": "blightworks:block/blackout_glass_trapdoor"
+  },
+  "render_type": "minecraft:translucent"
+}

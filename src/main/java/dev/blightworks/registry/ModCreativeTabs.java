@@ -23,6 +23,10 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.LOW_GEAR.get());
                         output.accept(ModItems.LOW_BELT_CONNECTOR.get());
                         output.accept(ModItems.GRINDER_HEAD.get());
+                        output.accept(ModItems.BLACKOUT_GLASS.get());
+                        output.accept(ModItems.BLACKOUT_GLASS_PANE.get());
+                        output.accept(ModItems.BLACKOUT_GLASS_DOOR.get());
+                        output.accept(ModItems.BLACKOUT_GLASS_TRAPDOOR.get());
                     })
                     .build());
 

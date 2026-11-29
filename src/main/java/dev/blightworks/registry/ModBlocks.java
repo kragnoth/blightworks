@@ -2,12 +2,17 @@ package dev.blightworks.registry;
 
 import dev.blightworks.Blightworks;
 import dev.blightworks.block.GraveLoamBlock;
+import dev.blightworks.block.glass.BlackoutDoorBlock;
+import dev.blightworks.block.glass.BlackoutPaneBlock;
+import dev.blightworks.block.glass.BlackoutTrapDoorBlock;
 import dev.blightworks.block.grinder.GrinderHeadBlock;
 import dev.blightworks.block.low.LowBeltBlock;
 import dev.blightworks.block.low.LowGearBlock;
 import dev.blightworks.block.low.LowShaftBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.TintedGlassBlock;
+import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -73,6 +78,44 @@ public final class ModBlocks {
                     .explosionResistance(BLAST_PROOF)
                     .sound(SoundType.METAL)
                     .noOcclusion());
+
+    // ---- Blackout Glass set: see-through, blocks light, blast-proof ----
+
+    public static final DeferredBlock<TintedGlassBlock> BLACKOUT_GLASS = BLOCKS.registerBlock(
+            "blackout_glass",
+            TintedGlassBlock::new,
+            BlockBehaviour.Properties.ofFullCopy(Blocks.TINTED_GLASS)
+                    .mapColor(MapColor.COLOR_BLACK)
+                    .strength(1.0F)
+                    .explosionResistance(BLAST_PROOF));
+
+    public static final DeferredBlock<BlackoutPaneBlock> BLACKOUT_GLASS_PANE = BLOCKS.registerBlock(
+            "blackout_glass_pane",
+            BlackoutPaneBlock::new,
+            BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS_PANE)
+                    .mapColor(MapColor.COLOR_BLACK)
+                    .strength(1.0F)
+                    .explosionResistance(BLAST_PROOF));
+
+    public static final DeferredBlock<BlackoutDoorBlock> BLACKOUT_GLASS_DOOR = BLOCKS.registerBlock(
+            "blackout_glass_door",
+            BlackoutDoorBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLACK)
+                    .strength(1.5F)
+                    .explosionResistance(BLAST_PROOF)
+                    .noOcclusion()
+                    .pushReaction(PushReaction.DESTROY));
+
+    public static final DeferredBlock<BlackoutTrapDoorBlock> BLACKOUT_GLASS_TRAPDOOR = BLOCKS.registerBlock(
+            "blackout_glass_trapdoor",
+            BlackoutTrapDoorBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLACK)
+                    .strength(1.5F)
+                    .explosionResistance(BLAST_PROOF)
+                    .noOcclusion()
+                    .isValidSpawn((state, level, pos, type) -> false));
 
     private ModBlocks() {}
 }

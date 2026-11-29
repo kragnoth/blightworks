@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "GG",
+    "GG",
+    "GG"
+  ],
+  "key": {
+    "G": {
+      "item": "blightworks:blackout_glass"
+    }
+  },
+  "result": {
+    "id": "blightworks:blackout_glass_door",
+    "count": 3
+  }
+}

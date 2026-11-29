@@ -67,5 +67,15 @@
   "block.blightworks.grinder_head.tooltip.condition2": "Storage",
   "block.blightworks.grinder_head.tooltip.behaviour2": "Holds _one Item Vault's_ worth of loot; extra drops on the ground. Empty it with _funnels_, _chutes_ or _hoppers_.",
   "block.blightworks.grinder_head.tooltip.control1": "Sneak + R-Click with empty hand",
-  "block.blightworks.grinder_head.tooltip.action1": "Takes everything out."
+  "block.blightworks.grinder_head.tooltip.action1": "Takes everything out.",
+  "block.blightworks.blackout_glass": "Blackout Glass",
+  "block.blightworks.blackout_glass_pane": "Blackout Glass Pane",
+  "block.blightworks.blackout_glass_door": "Blackout Glass Door",
+  "block.blightworks.blackout_glass_trapdoor": "Blackout Glass Trapdoor",
+  "block.blightworks.blackout_glass.tooltip.summary": "Reinforced tinted glass: you can see through it, but it _blocks all light_. _Blast-proof_ and _wither-proof_.",
+  "block.blightworks.blackout_glass_pane.tooltip.summary": "A pane of Blackout Glass. _Blocks light_, _blast-proof_ and _wither-proof_.",
+  "block.blightworks.blackout_glass_door.tooltip.summary": "A see-through door that _blocks light while closed_. _Blast-proof_ and _wither-proof_.",
+  "block.blightworks.blackout_glass_door.tooltip.condition1": "Opening",
+  "block.blightworks.blackout_glass_door.tooltip.behaviour1": "Opens _by hand_ or with redstone. Zombies cannot break it and villagers cannot open it.",
+  "block.blightworks.blackout_glass_trapdoor.tooltip.summary": "A see-through trapdoor that _blocks light while closed_. Opens by hand or redstone. _Blast-proof_ and _wither-proof_."
 }

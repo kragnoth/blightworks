@@ -4,6 +4,10 @@
     "blightworks:low_shaft",
     "blightworks:low_gear",
     "blightworks:low_belt",
-    "blightworks:grinder_head"
+    "blightworks:grinder_head",
+    "blightworks:blackout_glass",
+    "blightworks:blackout_glass_pane",
+    "blightworks:blackout_glass_door",
+    "blightworks:blackout_glass_trapdoor"
   ]
 }

@@ -4,6 +4,7 @@ import dev.blightworks.Blightworks;
 import dev.blightworks.item.LowBeltConnectorItem;
 import dev.blightworks.item.WitherbileItem;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.DoubleHighBlockItem;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -27,6 +28,16 @@ public final class ModItems {
 
     public static final DeferredItem<BlockItem> GRINDER_HEAD = ITEMS.registerSimpleBlockItem(
             ModBlocks.GRINDER_HEAD, new Item.Properties());
+
+    public static final DeferredItem<BlockItem> BLACKOUT_GLASS = ITEMS.registerSimpleBlockItem(
+            ModBlocks.BLACKOUT_GLASS, new Item.Properties());
+    public static final DeferredItem<BlockItem> BLACKOUT_GLASS_PANE = ITEMS.registerSimpleBlockItem(
+            ModBlocks.BLACKOUT_GLASS_PANE, new Item.Properties());
+    public static final DeferredItem<DoubleHighBlockItem> BLACKOUT_GLASS_DOOR = ITEMS.registerItem(
+            "blackout_glass_door", p -> new DoubleHighBlockItem(ModBlocks.BLACKOUT_GLASS_DOOR.get(), p),
+            new Item.Properties());
+    public static final DeferredItem<BlockItem> BLACKOUT_GLASS_TRAPDOOR = ITEMS.registerSimpleBlockItem(
+            ModBlocks.BLACKOUT_GLASS_TRAPDOOR, new Item.Properties());
 
     private ModItems() {}
 }
