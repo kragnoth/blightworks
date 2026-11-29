@@ -5,6 +5,7 @@ import dev.blightworks.client.ClientSetup;
 import dev.blightworks.block.grinder.GrinderService;
 import dev.blightworks.block.low.LowBeltContraptions;
 import dev.blightworks.config.BlightConfig;
+import dev.blightworks.compat.TarboundSoulDrops;
 import dev.blightworks.event.WitherbileDrops;
 import dev.blightworks.registry.ModAttachments;
 import dev.blightworks.registry.ModBlockEntities;
@@ -14,6 +15,7 @@ import dev.blightworks.registry.ModEffects;
 import dev.blightworks.registry.ModItems;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
+import net.neoforged.fml.ModList;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -42,6 +44,9 @@ public class Blightworks {
         }
         container.registerConfig(ModConfig.Type.SERVER, BlightConfig.SPEC);
         NeoForge.EVENT_BUS.addListener(WitherbileDrops::onLivingDrops);
+        if (ModList.get().isLoaded("tarbound")) {
+            NeoForge.EVENT_BUS.addListener(TarboundSoulDrops::onLivingDrops);
+        }
         NeoForge.EVENT_BUS.addListener(GrinderService::onExperienceDrop);
         NeoForge.EVENT_BUS.addListener(GrinderService::onChangeTarget);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, GrinderService::onDrops);

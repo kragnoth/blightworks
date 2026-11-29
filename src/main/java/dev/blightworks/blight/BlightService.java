@@ -51,10 +51,17 @@ public final class BlightService {
 
     private static final Map<ResourceKey<Level>, Set<Mob>> LOOSE = new HashMap<>();
 
+    /**
+     * Scoreboard tag on every blighted mob, so other mods, datapacks and commands can find them
+     * (Mob Rules {@code has_tags} / {@code lacks_tags}, {@code @e[tag=blightworks.blighted]}). Saved with the mob.
+     */
+    public static final String BLIGHTED_TAG = "blightworks.blighted";
+
     // ---- state ----
 
     /** Mark a not-yet-added mob as a loose blighted mob. Call BEFORE addFreshEntity. */
     public static void markLoose(Mob mob, ServerLevel level) {
+        mob.addTag(BLIGHTED_TAG);
         long deadline = level.getGameTime() + BlightConfig.LOOSE_LIFETIME_TICKS.get();
         mob.setData(ModAttachments.BLIGHTED.get(), new BlightData(false, deadline));
         showMarker(mob, BlightConfig.LOOSE_LIFETIME_TICKS.get());

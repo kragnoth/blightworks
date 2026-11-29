@@ -7,6 +7,7 @@ them down a half-slab belt and grind them up, all running on Create rotation.
 
 **Requires:** NeoForge 21.1, [Create](https://www.curseforge.com/minecraft/mc-mods/create) 6.0.10 or later (6.0.x).
 **Optional:** [Jade](https://www.curseforge.com/minecraft/mc-mods/jade) (shows how long a blighted mob has left).
+**Tarbound:** with Tarbound installed, blighted mobs have a small chance (2%) to drop a Weakened Soul.
 
 ## How it works
 
@@ -14,7 +15,8 @@ them down a half-slab belt and grind them up, all running on Create rotation.
    which bursts outward over nearby dirt and keeps creeping slowly in the dark.
 2. In darkness, Grave Loam spawns **blighted** monsters from the local biome. They hit harder and move faster, fade
    after 30 seconds, and are capped per area so a farm never floods the world. They do not count against vanilla
-   mob caps. Blighted mobs glow with a green *Blighted* effect.
+   mob caps. Blighted mobs glow with a green *Blighted* effect and carry the scoreboard tag `blightworks.blighted`,
+   so other mods, datapacks and commands can pick them out.
 3. **Low Belts** carry them: half-slab conveyors that work like Create's belts, run by a **Low Shaft with Gear** fed
    from below. Mobs spawn right on top of belts laid over loam.
 4. The **Grinder Head** kills them. Its damage rises with RPM, kills count as player kills (full loot and XP, as
@@ -52,7 +54,7 @@ the belt parts and the Grinder Head for Ponder scenes.
 
 ## Configuration
 
-Server config (`serverconfig/blightworks-server.toml`): Witherbile drop chance, loam spreading, light gate, spawn caps,
+Server config (`serverconfig/blightworks-server.toml`): Witherbile and Weakened Soul drop chances, loam spreading, light gate, spawn caps,
 blighted mob bonuses and lifetime, belt riders, Grinder Head damage per RPM, hit interval, stress, storage size,
 player damage and which mobs ignore it (`ignoreGrinderAttacks`). Entity tags: `blightworks:grave_loam_blacklist`
 (mobs plain Grave Loam never spawns) and `blightworks:grinder_no_aggro` (mobs that never target the grinder).

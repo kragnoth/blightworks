@@ -12,6 +12,7 @@ import java.util.Set;
 public final class BlightConfig {
     public static final ModConfigSpec SPEC;
     public static final ModConfigSpec.DoubleValue WITHER_SKELETON_DROP_PERCENT;
+    public static final ModConfigSpec.DoubleValue WEAKENED_SOUL_DROP_PERCENT;
     public static final ModConfigSpec.BooleanValue SPREAD_ENABLED;
     public static final ModConfigSpec.BooleanValue SPAWNING_ENABLED;
     public static final ModConfigSpec.IntValue MAX_LOOSE_MOBS;
@@ -53,6 +54,10 @@ public final class BlightConfig {
         WITHER_SKELETON_DROP_PERCENT = b
                 .comment("Percent chance (0-100) that a Wither Skeleton drops Witherbile on death. No player kill required.")
                 .defineInRange("witherSkeletonWeightPercent", 10.0D, 0.0D, 100.0D);
+        WEAKENED_SOUL_DROP_PERCENT = b
+                .comment("Percent chance (0-100) that a blighted mob drops a Tarbound Weakened Soul when killed.",
+                        "Only used when Tarbound is installed. Grinder Head kills count.")
+                .defineInRange("weakenedSoulPercent", 2.0D, 0.0D, 100.0D);
         b.pop();
         b.push("soil");
         SPREAD_ENABLED = b
