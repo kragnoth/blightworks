@@ -33,7 +33,8 @@ public final class ClientSetup {
             for (Item item : new Item[] {ModItems.WITHERBILE.get(), ModItems.GRAVE_LOAM.get(), ModItems.LOW_SHAFT.get(),
                     ModItems.LOW_GEAR.get(), ModItems.LOW_BELT_CONNECTOR.get(), ModItems.GRINDER_HEAD.get(),
                     ModItems.BLACKOUT_GLASS.get(), ModItems.BLACKOUT_GLASS_PANE.get(), ModItems.BLACKOUT_GLASS_DOOR.get(),
-                    ModItems.BLACKOUT_GLASS_TRAPDOOR.get()}) {
+                    ModItems.BLACKOUT_GLASS_TRAPDOOR.get(), ModItems.LAPIS_LIGHT.get(), ModItems.LAPIS_LAMP.get(),
+                    ModItems.INVERTED_LAPIS_LAMP.get()}) {
                 TooltipModifier.REGISTRY.register(item, new ItemDescription.Modifier(item, FontHelper.Palette.STANDARD_CREATE));
             }
         });

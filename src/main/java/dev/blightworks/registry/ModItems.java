@@ -39,5 +39,12 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> BLACKOUT_GLASS_TRAPDOOR = ITEMS.registerSimpleBlockItem(
             ModBlocks.BLACKOUT_GLASS_TRAPDOOR, new Item.Properties());
 
+    public static final DeferredItem<BlockItem> LAPIS_LIGHT = ITEMS.registerSimpleBlockItem(
+            ModBlocks.LAPIS_LIGHT, new Item.Properties());
+    public static final DeferredItem<BlockItem> LAPIS_LAMP = ITEMS.registerSimpleBlockItem(
+            ModBlocks.LAPIS_LAMP, new Item.Properties());
+    public static final DeferredItem<BlockItem> INVERTED_LAPIS_LAMP = ITEMS.registerSimpleBlockItem(
+            ModBlocks.INVERTED_LAPIS_LAMP, new Item.Properties());
+
     private ModItems() {}
 }

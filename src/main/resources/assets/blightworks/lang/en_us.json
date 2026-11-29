@@ -77,5 +77,17 @@
   "block.blightworks.blackout_glass_door.tooltip.summary": "A see-through door that _blocks light while closed_. _Blast-proof_ and _wither-proof_.",
   "block.blightworks.blackout_glass_door.tooltip.condition1": "Opening",
   "block.blightworks.blackout_glass_door.tooltip.behaviour1": "Opens _by hand_ or with redstone. Zombies cannot break it and villagers cannot open it.",
-  "block.blightworks.blackout_glass_trapdoor.tooltip.summary": "A see-through trapdoor that _blocks light while closed_. Opens by hand or redstone. _Blast-proof_ and _wither-proof_."
+  "block.blightworks.blackout_glass_trapdoor.tooltip.summary": "A see-through trapdoor that _blocks light while closed_. Opens by hand or redstone. _Blast-proof_ and _wither-proof_.",
+  "block.blightworks.lapis_light": "Lapis Light",
+  "block.blightworks.lapis_lamp": "Lapis Lamp",
+  "block.blightworks.inverted_lapis_lamp": "Inverted Lapis Lamp",
+  "block.blightworks.lapis_light.tooltip.summary": "Blue glowstone that gives off _false light_: you see it as bright as glowstone, but _mobs still spawn_ as if it were dark.",
+  "block.blightworks.lapis_light.tooltip.condition1": "Good for",
+  "block.blightworks.lapis_light.tooltip.behaviour1": "Seeing inside dark mob farms and Grave Loam fields without stopping spawns. _Blast-proof_ and _wither-proof_.",
+  "block.blightworks.lapis_lamp.tooltip.summary": "A redstone lamp that gives off _false light_: bright to players, _dark to mob spawning_.",
+  "block.blightworks.lapis_lamp.tooltip.condition1": "When powered by redstone",
+  "block.blightworks.lapis_lamp.tooltip.behaviour1": "Lights up as bright as glowstone. Spawning, Grave Loam and other game rules still see darkness.",
+  "block.blightworks.inverted_lapis_lamp.tooltip.summary": "A Lapis Lamp that is _on without a signal_ and turns off when powered. Its light is _false light_, like the Lapis Lamp's.",
+  "block.blightworks.inverted_lapis_lamp.tooltip.condition1": "When powered by redstone",
+  "block.blightworks.inverted_lapis_lamp.tooltip.behaviour1": "Turns off. Unpowered it shines as bright as glowstone, for players only."
 }

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    " R ",
+    "RXR",
+    " R "
+  ],
+  "key": {
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "X": {
+      "item": "blightworks:lapis_light"
+    }
+  },
+  "result": {
+    "id": "blightworks:lapis_lamp",
+    "count": 1
+  }
+}

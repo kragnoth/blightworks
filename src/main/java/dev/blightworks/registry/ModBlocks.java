@@ -6,6 +6,8 @@ import dev.blightworks.block.glass.BlackoutDoorBlock;
 import dev.blightworks.block.glass.BlackoutPaneBlock;
 import dev.blightworks.block.glass.BlackoutTrapDoorBlock;
 import dev.blightworks.block.grinder.GrinderHeadBlock;
+import dev.blightworks.block.lapis.LapisLampBlock;
+import dev.blightworks.block.lapis.LapisLightBlock;
 import dev.blightworks.block.low.LowBeltBlock;
 import dev.blightworks.block.low.LowGearBlock;
 import dev.blightworks.block.low.LowShaftBlock;
@@ -116,6 +118,33 @@ public final class ModBlocks {
                     .explosionResistance(BLAST_PROOF)
                     .noOcclusion()
                     .isValidSpawn((state, level, pos, type) -> false));
+
+    // ---- Lapis lights: light only players see (spawning still sees darkness) ----
+
+    public static final DeferredBlock<LapisLightBlock> LAPIS_LIGHT = BLOCKS.registerBlock(
+            "lapis_light",
+            LapisLightBlock::new,
+            BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLUE)
+                    .strength(0.3F)
+                    .explosionResistance(BLAST_PROOF)
+                    .sound(SoundType.GLASS));
+
+    public static final DeferredBlock<LapisLampBlock> LAPIS_LAMP = BLOCKS.registerBlock(
+            "lapis_lamp",
+            p -> new LapisLampBlock(p, false),
+            BlockBehaviour.Properties.ofFullCopy(Blocks.REDSTONE_LAMP)
+                    .mapColor(MapColor.COLOR_BLUE)
+                    .lightLevel(state -> 0) // the light comes from LapisLampBlock.getLightEmission, client only
+                    .explosionResistance(BLAST_PROOF));
+
+    public static final DeferredBlock<LapisLampBlock> INVERTED_LAPIS_LAMP = BLOCKS.registerBlock(
+            "inverted_lapis_lamp",
+            p -> new LapisLampBlock(p, true),
+            BlockBehaviour.Properties.ofFullCopy(Blocks.REDSTONE_LAMP)
+                    .mapColor(MapColor.COLOR_BLUE)
+                    .lightLevel(state -> 0)
+                    .explosionResistance(BLAST_PROOF));
 
     private ModBlocks() {}
 }

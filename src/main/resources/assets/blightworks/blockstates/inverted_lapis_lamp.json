@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "blightworks:block/inverted_lapis_lamp"
+    },
+    "lit=true": {
+      "model": "blightworks:block/inverted_lapis_lamp_on"
+    }
+  }
+}

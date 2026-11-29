@@ -27,6 +27,9 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.BLACKOUT_GLASS_PANE.get());
                         output.accept(ModItems.BLACKOUT_GLASS_DOOR.get());
                         output.accept(ModItems.BLACKOUT_GLASS_TRAPDOOR.get());
+                        output.accept(ModItems.LAPIS_LIGHT.get());
+                        output.accept(ModItems.LAPIS_LAMP.get());
+                        output.accept(ModItems.INVERTED_LAPIS_LAMP.get());
                     })
                     .build());
 
