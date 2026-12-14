@@ -2,7 +2,7 @@
 
 Ported from `main` (1.21.1, Create 6.0.10) with creating-minamalism's modkit (`modkit convert` + rules, then by hand).
 Create here is [creating-minamalism](https://github.com/kragnoth/creating-minamalism), built from source through
-`includeBuild` (settings.gradle). Needs its `blightworks-support` changes (merged to its `main`, or check that branch out):
+`includeBuild` (settings.gradle). Needs creating-minamalism `main` at `456439e` or later (addon API):
 `BlockStressValues.IMPACTS`, `TooltipModifier` / `ItemDescription`, `AllPartialModels.Partial.of`, bracket textures.
 
 ## Switched off (code kept in `src/disabled/java`, not compiled)
