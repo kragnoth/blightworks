@@ -6,8 +6,11 @@
       {
         "when": "head",
         "model": {
-          "type": "minecraft:model",
-          "model": "blightworks:item/lensed_goggles_worn"
+          "type": "minecraft:composite",
+          "models": [
+            { "type": "minecraft:model", "model": "create:block/goggles" },
+            { "type": "minecraft:model", "model": "blightworks:item/blight_lens_worn_goggles" }
+          ]
         }
       }
     ],

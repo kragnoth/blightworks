@@ -24,6 +24,9 @@ Create here is [creating-minamalism](https://github.com/kragnoth/creating-minama
   `getLightDampening(state)`.
 - Blight Lens / Lensed Goggles: `equippable(HEAD)` item property instead of `Equipable`; Curios renderer on Curios 15
   (submit-based). Lens overlay draws its tooltip directly (`GuiGraphicsExtractor.tooltip`).
+- Lensed Goggles worn model: vanilla `minecraft:composite` item model (Create goggles + lens) in the item
+  definition; the old `neoforge:composite` block model failed to bake on 26.1.2, which turned the whole item
+  into the missing texture (head and inventory).
 - Spawning: `WeightedList` / `Weighted` spawn pools; the blacklist tag is checked on the entity type's holder.
 - Blighted attachment saves through a `MapCodec` (same fields).
 - Optional compat compiles against Jade 26.1.12 and Curios 15.0.1+26.1.2. Tarbound drops stay behind `isLoaded`.
