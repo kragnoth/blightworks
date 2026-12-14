@@ -8,7 +8,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.core.Holder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -43,10 +43,10 @@ import java.util.Set;
  * Deviation from the design: a flat set, not chunk buckets; the total cap keeps the scan small.
  */
 public final class BlightService {
-    private static final ResourceLocation STRENGTH_ID =
-            ResourceLocation.fromNamespaceAndPath(Blightworks.MODID, "blight_strength");
-    private static final ResourceLocation SPEED_ID =
-            ResourceLocation.fromNamespaceAndPath(Blightworks.MODID, "blight_speed");
+    private static final Identifier STRENGTH_ID =
+            Identifier.fromNamespaceAndPath(Blightworks.MODID, "blight_strength");
+    private static final Identifier SPEED_ID =
+            Identifier.fromNamespaceAndPath(Blightworks.MODID, "blight_speed");
     private static final int SWEEP_INTERVAL_TICKS = 20;
 
     private static final Map<ResourceKey<Level>, Set<Mob>> LOOSE = new HashMap<>();
@@ -209,7 +209,7 @@ public final class BlightService {
         addBonus(mob, Attributes.MOVEMENT_SPEED, SPEED_ID, BlightConfig.BONUS_SPEED.get());
     }
 
-    private static void addBonus(Mob mob, Holder<Attribute> attribute, ResourceLocation id, double amount) {
+    private static void addBonus(Mob mob, Holder<Attribute> attribute, Identifier id, double amount) {
         AttributeInstance inst = mob.getAttribute(attribute); // null if the mob lacks the attribute
         if (inst != null) {
             inst.addOrUpdateTransientModifier(

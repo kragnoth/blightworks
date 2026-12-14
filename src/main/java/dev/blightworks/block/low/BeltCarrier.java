@@ -121,7 +121,7 @@ public final class BeltCarrier {
         if (entity.getY() < pos.getY() + 0.4D) {
             return;
         }
-        Map<Entity, Long> lastMoved = level.isClientSide ? LAST_MOVED_CLIENT : LAST_MOVED_SERVER;
+        Map<Entity, Long> lastMoved = level.isClientSide() ? LAST_MOVED_CLIENT : LAST_MOVED_SERVER;
         Long last = lastMoved.get(entity);
         if (last != null && last == now) {
             return;
@@ -135,16 +135,16 @@ public final class BeltCarrier {
         }
         lastMoved.put(entity, now);
 
-        Vec3 movement = Vec3.atLowerCornerOf(facing.getNormal()).scale(speed);
+        Vec3 movement = Vec3.atLowerCornerOf(facing.getUnitVec3i()).scale(speed);
         boolean steering = entity instanceof LivingEntity steerer && (steerer.zza != 0 || steerer.xxa != 0);
         if (!steering) {
-            Vec3 centering = Vec3.atLowerCornerOf(Direction.get(Direction.AxisDirection.POSITIVE, lateral).getNormal())
+            Vec3 centering = Vec3.atLowerCornerOf(Direction.get(Direction.AxisDirection.POSITIVE, lateral).getUnitVec3i())
                     .scale(diffCenter * Math.min(speed, 0.1D) * 4.0D);
             movement = movement.add(centering);
         }
         // Slowness II keeps riding mobs from walking off the belt.
-        if (!level.isClientSide && entity instanceof LivingEntity living && !(entity instanceof Player)) {
-            living.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 10, 1, false, false));
+        if (!level.isClientSide() && entity instanceof LivingEntity living && !(entity instanceof Player)) {
+            living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 10, 1, false, false));
         }
         entity.fallDistance = 0;
         entity.move(MoverType.SELF, movement);

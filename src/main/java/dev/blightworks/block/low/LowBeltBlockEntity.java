@@ -42,11 +42,6 @@ public class LowBeltBlockEntity extends KineticBlockEntity implements BeltCarryi
         return link(stateFrom, stateTo, diff);
     }
 
-    @Override
-    protected boolean isNoisy() {
-        return false;
-    }
-
     /** Travel axis an end block (low shaft or low gear) accepts a belt on, or null for other blocks. */
     private static Direction.Axis travelAxisOfEnd(BlockState state) {
         if (state.getBlock() instanceof LowShaftBlock) {
@@ -64,12 +59,12 @@ public class LowBeltBlockEntity extends KineticBlockEntity implements BeltCarryi
         if (diff.getY() != 0 || diff.distManhattan(BlockPos.ZERO) != 1) {
             return 0.0F;
         }
-        Direction.Axis step = Direction.getNearest(diff.getX(), diff.getY(), diff.getZ()).getAxis();
+        Direction.Axis step = Direction.getApproximateNearest(diff.getX(), diff.getY(), diff.getZ()).getAxis();
         boolean fromBelt = from.getBlock() instanceof LowBeltBlock;
         boolean toBelt = to.getBlock() instanceof LowBeltBlock;
         if (!fromBelt && !toBelt) {
             // two end blocks belted directly to each other (Create's length-2 belt)
-            Direction side = Direction.getNearest(diff.getX(), diff.getY(), diff.getZ());
+            Direction side = Direction.getApproximateNearest(diff.getX(), diff.getY(), diff.getZ());
             return EndLinks.pair(from, side, to) ? 1.0F : 0.0F;
         }
         Direction.Axis a = fromBelt ? from.getValue(LowBeltBlock.FACING).getAxis() : travelAxisOfEnd(from);

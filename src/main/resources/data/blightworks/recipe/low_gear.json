@@ -2,8 +2,11 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    { "item": "blightworks:low_shaft" },
-    { "item": "create:cogwheel" }
+    "blightworks:low_shaft",
+    "create:cogwheel"
   ],
-  "result": { "id": "blightworks:low_gear", "count": 1 }
+  "result": {
+    "id": "blightworks:low_gear",
+    "count": 1
+  }
 }

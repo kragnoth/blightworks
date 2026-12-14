@@ -23,7 +23,7 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -36,7 +36,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * one. Create's wrench rotates both about the clicked face. Shafts connect to both axle ends. Not a cog: put a cogwheel on a shaft end to drive it.
  */
 public class GrinderHeadBlock extends RotatedPillarKineticBlock implements IBE<GrinderHeadBlockEntity> {
-    public static final DirectionProperty SUPPORT = DirectionProperty.create("support", Direction.values());
+    public static final EnumProperty<Direction> SUPPORT = EnumProperty.create("support", Direction.class, Direction.values());
 
     private static final VoxelShape[][] SHAPES = new VoxelShape[3][6];
 
@@ -176,12 +176,12 @@ public class GrinderHeadBlock extends RotatedPillarKineticBlock implements IBE<G
         if (!player.isShiftKeyDown()) {
             return InteractionResult.PASS;
         }
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
         if (level.getBlockEntity(pos) instanceof GrinderHeadBlockEntity head && head.giveContentsTo(player)) {
             level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.2F,
-                    1.0F + level.random.nextFloat());
+                    1.0F + level.getRandom().nextFloat());
         }
         return InteractionResult.SUCCESS;
     }
@@ -194,7 +194,7 @@ public class GrinderHeadBlock extends RotatedPillarKineticBlock implements IBE<G
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, net.minecraft.core.Direction direction) {
         return level.getBlockEntity(pos) instanceof GrinderHeadBlockEntity head ? head.comparatorSignal() : 0;
     }
 

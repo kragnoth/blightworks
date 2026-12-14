@@ -2,8 +2,6 @@ package dev.blightworks.block.grinder;
 
 import com.mojang.authlib.GameProfile;
 import com.simibubi.create.AllItems;
-import com.simibubi.create.api.behaviour.movement.MovementBehaviour;
-import com.simibubi.create.api.contraption.BlockMovementChecks;
 import com.simibubi.create.api.stress.BlockStressValues;
 import dev.blightworks.Blightworks;
 import dev.blightworks.config.BlightConfig;
@@ -17,7 +15,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
@@ -43,7 +41,7 @@ public final class GrinderService {
      * PvP setting and team rules do not block it the way a fake-player attack would be blocked.
      */
     public static final ResourceKey<DamageType> GRINDER_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE,
-            ResourceLocation.fromNamespaceAndPath(Blightworks.MODID, "grinder"));
+            Identifier.fromNamespaceAndPath(Blightworks.MODID, "grinder"));
 
     /**
      * Which head last damaged each mob, so its kill drops go into that head's storage. Identity-keyed weak map
@@ -83,17 +81,6 @@ public final class GrinderService {
     }
 
     /**
-     * Contraption support: the head works as an actor on bearings, gantries, pistons and trains, and is attached
-     * to the block it is mounted on (its support side), so it moves with that block without glue.
-     */
-    public static void registerContraptionSupport() {
-        MovementBehaviour.REGISTRY.register(ModBlocks.GRINDER_HEAD.get(), new GrinderMovementBehaviour());
-        BlockMovementChecks.registerAttachedCheck((state, world, pos, direction) ->
-                state.getBlock() instanceof GrinderHeadBlock && state.getValue(GrinderHeadBlock.SUPPORT) == direction
-                        ? BlockMovementChecks.CheckResult.SUCCESS : BlockMovementChecks.CheckResult.PASS);
-    }
-
-    /**
      * Mobs hurt by the grinder would target its fake player, which stands at the head: creepers would light their
      * fuse there, skeletons shoot at it, and so on. Same approach and options as Create's deployer
      * ({@code DeployerFakePlayer.entitiesDontRetaliate}).
@@ -105,7 +92,7 @@ public final class GrinderService {
         switch (BlightConfig.GRINDER_AGGRO.get()) {
             case ALL -> event.setCanceled(true);
             case EXPLODERS -> {
-                if (mob instanceof Creeper || mob.getType().is(ModTags.GRINDER_NO_AGGRO)) {
+                if (mob instanceof Creeper || mob.is(ModTags.GRINDER_NO_AGGRO)) {
                     event.setCanceled(true);
                 }
             }
@@ -118,7 +105,7 @@ public final class GrinderService {
         LAST_HIT.put(target, new HeadSink(level, GlobalPos.of(level.dimension(), head.immutable())));
     }
 
-    /** A hit by a Grinder Head riding a contraption (see {@link GrinderMovementBehaviour}). */
+    /** A hit by a Grinder Head riding a contraption (GrinderMovementBehaviour; off on 26.1.2, see src/disabled). */
     public static void noteHit(LivingEntity target, KillSink sink) {
         LAST_HIT.put(target, sink);
     }
@@ -166,7 +153,7 @@ public final class GrinderService {
         int xp = event.getDroppedExperience();
         int perNugget = BlightConfig.GRINDER_XP_PER_NUGGET.get();
         int nuggets = xp / perNugget;
-        if (level.random.nextInt(perNugget) < xp % perNugget) {
+        if (level.getRandom().nextInt(perNugget) < xp % perNugget) {
             nuggets++;
         }
         event.setDroppedExperience(0);

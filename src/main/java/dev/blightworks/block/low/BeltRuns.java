@@ -60,7 +60,7 @@ final class BeltRuns {
 
     /** Called from playerWillDestroy of the end blocks so the following onRemove knows not to pop a connector. */
     static void noteCreativeBreak(Level level, BlockPos pos) {
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return;
         }
         creativeBreakLevel = level.dimension();
@@ -113,7 +113,7 @@ final class BeltRuns {
 
     /** Hook for LowBeltBlock.onRemove. */
     static void onSegmentRemoved(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-        if (level.isClientSide || isMoving || state.is(newState.getBlock()) || suppressed()) {
+        if (level.isClientSide() || isMoving || state.is(newState.getBlock()) || suppressed()) {
             return;
         }
         Direction.Axis axis = state.getValue(LowBeltBlock.FACING).getAxis();
@@ -126,7 +126,7 @@ final class BeltRuns {
 
     /** Hook for LowShaftBlock / LowGearBlock onRemove. */
     static void onEndRemoved(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-        if (level.isClientSide || isMoving || state.is(newState.getBlock()) || suppressed()) {
+        if (level.isClientSide() || isMoving || state.is(newState.getBlock()) || suppressed()) {
             return;
         }
         Direction.Axis travel = LowBeltBlockEntity.endTravelAxis(state);

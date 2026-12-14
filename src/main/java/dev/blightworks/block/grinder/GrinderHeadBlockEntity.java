@@ -1,5 +1,14 @@
 package dev.blightworks.block.grinder;
 
+import net.minecraft.core.NonNullList;
+import net.neoforged.neoforge.transfer.DelegatingResourceHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+
 import com.simibubi.create.content.kinetics.simpleRelays.SimpleKineticBlockEntity;
 import com.simibubi.create.foundation.item.ItemHelper;
 import dev.blightworks.config.BlightConfig;
@@ -23,9 +32,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
-import net.neoforged.neoforge.items.ItemStackHandler;
 
 /**
  * Server logic of the Grinder Head. Every {@code grinder.hitIntervalTicks} ticks, while turning at 16 RPM or more,
@@ -38,46 +44,48 @@ public class GrinderHeadBlockEntity extends SimpleKineticBlockEntity {
      * One Create vault block's worth of slots by default ({@code grinder.storageSlots}). No GUI; emptied through the
      * extract-only capability (funnels, chutes, hoppers). Whatever does not fit drops in the world as before.
      */
-    private final ItemStackHandler storage = new ItemStackHandler(BlightConfig.grinderStorageSlots()) {
+    private final Storage storage = new Storage(BlightConfig.grinderStorageSlots());
+
+    /** NeoForge transfer-API storage; grows (never shrinks) to the configured slot count when loaded. */
+    private final class Storage extends ItemStacksResourceHandler {
+        Storage(int size) {
+            super(size);
+        }
+
         @Override
-        protected void onContentsChanged(int slot) {
+        protected void onContentsChanged(int index, ItemStack previousContents) {
             setChanged();
-            if (level != null && !level.isClientSide) {
+            if (level != null && !level.isClientSide()) {
                 level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
             }
         }
-    };
+
+        void growTo(int size) {
+            if (stacks.size() < size) {
+                NonNullList<ItemStack> grown = NonNullList.withSize(size, ItemStack.EMPTY);
+                for (int i = 0; i < stacks.size(); i++) {
+                    grown.set(i, stacks.get(i));
+                }
+                setStacks(grown);
+            }
+        }
+    }
 
     /** What automation sees: take only. Nothing can be inserted from outside. */
-    private final IItemHandler extractOnly = new IItemHandler() {
+    private final ResourceHandler<ItemResource> extractOnly = new DelegatingResourceHandler<>(storage) {
         @Override
-        public int getSlots() {
-            return storage.getSlots();
-        }
-
-        @Override
-        public ItemStack getStackInSlot(int slot) {
-            return storage.getStackInSlot(slot);
-        }
-
-        @Override
-        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
-            return stack;
-        }
-
-        @Override
-        public ItemStack extractItem(int slot, int amount, boolean simulate) {
-            return storage.extractItem(slot, amount, simulate);
-        }
-
-        @Override
-        public int getSlotLimit(int slot) {
-            return storage.getSlotLimit(slot);
-        }
-
-        @Override
-        public boolean isItemValid(int slot, ItemStack stack) {
+        public boolean isValid(int index, ItemResource resource) {
             return false;
+        }
+
+        @Override
+        public int insert(int index, ItemResource resource, int amount, TransactionContext transaction) {
+            return 0;
+        }
+
+        @Override
+        public int insert(ItemResource resource, int amount, TransactionContext transaction) {
+            return 0;
         }
     };
 
@@ -86,13 +94,13 @@ public class GrinderHeadBlockEntity extends SimpleKineticBlockEntity {
     }
 
     /** Capability view for funnels, chutes and hoppers. */
-    public IItemHandler extractOnlyHandler() {
+    public ResourceHandler<ItemResource> extractOnlyHandler() {
         return extractOnly;
     }
 
     /** Puts a kill drop into storage; returns what did not fit (the caller drops it in the world). */
     public ItemStack store(ItemStack stack) {
-        return ItemHandlerHelper.insertItemStacked(storage, stack, false);
+        return ItemHelper.insertItemStacked(storage, stack, false);
     }
 
     /**
@@ -102,47 +110,38 @@ public class GrinderHeadBlockEntity extends SimpleKineticBlockEntity {
      */
     public boolean giveContentsTo(Player player) {
         boolean any = false;
-        for (int slot = 0; slot < storage.getSlots(); slot++) {
-            ItemStack stack = storage.getStackInSlot(slot);
-            if (stack.isEmpty()) {
+        for (int slot = 0; slot < storage.size(); slot++) {
+            ItemResource resource = storage.getResource(slot);
+            int amount = storage.getAmountAsInt(slot);
+            if (resource.isEmpty() || amount <= 0) {
                 continue;
             }
             any = true;
-            player.getInventory().placeItemBackInInventory(stack.copy());
-            storage.setStackInSlot(slot, ItemStack.EMPTY);
+            player.getInventory().placeItemBackInInventory(resource.toStack(amount));
+            storage.set(slot, ItemResource.EMPTY, 0);
         }
         return any;
     }
 
     public int comparatorSignal() {
-        return ItemHandlerHelper.calcRedstoneFromInventory(storage);
+        return ItemHelper.calcRedstoneFromInventory(storage);
     }
 
     @Override
-    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(ValueOutput tag, boolean clientPacket) {
+        super.write(tag, clientPacket);
         if (!clientPacket) { // contents are server-side only; clients never need them (no GUI)
-            tag.put("Storage", storage.serializeNBT(registries));
+            storage.serialize(tag.child("Storage"));
         }
     }
 
     @Override
-    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
-        if (!clientPacket && tag.contains("Storage")) {
-            storage.deserializeNBT(registries, tag.getCompound("Storage"));
+    protected void read(ValueInput tag, boolean clientPacket) {
+        super.read(tag, clientPacket);
+        if (!clientPacket) {
+            tag.child("Storage").ifPresent(storage::deserialize);
             // a saved head keeps its own slot count; grow it if the config was raised (never shrink: no item loss)
-            int wanted = BlightConfig.grinderStorageSlots();
-            if (storage.getSlots() < wanted) {
-                List<ItemStack> kept = new ArrayList<>();
-                for (int i = 0; i < storage.getSlots(); i++) {
-                    kept.add(storage.getStackInSlot(i));
-                }
-                storage.setSize(wanted);
-                for (int i = 0; i < kept.size(); i++) {
-                    storage.setStackInSlot(i, kept.get(i));
-                }
-            }
+            storage.growTo(BlightConfig.grinderStorageSlots());
         }
     }
 
@@ -150,7 +149,7 @@ public class GrinderHeadBlockEntity extends SimpleKineticBlockEntity {
     @Override
     public void destroy() {
         super.destroy();
-        if (level != null && !level.isClientSide) {
+        if (level != null && !level.isClientSide()) {
             ItemHelper.dropContents(level, worldPosition, storage);
         }
     }
@@ -205,7 +204,7 @@ public class GrinderHeadBlockEntity extends SimpleKineticBlockEntity {
         boolean hitAny = false;
         for (LivingEntity target : targets) {
             Vec3 velocity = target.getDeltaMovement();
-            if (target.hurt(target instanceof Player ? playerSource : mobSource, (float) damage)) {
+            if (target.hurtServer(server, target instanceof Player ? playerSource : mobSource, (float) damage)) {
                 GrinderService.noteHit(target, server, worldPosition);
                 hitAny = true;
                 // no knockback (it would throw mobs off the belt) and let our own interval decide the next hit
@@ -217,7 +216,7 @@ public class GrinderHeadBlockEntity extends SimpleKineticBlockEntity {
             Vec3 c = box.getCenter();
             server.sendParticles(ParticleTypes.CRIT, c.x, c.y, c.z, 6, 0.25D, 0.25D, 0.25D, 0.15D);
             server.playSound(null, worldPosition, SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 0.4F,
-                    1.0F + server.random.nextFloat() * 0.3F);
+                    1.0F + server.getRandom().nextFloat() * 0.3F);
         }
     }
 }

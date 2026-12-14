@@ -1,14 +1,6 @@
 {
-  "loader": "neoforge:separate_transforms",
-  "base": {
-    "parent": "minecraft:item/generated",
-    "textures": {
-      "layer0": "blightworks:item/blight_lens"
-    }
-  },
-  "perspectives": {
-    "head": {
-      "parent": "blightworks:item/blight_lens_worn"
-    }
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "blightworks:item/blight_lens"
   }
 }

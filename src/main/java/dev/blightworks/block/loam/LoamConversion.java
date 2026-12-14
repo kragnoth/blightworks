@@ -13,7 +13,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -52,14 +52,14 @@ public final class LoamConversion {
     }
 
     /** Called from useItemOn of every loam block. */
-    public static ItemInteractionResult tryConvert(ItemStack stack, BlockState state, Level level, BlockPos pos,
+    public static InteractionResult tryConvert(ItemStack stack, BlockState state, Level level, BlockPos pos,
             Player player, BlockHitResult hit) {
         Block target = targetFor(stack);
         if (target == null || state.is(target)) {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
         if (!player.mayUseItemAt(pos, hit.getDirection(), stack)) {
-            return ItemInteractionResult.FAIL;
+            return InteractionResult.FAIL;
         }
         if (level instanceof ServerLevel server) {
             int done = convert(server, pos, b -> !b.is(target), target.defaultBlockState());
@@ -70,7 +70,7 @@ public final class LoamConversion {
                         12, 0.4D, 0.05D, 0.4D, 0.02D);
             }
         }
-        return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        return InteractionResult.SUCCESS;
     }
 
     /** Witherbile on a variant: back to Grave Loam (edge decay, so it spawns but does not spread on its own). */

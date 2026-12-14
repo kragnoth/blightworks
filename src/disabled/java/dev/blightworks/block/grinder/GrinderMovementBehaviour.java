@@ -30,7 +30,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Grinder Head as a contraption actor (bearing, gantry, piston, train). While the contraption moves, the discs
@@ -79,7 +79,7 @@ public class GrinderMovementBehaviour implements MovementBehaviour {
         boolean hitAny = false;
         for (LivingEntity target : targets) {
             Vec3 velocity = target.getDeltaMovement();
-            if (target.hurt(target instanceof Player ? playerSource : mobSource, (float) damage)) {
+            if (target.hurtServer(server, target instanceof Player ? playerSource : mobSource, (float) damage)) {  // PORT~ 0.89 applied rename: hurt -> hurtServer (check) | 0.89 applied args: + -> server,  (check)
                 GrinderService.noteHit(target, sink);
                 hitAny = true;
                 target.setDeltaMovement(velocity);
@@ -90,7 +90,7 @@ public class GrinderMovementBehaviour implements MovementBehaviour {
             Vec3 c = context.position;
             server.sendParticles(ParticleTypes.CRIT, c.x, c.y, c.z, 6, 0.25D, 0.25D, 0.25D, 0.15D);
             server.playSound(null, BlockPos.containing(c), SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 0.4F,
-                    1.0F + server.random.nextFloat() * 0.3F);
+                    1.0F + server.random.nextFloat() * 0.3F);  // PORT? 0.97 Level.random : RandomSource still works (callers_moved); vanilla uses Level.getRandom() -> RandomSource [callsite 128.5/146]
         }
     }
 
@@ -103,7 +103,7 @@ public class GrinderMovementBehaviour implements MovementBehaviour {
                 return stack;
             }
             try {
-                return ItemHandlerHelper.insertItemStacked(context.contraption.getStorage().getAllItems(), stack, false);
+                return ItemHelper.insertItemStacked(context.contraption.getStorage().getAllItems(), stack, false);
             } catch (IllegalStateException notReady) {
                 return stack;
             }

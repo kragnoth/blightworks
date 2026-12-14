@@ -5,7 +5,7 @@ import dev.blightworks.blight.BlightService;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Mob;
 import snownee.jade.api.EntityAccessor;
 import snownee.jade.api.IEntityComponentProvider;
@@ -24,7 +24,7 @@ import snownee.jade.api.config.IPluginConfig;
  */
 @WailaPlugin
 public class BlightJadePlugin implements IWailaPlugin {
-    static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(Blightworks.MODID, "blight");
+    static final Identifier UID = Identifier.fromNamespaceAndPath(Blightworks.MODID, "blight");
     private static final String KEY = "BlightTicks"; // remaining ticks, -1 = no lifetime
 
     @Override
@@ -48,7 +48,7 @@ public class BlightJadePlugin implements IWailaPlugin {
         }
 
         @Override
-        public ResourceLocation getUid() {
+        public Identifier getUid() {
             return UID;
         }
     }
@@ -62,7 +62,7 @@ public class BlightJadePlugin implements IWailaPlugin {
             if (!data.contains(KEY)) {
                 return;
             }
-            int ticks = data.getInt(KEY);
+            int ticks = data.getIntOr(KEY, 0);
             Component line = ticks < 0
                     ? Component.translatable("jade.blightworks.blighted")
                     : Component.translatable("jade.blightworks.blighted_time", (ticks + 19) / 20);
@@ -70,7 +70,7 @@ public class BlightJadePlugin implements IWailaPlugin {
         }
 
         @Override
-        public ResourceLocation getUid() {
+        public Identifier getUid() {
             return UID;
         }
     }

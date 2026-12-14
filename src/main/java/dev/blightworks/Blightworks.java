@@ -3,7 +3,6 @@ package dev.blightworks;
 import dev.blightworks.blight.BlightService;
 import dev.blightworks.client.ClientSetup;
 import dev.blightworks.block.grinder.GrinderService;
-import dev.blightworks.block.low.LowBeltContraptions;
 import dev.blightworks.config.BlightConfig;
 import dev.blightworks.compat.TarboundSoulDrops;
 import dev.blightworks.event.WitherbileDrops;
@@ -40,7 +39,7 @@ public class Blightworks {
         ModBlockEntities.BLOCK_ENTITIES.register(modBus);
         ModItems.ITEMS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
-        if (FMLEnvironment.dist == Dist.CLIENT) {
+        if (FMLEnvironment.getDist() == Dist.CLIENT) {
             dev.blightworks.client.GrinderPartials.init();
             modBus.addListener(ClientSetup::onClientSetup);
             modBus.addListener(ClientSetup::onRegisterRenderers);
@@ -60,12 +59,12 @@ public class Blightworks {
         NeoForge.EVENT_BUS.addListener(GrinderService::onChangeTarget);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, GrinderService::onDrops);
         // funnels, chutes and hoppers empty the grinder's kill storage (extract only)
-        modBus.addListener((RegisterCapabilitiesEvent e) -> e.registerBlockEntity(Capabilities.ItemHandler.BLOCK,
+        modBus.addListener((RegisterCapabilitiesEvent e) -> e.registerBlockEntity(Capabilities.Item.BLOCK,
                 ModBlockEntities.GRINDER_HEAD.get(), (be, side) -> be.extractOnlyHandler()));
         modBus.addListener((FMLCommonSetupEvent e) -> e.enqueueWork(() -> {
             GrinderService.registerStress();
-            LowBeltContraptions.register();
-            GrinderService.registerContraptionSupport();
+            // Contraptions are not ported to creating-minamalism yet: LowBeltContraptions.register() and
+            // GrinderContraptionSupport.registerContraptionSupport() live in src/disabled until they are.
             // the Lensed Goggles count as Create's Engineer's Goggles (stress and info overlays)
             GogglesItem.addIsWearingPredicate(LensWear::isWearingLensedGoggles);
         }));

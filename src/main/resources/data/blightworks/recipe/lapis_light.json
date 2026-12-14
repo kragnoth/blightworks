@@ -6,12 +6,8 @@
     "LG"
   ],
   "key": {
-    "G": {
-      "item": "minecraft:glowstone_dust"
-    },
-    "L": {
-      "item": "minecraft:lapis_lazuli"
-    }
+    "G": "minecraft:glowstone_dust",
+    "L": "minecraft:lapis_lazuli"
   },
   "result": {
     "id": "blightworks:lapis_light",

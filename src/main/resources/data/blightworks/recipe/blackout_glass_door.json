@@ -7,9 +7,7 @@
     "GG"
   ],
   "key": {
-    "G": {
-      "item": "blightworks:blackout_glass"
-    }
+    "G": "blightworks:blackout_glass"
   },
   "result": {
     "id": "blightworks:blackout_glass_door",

@@ -21,10 +21,10 @@ final class FalseLight {
     /** True only when the light engine asking belongs to a client world. */
     static boolean onClient(BlockGetter getter) {
         if (getter instanceof Level level) {
-            return level.isClientSide;
+            return level.isClientSide();
         }
         if (getter instanceof LevelChunk chunk) {
-            return chunk.getLevel().isClientSide;
+            return chunk.getLevel().isClientSide();
         }
         return false; // worldgen / proto chunks / unknown: server rules, no light
     }

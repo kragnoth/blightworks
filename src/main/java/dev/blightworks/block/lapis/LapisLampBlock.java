@@ -36,9 +36,9 @@ public class LapisLampBlock extends Block {
     }
 
     @Override
-    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos,
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, net.minecraft.world.level.redstone.@org.jspecify.annotations.Nullable Orientation orientation,
             boolean isMoving) {
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return;
         }
         boolean lit = state.getValue(LIT);

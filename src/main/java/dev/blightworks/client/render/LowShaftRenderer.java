@@ -2,35 +2,47 @@ package dev.blightworks.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
-import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRenderer;
+import com.simibubi.create.foundation.lib.render.CachedBuffers;
+import com.simibubi.create.foundation.lib.render.SuperByteBuffer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 import dev.blightworks.block.low.LowBeltBlockEntity;
 import dev.blightworks.block.low.LowShaftBlock;
 import dev.blightworks.block.low.LowShaftBlockEntity;
-import dev.engine_room.flywheel.api.visualization.VisualizationManager;
-import net.createmod.catnip.render.CachedBuffers;
-import net.createmod.catnip.render.SuperByteBuffer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.core.Direction;
 
-/** Fallback for {@code LowShaftVisual}: Create's shaft lowered 4/16 plus the belt top run. */
-public class LowShaftRenderer extends SafeBlockEntityRenderer<LowShaftBlockEntity> {
+/** Create's shaft lowered 4/16 plus the belt top run (26.1.2: extract -> submit, no Flywheel). */
+public class LowShaftRenderer implements BlockEntityRenderer<LowShaftBlockEntity, LowRenderState> {
     public LowShaftRenderer(BlockEntityRendererProvider.Context context) {}
 
     @Override
-    protected void renderSafe(LowShaftBlockEntity be, float partialTicks, PoseStack ms, MultiBufferSource buffers,
-            int light, int overlay) {
-        if (VisualizationManager.supportsVisualization(be.getLevel())) {
-            return;
-        }
-        Direction.Axis axis = be.getBlockState().getValue(LowShaftBlock.HORIZONTAL_AXIS);
-        SuperByteBuffer shaft = CachedBuffers.block(KineticBlockEntityRenderer.KINETIC_BLOCK,
-                KineticBlockEntityRenderer.shaft(axis));
-        shaft.translateY(LowRenderHelper.AXLE_DROP);
-        KineticBlockEntityRenderer.kineticRotationTransform(shaft, be, axis,
-                        KineticBlockEntityRenderer.getAngleForBe(be, be.getBlockPos(), axis), light)
-                .renderInto(ms, buffers.getBuffer(RenderType.cutoutMipped()));
-        LowRenderHelper.endTop(be, LowBeltBlockEntity.endTravelAxis(be.getBlockState()), ms, buffers, light);
+    public LowRenderState createRenderState() {
+        return new LowRenderState();
+    }
+
+    @Override
+    public void extractRenderState(LowShaftBlockEntity be, LowRenderState state, float partialTicks, Vec3 cameraPosition,
+            ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
+        BlockEntityRenderer.super.extractRenderState(be, state, partialTicks, cameraPosition, breakProgress);
+        LowRenderHelper.extractKinetic(be, state, partialTicks);
+        state.axis = be.getBlockState().getValue(LowShaftBlock.HORIZONTAL_AXIS);
+        state.angle = KineticBlockEntityRenderer.getAngleForBe(be, be.getBlockPos(), state.axis, partialTicks);
+        LowRenderHelper.extractEnd(be, LowBeltBlockEntity.endTravelAxis(be.getBlockState()), state);
+    }
+
+    @Override
+    public void submit(LowRenderState state, PoseStack ms, SubmitNodeCollector collector, CameraRenderState camera) {
+        SuperByteBuffer shaft = CachedBuffers.block(KineticBlockEntityRenderer.shaft(state.axis));
+        shaft.translateY(LowRenderHelper.AXLE_DROP)
+                .light(state.lightCoords)
+                .rotateCentered(state.angle, Direction.get(Direction.AxisDirection.POSITIVE, state.axis))
+                .submit(ms, collector);
+        LowRenderHelper.endTop(state, ms, collector);
     }
 }

@@ -6,7 +6,7 @@ import dev.blightworks.block.loam.LoamConversion;
 import dev.blightworks.block.loam.LoamKind;
 import dev.blightworks.config.BlightConfig;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -60,7 +60,7 @@ public class GraveLoamBlock extends Block {
 
     /** Slimeball / magma cream / chorus fruit / blue ice / kelp: convert this patch into a variant (see LoamConversion). */
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
             Player player, InteractionHand hand, BlockHitResult hitResult) {
         return LoamConversion.tryConvert(stack, state, level, pos, player, hitResult);
     }
@@ -118,7 +118,7 @@ public class GraveLoamBlock extends Block {
         }
         // Space above must be near-transparent. Belts will be built with lightBlock 0 so they pass.
         BlockPos above = target.above();
-        if (level.getBlockState(above).getLightBlock(level, above) > MAX_ABOVE_OPACITY) {
+        if (level.getBlockState(above).getLightDampening() > MAX_ABOVE_OPACITY) {
             return false;
         }
         int decay = decayFor(level, target, random);

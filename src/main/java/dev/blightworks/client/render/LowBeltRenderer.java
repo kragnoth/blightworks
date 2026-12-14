@@ -1,26 +1,41 @@
 package dev.blightworks.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
+import com.simibubi.create.foundation.lib.render.CachedBuffers;
+import com.simibubi.create.foundation.lib.render.SuperByteBuffer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 import com.simibubi.create.AllPartialModels;
-import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRenderer;
 import dev.blightworks.block.low.LowBeltBlock;
 import dev.blightworks.block.low.LowBeltBlockEntity;
-import dev.engine_room.flywheel.api.visualization.VisualizationManager;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 
-/** Fallback for {@code LowBeltVisual} when Flywheel visualization is unavailable. */
-public class LowBeltRenderer extends SafeBlockEntityRenderer<LowBeltBlockEntity> {
+/** One half-slab belt segment (26.1.2: extract -> submit, no Flywheel). */
+public class LowBeltRenderer implements BlockEntityRenderer<LowBeltBlockEntity, LowRenderState> {
     public LowBeltRenderer(BlockEntityRendererProvider.Context context) {}
 
     @Override
-    protected void renderSafe(LowBeltBlockEntity be, float partialTicks, PoseStack ms, MultiBufferSource buffers,
-            int light, int overlay) {
-        if (VisualizationManager.supportsVisualization(be.getLevel())) {
-            return;
-        }
-        LowRenderHelper.beltPiece(be, AllPartialModels.BELT_MIDDLE, be.getBlockState().getValue(LowBeltBlock.FACING),
-                ms, buffers.getBuffer(RenderType.solid()), light);
+    public LowRenderState createRenderState() {
+        return new LowRenderState();
+    }
+
+    @Override
+    public void extractRenderState(LowBeltBlockEntity be, LowRenderState state, float partialTicks, Vec3 cameraPosition,
+            ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
+        BlockEntityRenderer.super.extractRenderState(be, state, partialTicks, cameraPosition, breakProgress);
+        LowRenderHelper.extractKinetic(be, state, partialTicks);
+        state.facing = be.getBlockState().getValue(LowBeltBlock.FACING);
+    }
+
+    @Override
+    public void submit(LowRenderState state, PoseStack ms, SubmitNodeCollector collector, CameraRenderState camera) {
+        LowRenderHelper.beltPiece(state, AllPartialModels.BELT_MIDDLE, state.facing, ms, collector);
     }
 }

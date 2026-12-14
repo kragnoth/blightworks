@@ -4,10 +4,12 @@ import com.simibubi.create.content.kinetics.base.KineticBlock;
 import com.simibubi.create.foundation.block.IBE;
 import dev.blightworks.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -73,7 +75,7 @@ public class LowGearBlock extends KineticBlock implements IBE<LowGearBlockEntity
     // ---- Create-like extension and break rules ----
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
             Player player, InteractionHand hand, BlockHitResult hitResult) {
         return LowPlacement.tryExtend(stack, state, level, pos, player, hand, hitResult);
     }
@@ -95,10 +97,11 @@ public class LowGearBlock extends KineticBlock implements IBE<LowGearBlockEntity
         return super.playerWillDestroy(level, pos, state, player);
     }
 
+    /** 26.1.2: replaces onRemove (server side, after the block is gone; the new state is in the level). */
     @Override
-    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-        super.onRemove(state, level, pos, newState, isMoving);
-        BeltRuns.onEndRemoved(state, level, pos, newState, isMoving);
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+        BeltRuns.onEndRemoved(state, level, pos, level.getBlockState(pos), movedByPiston);
     }
 
     @Override
@@ -136,13 +139,13 @@ public class LowGearBlock extends KineticBlock implements IBE<LowGearBlockEntity
     // ---- the top of this end block carries entities like a belt segment ----
 
     @Override
-    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier, boolean isPrecise) {
         BeltCarrier.onEntityInside(level, pos, entity);
     }
 
     @Override
-    public void updateEntityAfterFallOn(BlockGetter level, Entity entity) {
-        super.updateEntityAfterFallOn(level, entity);
+    public void updateEntityMovementAfterFallOn(BlockGetter level, Entity entity) {
+        super.updateEntityMovementAfterFallOn(level, entity);
         BeltCarrier.onFallOn(level, entity);
     }
 

@@ -6,12 +6,12 @@ import com.simibubi.create.content.contraptions.render.ContraptionMatrices;
 import com.simibubi.create.foundation.virtualWorld.VirtualRenderWorld;
 import dev.blightworks.block.grinder.GrinderHeadBlock;
 import dev.blightworks.client.GrinderPartials;
-import net.createmod.catnip.animation.AnimationTickHolder;
-import net.createmod.catnip.render.CachedBuffers;
-import net.createmod.catnip.render.SuperByteBuffer;
+import com.simibubi.create.foundation.lib.animation.AnimationTickHolder;
+import com.simibubi.create.foundation.lib.render.CachedBuffers;
+import com.simibubi.create.foundation.lib.render.SuperByteBuffer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -25,7 +25,7 @@ public final class GrinderContraptionRenderer {
         Direction.Axis axle = state.getValue(GrinderHeadBlock.AXIS);
         float time = AnimationTickHolder.getRenderTime() / 20.0F;
         float angle = (time * context.getAnimationSpeed()) % 360.0F;
-        int light = LevelRenderer.getLightColor(renderWorld, context.localPos);
+        int light = LevelRenderer.getLightColor(renderWorld, context.localPos);  // PORT? 0.00 LevelRenderer.getLightColor(BlockAndTintGetter, BlockPos) -> int: removed, no replacement found
 
         SuperByteBuffer shaft = CachedBuffers.partial(AllPartialModels.SHAFT, state);
         shaft.transform(matrices.getModel()).center();
@@ -37,7 +37,7 @@ public final class GrinderContraptionRenderer {
         shaft.rotateYDegrees(angle).uncenter()
                 .light(light)
                 .useLevelLight(context.world, matrices.getWorld())
-                .renderInto(matrices.getViewProjection(), buffer.getBuffer(RenderType.solid()));
+                .renderInto(matrices.getViewProjection(), buffer.getBuffer(RenderType.solid()));  // PORT? 0.00 RenderType.solid() -> RenderType: removed, no replacement found
 
         SuperByteBuffer blades = CachedBuffers.partial(
                 axle == Direction.Axis.Y ? GrinderPartials.BLADES_V : GrinderPartials.BLADES, state);
@@ -53,6 +53,6 @@ public final class GrinderContraptionRenderer {
         blades.uncenter()
                 .light(light)
                 .useLevelLight(context.world, matrices.getWorld())
-                .renderInto(matrices.getViewProjection(), buffer.getBuffer(RenderType.cutoutMipped()));
+                .renderInto(matrices.getViewProjection(), buffer.getBuffer(RenderType.cutoutMipped()));  // PORT? 0.00 RenderType.cutoutMipped() -> RenderType: removed, no replacement found
     }
 }

@@ -2,7 +2,7 @@
 
 # Blightworks
 
-Create-powered mob farming for Minecraft 1.21.1 (NeoForge). Blight the soil, let it breed monsters in the dark, carry
+Create-powered mob farming for Minecraft 26.1.2 (NeoForge), on [creating-minamalism](https://github.com/kragnoth/creating-minamalism) (this `mc26.1.2` branch; `main` is 1.21.1 on Create 6). Blight the soil, let it breed monsters in the dark, carry
 them down a half-slab belt and grind them up, all running on Create rotation.
 
 **Requires:** NeoForge 21.1, [Create](https://www.curseforge.com/minecraft/mc-mods/create) 6.0.10 or later (6.0.x).
@@ -24,8 +24,7 @@ them down a half-slab belt and grind them up, all running on Create rotation.
    Create Experience Nuggets), and the loot goes into the head's own storage, one Item Vault's worth, for funnels,
    chutes and hoppers to empty.
 
-Every block in the mod is blast-proof and wither-proof. Hold **Shift** on any item for its description, and **W** on
-the belt parts and the Grinder Head for Ponder scenes.
+Every block in the mod is blast-proof and wither-proof. Hold **Shift** on any item for its description.
 
 ## Blocks and items
 
@@ -71,9 +70,10 @@ player damage, damage on contraptions (`contraptionDamage`) and which mobs ignor
 ```
 ./gradlew build          # jar in build/libs/
 ```
-Needs JDK 21. Copy `create-1.21.1-6.0.10.jar` into `libs/` first (see `libs/README.txt`). Every build bumps the
-build number in `gradle.properties` (`mod_version.mod_build`); add `-PnoBump` to skip it. Scripts in `tools/`
-regenerate the Ponder schematics, placeholder textures and the icon.
+Needs JDK 25 and a creating-minamalism checkout beside this one (`../creating-minamalism`; set `minamalism_dir` in
+`gradle.properties` otherwise). Gradle builds it as an included build, so there is no Create jar to copy. Every build
+bumps the build number in `gradle.properties` (`mod_version.mod_build`); add `-PnoBump` to skip it. What differs from
+1.21.1 and what is switched off: [PORTING_26.1.2.md](PORTING_26.1.2.md).
 
 ## License and credits
 

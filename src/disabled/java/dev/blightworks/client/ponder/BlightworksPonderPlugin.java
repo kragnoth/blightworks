@@ -4,7 +4,7 @@ import dev.blightworks.Blightworks;
 import dev.blightworks.registry.ModItems;
 import net.createmod.ponder.api.registration.PonderPlugin;
 import net.createmod.ponder.api.registration.PonderSceneRegistrationHelper;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /** Ponder scenes for the items that need a demonstration; the rest only have hold-Shift tooltips. */
 public class BlightworksPonderPlugin implements PonderPlugin {
@@ -14,11 +14,11 @@ public class BlightworksPonderPlugin implements PonderPlugin {
     }
 
     @Override
-    public void registerScenes(PonderSceneRegistrationHelper<ResourceLocation> helper) {
-        ResourceLocation connector = ModItems.LOW_BELT_CONNECTOR.getId();
-        ResourceLocation lowShaft = ModItems.LOW_SHAFT.getId();
-        ResourceLocation lowGear = ModItems.LOW_GEAR.getId();
-        ResourceLocation grinder = ModItems.GRINDER_HEAD.getId();
+    public void registerScenes(PonderSceneRegistrationHelper<Identifier> helper) {
+        Identifier connector = ModItems.LOW_BELT_CONNECTOR.getId();
+        Identifier lowShaft = ModItems.LOW_SHAFT.getId();
+        Identifier lowGear = ModItems.LOW_GEAR.getId();
+        Identifier grinder = ModItems.GRINDER_HEAD.getId();
 
         helper.forComponents(connector, lowShaft, lowGear)
                 .addStoryBoard("low_belt/connect", BlightworksScenes::connect)

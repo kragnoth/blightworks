@@ -1,7 +1,7 @@
 plugins {
     id 'java'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.141'
+    id 'net.neoforged.moddev' version '2.0.150'
 }
 
 // ---- Build number: every compile gets its own version, mod_version + "." + mod_build (0.15.0.1, 0.15.0.2, ...),
@@ -26,18 +26,14 @@ version = fullVersion
 group = mod_group_id
 
 base {
-    archivesName = mod_id
+    archivesName = "${mod_id}-${minecraft_version}"
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 neoForge {
     version = project.neo_version
 
-    parchment {
-        minecraftVersion = project.parchment_minecraft_version
-        mappingsVersion = project.parchment_version
-    }
 
     runs {
         client {
@@ -50,7 +46,7 @@ neoForge {
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
         data {
-            data()
+            clientData()
             programArguments.addAll '--mod', project.mod_id, '--all',
                     '--output', file('src/generated/resources/').getAbsolutePath(),
                     '--existing', file('src/main/resources/').getAbsolutePath()
@@ -71,11 +67,7 @@ neoForge {
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 repositories {
-    maven { url = 'https://maven.createmod.net' }                 // Ponder, Flywheel (as in Create's build.gradle)
-    maven { url = 'https://maven.ithundxr.dev/snapshots' }        // Registrate
-    // NeoForge config api port, needed by Ponder (as in Create's build.gradle)
-    maven { url = 'https://raw.githubusercontent.com/Fuzss/modresources/main/maven' }
-    // Curios API (optional head slot for the Blight Lens / Lensed Goggles), as in Create's build.gradle
+    // Curios API (optional head slot for the Blight Lens / Lensed Goggles)
     exclusiveContent {
         forRepository { maven { url = 'https://maven.theillusivec4.top/' } }
         filter { includeGroup 'top.theillusivec4.curios' }
@@ -87,30 +79,13 @@ repositories {
     }
 }
 
-// Create itself comes from a local jar so no Maven build-number suffix has to be guessed:
-// copy create-1.21.1-${create_version}.jar from your game's mods folder into libs/ (see libs/README.txt).
-def createJars = fileTree(dir: 'libs', include: ['create-*.jar'])
-if (createJars.isEmpty()) {
-    throw new GradleException("Blightworks needs Create on the compile classpath: copy create-1.21.1-${create_version}.jar into ${file('libs')} (see libs/README.txt).")
-}
-
 dependencies {
-    // Optional: Jade tooltip line for blighted mobs (compat/jade). Compile-only; the mod runs without Jade.
+    // Create (creating-minamalism, substituted from the included build in settings.gradle). Runtime mod in the game.
+    compileOnly 'com.simibubi.create:create'
+    // Optional: Jade tooltip line for blighted mobs (compat/jade). The mod runs without Jade.
     compileOnly "maven.modrinth:jade:${jade_version}"
-    // Optional: wear the Blight Lens / Lensed Goggles in a Curios head slot (compat/curios). Compile-only.
-    compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}+${minecraft_version}:api"
-    // Compile-only: Create is a runtime mod in the game, not bundled. Dependencies below mirror Create 6.0.10's own build.gradle.
-    compileOnly createJars
-    // Flywheel, Ponder (+ Catnip) and Registrate: taken from the copies Create bundles (unzip its META-INF/jarjar/*.jar
-    // into libs/bundled), else from Maven.
-    def bundled = fileTree(dir: 'libs/bundled', include: ['*.jar'])
-    if (!bundled.isEmpty()) {
-        compileOnly bundled
-    } else {
-        compileOnly "dev.engine-room.flywheel:flywheel-neoforge-api-${minecraft_version}:${flywheel_version}"
-        compileOnly "com.tterrag.registrate:Registrate:${registrate_version}"
-        compileOnly "net.createmod.ponder:ponder-neoforge:${ponder_version}+mc${minecraft_version}"
-    }
+    // Optional: wear the Blight Lens / Lensed Goggles in a Curios head slot (compat/curios).
+    compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}:api"
 }
 
 var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {

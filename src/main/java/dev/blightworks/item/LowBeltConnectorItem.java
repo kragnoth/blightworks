@@ -51,16 +51,16 @@ public class LowBeltConnectorItem extends Item {
         BlockState state = level.getBlockState(clicked);
 
         if (player != null && player.isShiftKeyDown()) {
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 stack.remove(DataComponents.CUSTOM_DATA);
                 message(player, "message.blightworks.connector_cleared");
             }
-            return InteractionResult.sidedSuccess(level.isClientSide);
+            return InteractionResult.SUCCESS;
         }
         if (LowBeltBlockEntity.endTravelAxis(state) == null) {
             return InteractionResult.PASS;
         }
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
 
@@ -79,7 +79,7 @@ public class LowBeltConnectorItem extends Item {
         // again clears it; a 5-tick cooldown follows every click that sets or completes a belt.
         CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         if (tag.contains(KEY)) {
-            BlockPos stored = BlockPos.of(tag.getLong(KEY));
+            BlockPos stored = BlockPos.of(tag.getLongOr(KEY, 0L));
             if (LowBeltBlockEntity.endTravelAxis(level.getBlockState(stored)) == null
                     || !stored.closerThan(clicked, MAX_LENGTH * 2)) {
                 stack.remove(DataComponents.CUSTOM_DATA);
@@ -94,7 +94,7 @@ public class LowBeltConnectorItem extends Item {
             return InteractionResult.SUCCESS;
         }
 
-        BlockPos first = BlockPos.of(tag.getLong(KEY));
+        BlockPos first = BlockPos.of(tag.getLongOr(KEY, 0L));
         if (first.equals(clicked)) {
             stack.remove(DataComponents.CUSTOM_DATA);
             message(player, "message.blightworks.connector_cleared");
@@ -116,7 +116,7 @@ public class LowBeltConnectorItem extends Item {
 
     private void cooldown(Player player) {
         if (player != null) {
-            player.getCooldowns().addCooldown(this, 5);
+            player.getCooldowns().addCooldown(getDefaultInstance(), 5);
         }
     }
 
@@ -197,7 +197,7 @@ public class LowBeltConnectorItem extends Item {
         if (diff.getY() != 0 || (diff.getX() != 0) == (diff.getZ() != 0)) {
             return "message.blightworks.connector_line";
         }
-        Direction dir = Direction.getNearest(diff.getX(), 0, diff.getZ());
+        Direction dir = Direction.getApproximateNearest(diff.getX(), 0, diff.getZ());
         int length = Math.abs(diff.getX() + diff.getZ());
         if (length < 1 || length > MAX_LENGTH) {
             return "message.blightworks.connector_length";
@@ -242,7 +242,7 @@ public class LowBeltConnectorItem extends Item {
 
     private static void message(Player player, String key) {
         if (player != null) {
-            player.displayClientMessage(Component.translatable(key), true);
+            player.sendOverlayMessage(Component.translatable(key));
         }
     }
 }

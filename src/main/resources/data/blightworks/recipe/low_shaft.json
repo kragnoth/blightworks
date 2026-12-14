@@ -5,8 +5,11 @@
     "SCS"
   ],
   "key": {
-    "S": { "item": "create:shaft" },
-    "C": { "item": "create:andesite_casing" }
+    "S": "create:shaft",
+    "C": "create:andesite_casing"
   },
-  "result": { "id": "blightworks:low_shaft", "count": 2 }
+  "result": {
+    "id": "blightworks:low_shaft",
+    "count": 2
+  }
 }

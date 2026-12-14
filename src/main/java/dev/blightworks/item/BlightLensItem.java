@@ -12,10 +12,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Equipable;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
@@ -30,7 +28,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * <p>It can be worn (helmet slot, or a Curios head slot): worn, it shows a short version of the report on screen
  * while you look at loam, and sits on your right eye.
  */
-public class BlightLensItem extends Item implements Equipable {
+public class BlightLensItem extends Item {
     private static final String KEY = "item.blightworks.blight_lens.";
     private static final int MAX_LINES = 12;
 
@@ -38,16 +36,7 @@ public class BlightLensItem extends Item implements Equipable {
         super(properties);
     }
 
-    @Override
-    public EquipmentSlot getEquipmentSlot() {
-        return EquipmentSlot.HEAD;
-    }
-
-    /** Use in the air: put it on (like Create's goggles). */
-    @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        return swapWithEquipmentSlot(this, level, player, hand);
-    }
+    // Wearing: equippable(HEAD) item property (ModItems); vanilla Item.use swaps it on, as Create's goggles in the port.
 
     @Override
     public InteractionResult useOn(UseOnContext context) {
@@ -58,13 +47,13 @@ public class BlightLensItem extends Item implements Equipable {
         if (context.getLevel() instanceof ServerLevel level && context.getPlayer() != null) {
             LensReport report = LensReport.compute(level, context.getClickedPos());
             if (report != null) {
-                for (Component line : chatLines(report, state, level.random.nextInt(3))) {
+                for (Component line : chatLines(report, state, level.getRandom().nextInt(3))) {
                     context.getPlayer().sendSystemMessage(line);
                 }
             }
             level.playSound(null, context.getClickedPos(), SoundEvents.SPYGLASS_USE, SoundSource.PLAYERS, 0.8F, 1.3F);
         }
-        return InteractionResult.sidedSuccess(context.getLevel().isClientSide);
+        return InteractionResult.SUCCESS;
     }
 
     private static List<Component> chatLines(LensReport report, BlockState state, int quip) {

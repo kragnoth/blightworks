@@ -7,15 +7,9 @@
     " NC"
   ],
   "key": {
-    "N": {
-      "tag": "c:nuggets/gold"
-    },
-    "G": {
-      "item": "minecraft:glass_pane"
-    },
-    "C": {
-      "item": "minecraft:chain"
-    }
+    "N": "#c:nuggets/gold",
+    "G": "minecraft:glass_pane",
+    "C": "minecraft:chain"
   },
   "result": {
     "id": "blightworks:blight_lens",

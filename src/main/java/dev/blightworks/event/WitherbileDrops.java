@@ -12,7 +12,7 @@ import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 public final class WitherbileDrops {
     public static void onLivingDrops(LivingDropsEvent event) {
         LivingEntity entity = event.getEntity();
-        if (entity.getType() != EntityType.WITHER_SKELETON || entity.level().isClientSide) {
+        if (entity.getType() != EntityType.WITHER_SKELETON || entity.level().isClientSide()) {
             return;
         }
         double percent = BlightConfig.WITHER_SKELETON_DROP_PERCENT.get();

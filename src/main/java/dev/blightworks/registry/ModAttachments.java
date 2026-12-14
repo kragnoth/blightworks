@@ -14,7 +14,7 @@ public final class ModAttachments {
 
     /** Presence of this attachment == the mob is blighted. Not synced to clients yet (tint comes in the art pass). */
     public static final Supplier<AttachmentType<BlightData>> BLIGHTED = ATTACHMENTS.register("blighted",
-            () -> AttachmentType.builder(() -> BlightData.NONE).serialize(BlightData.CODEC).build());
+            () -> AttachmentType.builder(() -> BlightData.NONE).serialize(BlightData.MAP_CODEC).build());
 
     private ModAttachments() {}
 }

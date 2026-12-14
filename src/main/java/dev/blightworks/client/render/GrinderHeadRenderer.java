@@ -1,45 +1,55 @@
 package dev.blightworks.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
-import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRenderer;
+import com.simibubi.create.foundation.lib.render.CachedBuffers;
+import com.simibubi.create.foundation.lib.render.SuperByteBuffer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 import dev.blightworks.block.grinder.GrinderHeadBlock;
 import dev.blightworks.block.grinder.GrinderHeadBlockEntity;
 import dev.blightworks.client.GrinderPartials;
-import dev.engine_room.flywheel.api.visualization.VisualizationManager;
-import net.createmod.catnip.render.CachedBuffers;
-import net.createmod.catnip.render.SuperByteBuffer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.core.Direction;
 
-/** Fallback for {@code GrinderHeadVisual}: Create's shaft plus the saw discs, spinning about the axle. */
-public class GrinderHeadRenderer extends SafeBlockEntityRenderer<GrinderHeadBlockEntity> {
+/** Create's shaft plus the saw discs, spinning about the axle (26.1.2: extract -> submit, no Flywheel). */
+public class GrinderHeadRenderer implements BlockEntityRenderer<GrinderHeadBlockEntity, LowRenderState> {
     public GrinderHeadRenderer(BlockEntityRendererProvider.Context context) {}
 
     @Override
-    protected void renderSafe(GrinderHeadBlockEntity be, float partialTicks, PoseStack ms, MultiBufferSource buffers,
-            int light, int overlay) {
-        if (VisualizationManager.supportsVisualization(be.getLevel())) {
-            return;
-        }
-        Direction.Axis axis = be.getBlockState().getValue(GrinderHeadBlock.AXIS);
-        VertexConsumer vb = buffers.getBuffer(RenderType.cutoutMipped());
-        float angle = KineticBlockEntityRenderer.getAngleForBe(be, be.getBlockPos(), axis);
+    public LowRenderState createRenderState() {
+        return new LowRenderState();
+    }
 
-        SuperByteBuffer shaft = CachedBuffers.block(KineticBlockEntityRenderer.KINETIC_BLOCK,
-                KineticBlockEntityRenderer.shaft(axis));
-        KineticBlockEntityRenderer.kineticRotationTransform(shaft, be, axis, angle, light).renderInto(ms, vb);
+    @Override
+    public void extractRenderState(GrinderHeadBlockEntity be, LowRenderState state, float partialTicks,
+            Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
+        BlockEntityRenderer.super.extractRenderState(be, state, partialTicks, cameraPosition, breakProgress);
+        LowRenderHelper.extractKinetic(be, state, partialTicks);
+        state.axis = be.getBlockState().getValue(GrinderHeadBlock.AXIS);
+        state.angle = KineticBlockEntityRenderer.getAngleForBe(be, be.getBlockPos(), state.axis, partialTicks);
+    }
+
+    @Override
+    public void submit(LowRenderState state, PoseStack ms, SubmitNodeCollector collector, CameraRenderState camera) {
+        Direction spin = Direction.get(Direction.AxisDirection.POSITIVE, state.axis);
+        CachedBuffers.block(KineticBlockEntityRenderer.shaft(state.axis))
+                .light(state.lightCoords)
+                .rotateCentered(state.angle, spin)
+                .submit(ms, collector);
 
         SuperByteBuffer blades = CachedBuffers.partial(
-                axis == Direction.Axis.Y ? GrinderPartials.BLADES_V : GrinderPartials.BLADES, be.getBlockState());
-        KineticBlockEntityRenderer.kineticRotationTransform(blades, be, axis, angle, light);
-        if (axis == Direction.Axis.Z) {
+                state.axis == Direction.Axis.Y ? GrinderPartials.BLADES_V : GrinderPartials.BLADES, state.state);
+        blades.light(state.lightCoords).rotateCentered(state.angle, spin);
+        if (state.axis == Direction.Axis.Z) {
             // applied before the spin (transforms compose like a PoseStack): X-authored discs turned onto Z
             blades.rotateCentered((float) -Math.PI / 2.0F, Direction.UP);
         }
-        blades.renderInto(ms, vb);
+        blades.submit(ms, collector);
     }
 }

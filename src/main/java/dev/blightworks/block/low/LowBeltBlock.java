@@ -5,6 +5,8 @@ import com.simibubi.create.foundation.block.IBE;
 import dev.blightworks.registry.ModBlockEntities;
 import dev.blightworks.registry.ModItems;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.Entity;
@@ -18,7 +20,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -31,7 +33,7 @@ import net.minecraft.world.entity.player.Player;
  * {@link LowBeltBlockEntity#link}); no stress impact yet.
  */
 public class LowBeltBlock extends KineticBlock implements IBE<LowBeltBlockEntity> {
-    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 
     private static final VoxelShape SHAPE_Z = Block.box(1.0D, 0.0D, 0.0D, 15.0D, 8.0D, 16.0D);
     private static final VoxelShape SHAPE_X = Block.box(0.0D, 0.0D, 1.0D, 16.0D, 8.0D, 15.0D);
@@ -53,28 +55,28 @@ public class LowBeltBlock extends KineticBlock implements IBE<LowBeltBlockEntity
     }
 
     @Override
-    public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos,
-            Player player) {
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData, Player player) {
         return new ItemStack(ModItems.LOW_BELT_CONNECTOR.get());
     }
 
     /** Breaking any segment removes the whole belt, like Create (one connector drops from this block). */
+    /** 26.1.2: replaces onRemove (server side, after the block is gone; the new state is in the level). */
     @Override
-    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-        super.onRemove(state, level, pos, newState, isMoving);
-        BeltRuns.onSegmentRemoved(state, level, pos, newState, isMoving);
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+        BeltRuns.onSegmentRemoved(state, level, pos, level.getBlockState(pos), movedByPiston);
     }
 
     // ---- entity carrying: registration only; the block entity moves passengers on its tick (as Create does) ----
 
     @Override
-    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier, boolean isPrecise) {
         BeltCarrier.onEntityInside(level, pos, entity);
     }
 
     @Override
-    public void updateEntityAfterFallOn(BlockGetter level, Entity entity) {
-        super.updateEntityAfterFallOn(level, entity);
+    public void updateEntityMovementAfterFallOn(BlockGetter level, Entity entity) {
+        super.updateEntityMovementAfterFallOn(level, entity);
         BeltCarrier.onFallOn(level, entity);
     }
 

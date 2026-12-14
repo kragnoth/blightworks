@@ -1,19 +1,18 @@
 package dev.blightworks.block.low;
 
-import com.simibubi.create.content.equipment.extendoGrip.ExtendoGripItem;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.foundation.placement.PoleHelper;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 import java.util.List;
 import java.util.function.Predicate;
-import net.createmod.catnip.placement.IPlacementHelper;
-import net.createmod.catnip.placement.PlacementHelpers;
-import net.createmod.catnip.placement.PlacementOffset;
+import com.simibubi.create.foundation.placement.IPlacementHelper;
+import com.simibubi.create.foundation.placement.PlacementHelpers;
+import com.simibubi.create.foundation.placement.PlacementOffset;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -68,12 +67,12 @@ public final class LowPlacement {
     }
 
     /** Called from useItemOn of both end blocks. */
-    static ItemInteractionResult tryExtend(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+    static InteractionResult tryExtend(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
             InteractionHand hand, BlockHitResult hit) {
         if (player.isShiftKeyDown() || !player.mayBuild()) {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
-        if (AllItems.WRENCH.isIn(stack)) {
+        if (stack.is(AllItems.WRENCH.get())) {
             return tryShorten(state, level, pos, player, hit);
         }
         for (int id : new int[] {LowShaftBlock.SHAFT_HELPER_ID, LowShaftBlock.GEAR_HELPER_ID}) {
@@ -83,7 +82,7 @@ public final class LowPlacement {
                         .placeInWorld(level, (BlockItem) stack.getItem(), player, hand, hit);
             }
         }
-        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
     /**
@@ -93,11 +92,11 @@ public final class LowPlacement {
      * pair (Create refuses at length 2, i.e. a direct pair; one segment left shortens to a direct pair). The drive end (Low Shaft with Gear) never moves, like connector extension.
      * Anything else falls through to the wrench's normal behaviour.
      */
-    private static ItemInteractionResult tryShorten(BlockState state, Level level, BlockPos pos, Player player,
+    private static InteractionResult tryShorten(BlockState state, Level level, BlockPos pos, Player player,
             BlockHitResult hit) {
         Direction.Axis travel = LowBeltBlockEntity.endTravelAxis(state);
         if (travel == null) {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
         double along = travel.choose(hit.getLocation().x - pos.getX() - 0.5D, hit.getLocation().y - pos.getY() - 0.5D,
                 hit.getLocation().z - pos.getZ() - 0.5D);
@@ -109,17 +108,17 @@ public final class LowPlacement {
         // (no segment) is Create's minimum length-2 belt and cannot be shortened.
         if (!BeltRuns.isBelt(innerState, travel)
                 || EndLinks.beltOnSide(state, out, level.getBlockState(pos.relative(out)))) {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
         if (!(state.getBlock() instanceof LowShaftBlock)) {
-            if (!level.isClientSide) {
-                player.displayClientMessage(Component.translatable("message.blightworks.wrench_drive_end"), true);
+            if (!level.isClientSide()) {
+                player.sendOverlayMessage(Component.translatable("message.blightworks.wrench_drive_end"));
             }
-            return ItemInteractionResult.FAIL;
+            return InteractionResult.FAIL;
         }
         int segments = BeltRuns.walk(level, inner, out.getOpposite(), travel).size();
-        if (level.isClientSide) {
-            return ItemInteractionResult.SUCCESS;
+        if (level.isClientSide()) {
+            return InteractionResult.SUCCESS;
         }
         Direction in = out.getOpposite();
         BlockPos far = inner.relative(in);
@@ -140,7 +139,7 @@ public final class LowPlacement {
             }
         });
         level.levelEvent(LevelEvent.PARTICLES_DESTROY_BLOCK, pos, Block.getId(state));
-        return ItemInteractionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 
     /** True if a belt segment touches this end block on either side along its travel axis. */
@@ -179,13 +178,8 @@ public final class LowPlacement {
             final Direction.Axis axle = axleAxis(state);
             List<Direction> directions =
                     IPlacementHelper.orderedByDistance(pos, ray.getLocation(), dir -> dir.getAxis() == axle);
-            int range = AllConfigs.server().equipment.placementAssistRange.get();
-            if (player != null) { // Extendo Grip bonus, exactly as Create's PoleHelper
-                AttributeInstance reach = player.getAttribute(Attributes.BLOCK_INTERACTION_RANGE);
-                if (reach != null && reach.hasModifier(ExtendoGripItem.singleRangeAttributeModifier.id())) {
-                    range += 4;
-                }
-            }
+            int range = AllConfigs.placementAssistRange();
+            // (1.21.1 added Create's Extendo Grip bonus here; the Extendo Grip is not in creating-minamalism)
             for (Direction dir : directions) {
                 int poles = attachedPoles(world, pos, dir);
                 if (poles >= range) {

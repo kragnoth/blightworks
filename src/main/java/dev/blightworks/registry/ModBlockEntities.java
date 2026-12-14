@@ -18,28 +18,23 @@ public final class ModBlockEntities {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LowShaftBlockEntity>> LOW_SHAFT =
             BLOCK_ENTITIES.register("low_shaft",
-                    () -> BlockEntityType.Builder.of(LowShaftBlockEntity::new, ModBlocks.LOW_SHAFT.get())
-                            .build(null));
+                    () -> new BlockEntityType<>(LowShaftBlockEntity::new, ModBlocks.LOW_SHAFT.get()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LowGearBlockEntity>> LOW_GEAR =
             BLOCK_ENTITIES.register("low_gear",
-                    () -> BlockEntityType.Builder.of(LowGearBlockEntity::new, ModBlocks.LOW_GEAR.get())
-                            .build(null));
+                    () -> new BlockEntityType<>(LowGearBlockEntity::new, ModBlocks.LOW_GEAR.get()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LowBeltBlockEntity>> LOW_BELT =
             BLOCK_ENTITIES.register("low_belt",
-                    () -> BlockEntityType.Builder.of(LowBeltBlockEntity::new, ModBlocks.LOW_BELT.get())
-                            .build(null));
+                    () -> new BlockEntityType<>(LowBeltBlockEntity::new, ModBlocks.LOW_BELT.get()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GrinderHeadBlockEntity>> GRINDER_HEAD =
             BLOCK_ENTITIES.register("grinder_head",
-                    () -> BlockEntityType.Builder.of(GrinderHeadBlockEntity::new, ModBlocks.GRINDER_HEAD.get())
-                            .build(null));
+                    () -> new BlockEntityType<>(GrinderHeadBlockEntity::new, ModBlocks.GRINDER_HEAD.get()));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GloomLanternBlockEntity>> GLOOM_LANTERN =
             BLOCK_ENTITIES.register("gloom_lantern",
-                    () -> BlockEntityType.Builder.of(GloomLanternBlockEntity::new, ModBlocks.GLOOM_LANTERN.get())
-                            .build(null));
+                    () -> new BlockEntityType<>(GloomLanternBlockEntity::new, ModBlocks.GLOOM_LANTERN.get()));
 
     private ModBlockEntities() {}
 }

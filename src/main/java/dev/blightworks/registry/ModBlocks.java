@@ -36,7 +36,7 @@ public final class ModBlocks {
     public static final DeferredBlock<GraveLoamBlock> GRAVE_LOAM = BLOCKS.registerBlock(
             "grave_loam",
             GraveLoamBlock::new,
-            BlockBehaviour.Properties.ofFullCopy(Blocks.SOUL_SOIL)
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.SOUL_SOIL)
                     .strength(0.5F)
                     .explosionResistance(BLAST_PROOF)
                     .randomTicks()
@@ -47,7 +47,7 @@ public final class ModBlocks {
     public static final DeferredBlock<LowShaftBlock> LOW_SHAFT = BLOCKS.registerBlock(
             "low_shaft",
             LowShaftBlock::new,
-            BlockBehaviour.Properties.of()
+            () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.STONE)
                     .strength(0.8F)
                     .explosionResistance(BLAST_PROOF)
@@ -57,7 +57,7 @@ public final class ModBlocks {
     public static final DeferredBlock<LowGearBlock> LOW_GEAR = BLOCKS.registerBlock(
             "low_gear",
             LowGearBlock::new,
-            BlockBehaviour.Properties.of()
+            () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.STONE)
                     .strength(0.8F)
                     .explosionResistance(BLAST_PROOF)
@@ -67,7 +67,7 @@ public final class ModBlocks {
     public static final DeferredBlock<LowBeltBlock> LOW_BELT = BLOCKS.registerBlock(
             "low_belt",
             LowBeltBlock::new,
-            BlockBehaviour.Properties.of()
+            () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.STONE)
                     .strength(0.8F)
                     .explosionResistance(BLAST_PROOF)
@@ -77,7 +77,7 @@ public final class ModBlocks {
     public static final DeferredBlock<GrinderHeadBlock> GRINDER_HEAD = BLOCKS.registerBlock(
             "grinder_head",
             GrinderHeadBlock::new,
-            BlockBehaviour.Properties.of()
+            () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .strength(2.0F)
                     .explosionResistance(BLAST_PROOF)
@@ -89,7 +89,7 @@ public final class ModBlocks {
     public static final DeferredBlock<TintedGlassBlock> BLACKOUT_GLASS = BLOCKS.registerBlock(
             "blackout_glass",
             TintedGlassBlock::new,
-            BlockBehaviour.Properties.ofFullCopy(Blocks.TINTED_GLASS)
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.TINTED_GLASS)
                     .mapColor(MapColor.COLOR_BLACK)
                     .strength(1.0F)
                     .explosionResistance(BLAST_PROOF));
@@ -97,7 +97,7 @@ public final class ModBlocks {
     public static final DeferredBlock<BlackoutPaneBlock> BLACKOUT_GLASS_PANE = BLOCKS.registerBlock(
             "blackout_glass_pane",
             BlackoutPaneBlock::new,
-            BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS_PANE)
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.GLASS_PANE)
                     .mapColor(MapColor.COLOR_BLACK)
                     .strength(1.0F)
                     .explosionResistance(BLAST_PROOF));
@@ -105,7 +105,7 @@ public final class ModBlocks {
     public static final DeferredBlock<BlackoutDoorBlock> BLACKOUT_GLASS_DOOR = BLOCKS.registerBlock(
             "blackout_glass_door",
             BlackoutDoorBlock::new,
-            BlockBehaviour.Properties.of()
+            () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_BLACK)
                     .strength(1.5F)
                     .explosionResistance(BLAST_PROOF)
@@ -115,7 +115,7 @@ public final class ModBlocks {
     public static final DeferredBlock<BlackoutTrapDoorBlock> BLACKOUT_GLASS_TRAPDOOR = BLOCKS.registerBlock(
             "blackout_glass_trapdoor",
             BlackoutTrapDoorBlock::new,
-            BlockBehaviour.Properties.of()
+            () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_BLACK)
                     .strength(1.5F)
                     .explosionResistance(BLAST_PROOF)
@@ -127,7 +127,7 @@ public final class ModBlocks {
     public static final DeferredBlock<LapisLightBlock> LAPIS_LIGHT = BLOCKS.registerBlock(
             "lapis_light",
             LapisLightBlock::new,
-            BlockBehaviour.Properties.of()
+            () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_BLUE)
                     .strength(0.3F)
                     .explosionResistance(BLAST_PROOF)
@@ -136,7 +136,7 @@ public final class ModBlocks {
     public static final DeferredBlock<LapisLampBlock> LAPIS_LAMP = BLOCKS.registerBlock(
             "lapis_lamp",
             p -> new LapisLampBlock(p, false),
-            BlockBehaviour.Properties.ofFullCopy(Blocks.REDSTONE_LAMP)
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.REDSTONE_LAMP)
                     .mapColor(MapColor.COLOR_BLUE)
                     .lightLevel(state -> 0) // the light comes from LapisLampBlock.getLightEmission, client only
                     .explosionResistance(BLAST_PROOF));
@@ -144,7 +144,7 @@ public final class ModBlocks {
     public static final DeferredBlock<LapisLampBlock> INVERTED_LAPIS_LAMP = BLOCKS.registerBlock(
             "inverted_lapis_lamp",
             p -> new LapisLampBlock(p, true),
-            BlockBehaviour.Properties.ofFullCopy(Blocks.REDSTONE_LAMP)
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.REDSTONE_LAMP)
                     .mapColor(MapColor.COLOR_BLUE)
                     .lightLevel(state -> 0)
                     .explosionResistance(BLAST_PROOF));
@@ -152,7 +152,7 @@ public final class ModBlocks {
     public static final DeferredBlock<GloomLanternBlock> GLOOM_LANTERN = BLOCKS.registerBlock(
             "gloom_lantern",
             GloomLanternBlock::new,
-            BlockBehaviour.Properties.ofFullCopy(Blocks.LANTERN)
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.LANTERN)
                     .mapColor(MapColor.COLOR_BLACK)
                     .lightLevel(state -> 0)
                     .explosionResistance(BLAST_PROOF));
@@ -169,15 +169,15 @@ public final class ModBlocks {
     }
 
     public static final DeferredBlock<LoamVariantBlock> SLIME_LOAM = BLOCKS.registerBlock(
-            "slime_loam", p -> new LoamVariantBlock(p, LoamKind.SLIME), loam(MapColor.COLOR_GREEN));
+            "slime_loam", p -> new LoamVariantBlock(p, LoamKind.SLIME), () -> loam(MapColor.COLOR_GREEN));
     public static final DeferredBlock<LoamVariantBlock> MAGMA_LOAM = BLOCKS.registerBlock(
-            "magma_loam", p -> new LoamVariantBlock(p, LoamKind.MAGMA), loam(MapColor.NETHER));
+            "magma_loam", p -> new LoamVariantBlock(p, LoamKind.MAGMA), () -> loam(MapColor.NETHER));
     public static final DeferredBlock<LoamVariantBlock> ENDER_LOAM = BLOCKS.registerBlock(
-            "ender_loam", p -> new LoamVariantBlock(p, LoamKind.ENDER), loam(MapColor.COLOR_PURPLE));
+            "ender_loam", p -> new LoamVariantBlock(p, LoamKind.ENDER), () -> loam(MapColor.COLOR_PURPLE));
     public static final DeferredBlock<LoamVariantBlock> FROZEN_LOAM = BLOCKS.registerBlock(
-            "frozen_loam", p -> new LoamVariantBlock(p, LoamKind.FROZEN), loam(MapColor.ICE));
+            "frozen_loam", p -> new LoamVariantBlock(p, LoamKind.FROZEN), () -> loam(MapColor.ICE));
     public static final DeferredBlock<LoamVariantBlock> DROWNED_LOAM = BLOCKS.registerBlock(
-            "drowned_loam", p -> new LoamVariantBlock(p, LoamKind.DROWNED), loam(MapColor.COLOR_CYAN));
+            "drowned_loam", p -> new LoamVariantBlock(p, LoamKind.DROWNED), () -> loam(MapColor.COLOR_CYAN));
 
     private ModBlocks() {}
 }

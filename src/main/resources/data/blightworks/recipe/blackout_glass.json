@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "building",
   "ingredients": [
-    {
-      "item": "minecraft:tinted_glass"
-    },
-    {
-      "item": "create:powdered_obsidian"
-    }
+    "minecraft:tinted_glass",
+    "create:powdered_obsidian"
   ],
   "result": {
     "id": "blightworks:blackout_glass",

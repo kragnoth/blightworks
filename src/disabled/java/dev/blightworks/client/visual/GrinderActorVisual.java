@@ -10,8 +10,8 @@ import dev.engine_room.flywheel.api.visualization.VisualizationContext;
 import dev.engine_room.flywheel.lib.instance.InstanceTypes;
 import dev.engine_room.flywheel.lib.instance.TransformedInstance;
 import dev.engine_room.flywheel.lib.model.Models;
-import net.createmod.catnip.animation.AnimationTickHolder;
-import net.createmod.catnip.math.AngleHelper;
+import com.simibubi.create.foundation.lib.animation.AnimationTickHolder;
+import com.simibubi.create.foundation.lib.math.AngleHelper;
 import net.minecraft.core.Direction;
 
 /**

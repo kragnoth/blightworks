@@ -8,13 +8,14 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
-import net.minecraft.util.random.WeightedRandomList;
+import net.minecraft.util.random.Weighted;
+import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.monster.Slime;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
@@ -36,7 +37,7 @@ import java.util.Optional;
  * Grave Loam spawn pipeline. Deliberately does NOT use vanilla's SpawnPlacements
  * floor check: the floor is Grave Loam by definition and isValidSpawn stays false.
  *
- * <p>Compatibility: spawns use {@link MobSpawnType#SPAWNER}, fire the NeoForge PositionCheck event
+ * <p>Compatibility: spawns use {@link EntitySpawnReason#SPAWNER}, fire the NeoForge PositionCheck event
  * (honoring FAIL) and go through {@link EventHooks#finalizeMobSpawn} so spawn-control mods can see them.
  *
  * <p>Spawned mobs are marked loose-blighted (buffs, 600-tick lifetime, roster) before they are added.
@@ -72,7 +73,7 @@ public final class SpawnService {
             return;
         }
         // 7. create and position BEFORE finalize
-        Entity entity = type.create(level);
+        Entity entity = type.create(level, EntitySpawnReason.SPAWNER);
         if (!(entity instanceof Mob mob)) {
             if (entity != null) {
                 entity.discard();
@@ -82,10 +83,10 @@ public final class SpawnService {
         // Stand on top of whatever thin collision is in the space (a belt, later), else on the loam surface.
         VoxelShape floor = level.getBlockState(spawnPos).getCollisionShape(level, spawnPos);
         double y = spawnPos.getY() + (floor.isEmpty() ? 0.0D : floor.max(Direction.Axis.Y));
-        mob.moveTo(spawnPos.getX() + 0.5D, y, spawnPos.getZ() + 0.5D, random.nextFloat() * 360.0F, 0.0F);
+        mob.snapTo(spawnPos.getX() + 0.5D, y, spawnPos.getZ() + 0.5D, random.nextFloat() * 360.0F, 0.0F);
 
         // 6. position check: fire the event, honor FAIL, but skip vanilla's floor rules.
-        MobSpawnEvent.PositionCheck check = new MobSpawnEvent.PositionCheck(mob, level, MobSpawnType.SPAWNER, null);
+        MobSpawnEvent.PositionCheck check = new MobSpawnEvent.PositionCheck(mob, level, EntitySpawnReason.SPAWNER, null);
         NeoForge.EVENT_BUS.post(check);
         if (check.getResult() == MobSpawnEvent.PositionCheck.Result.FAIL) {
             return;
@@ -94,7 +95,7 @@ public final class SpawnService {
             return;
         }
         // 8. finalize (fires FinalizeSpawnEvent) with SPAWNER type, after positioning
-        EventHooks.finalizeMobSpawn(mob, level, level.getCurrentDifficultyAt(spawnPos), MobSpawnType.SPAWNER, null);
+        EventHooks.finalizeMobSpawn(mob, level, level.getCurrentDifficultyAt(spawnPos), EntitySpawnReason.SPAWNER, null);
         // finalizeSpawn picks a slime / magma cube size (1, 2 or 4): shrink it until it fits the space
         if (mob instanceof Slime slime) {
             while (!level.noCollision(slime) && slime.getSize() > 1) {
@@ -111,16 +112,16 @@ public final class SpawnService {
     }
 
     /** The weighted pool loam of this kind draws from here, and the variant's own mob (exempt from the blacklist). */
-    private record Pool(WeightedRandomList<MobSpawnSettings.SpawnerData> list, EntityType<?> extra) {}
+    private record Pool(WeightedList<MobSpawnSettings.SpawnerData> list, EntityType<?> extra) {}
 
     private static Pool pool(ServerLevel level, BlockPos pos, LoamKind kind) {
         if (kind == LoamKind.ENDER) {
             // Ender Loam: only endermen, any dimension
-            return new Pool(WeightedRandomList.create(new MobSpawnSettings.SpawnerData(EntityType.ENDERMAN, 1, 1, 1)),
+            return new Pool(WeightedList.<MobSpawnSettings.SpawnerData>builder().add(new MobSpawnSettings.SpawnerData(EntityType.ENDERMAN, 1, 1), 1).build(),
                     EntityType.ENDERMAN);
         }
         Holder<Biome> biome = level.getBiome(pos);
-        WeightedRandomList<MobSpawnSettings.SpawnerData> list = level.getChunkSource().getGenerator()
+        WeightedList<MobSpawnSettings.SpawnerData> list = level.getChunkSource().getGenerator()
                 .getMobsAt(biome, level.structureManager(), MobCategory.MONSTER, pos);
         list = EventHooks.getPotentialSpawns(level, MobCategory.MONSTER, pos, list);
         // the variant's own mob joins the biome pool and is exempt from the blacklist
@@ -132,9 +133,9 @@ public final class SpawnService {
             default -> null;
         };
         if (extra != null) {
-            List<MobSpawnSettings.SpawnerData> entries = new ArrayList<>(list.unwrap());
-            entries.add(new MobSpawnSettings.SpawnerData(extra, BlightConfig.VARIANT_MOB_WEIGHT.get(), 1, 1));
-            list = WeightedRandomList.create(entries);
+            List<Weighted<MobSpawnSettings.SpawnerData>> entries = new ArrayList<>(list.unwrap());
+            entries.add(new Weighted<>(new MobSpawnSettings.SpawnerData(extra, 1, 1), BlightConfig.VARIANT_MOB_WEIGHT.get()));
+            list = WeightedList.of(entries);
         }
         return new Pool(list, extra);
     }
@@ -147,15 +148,16 @@ public final class SpawnService {
         Pool pool = pool(level, loamPos.above(), kind);
         Map<EntityType<?>, Double> weights = new LinkedHashMap<>();
         double total = 0.0D;
-        for (MobSpawnSettings.SpawnerData data : pool.list().unwrap()) {
-            if (data.type != pool.extra() && data.type.is(ModTags.GRAVE_LOAM_BLACKLIST)) {
+        for (Weighted<MobSpawnSettings.SpawnerData> entry : pool.list().unwrap()) {
+            MobSpawnSettings.SpawnerData data = entry.value();
+            if (data.type() != pool.extra() && blacklisted(data.type())) {
                 continue;
             }
-            int w = data.getWeight().asInt();
+            int w = entry.weight();
             if (w <= 0) {
                 continue;
             }
-            weights.merge(data.type, (double) w, Double::sum);
+            weights.merge(data.type(), (double) w, Double::sum);
             total += w;
         }
         if (total > 0.0D) {
@@ -168,18 +170,23 @@ public final class SpawnService {
 
     private static EntityType<?> pickType(ServerLevel level, BlockPos pos, RandomSource random, LoamKind kind) {
         Pool p = pool(level, pos, kind);
-        WeightedRandomList<MobSpawnSettings.SpawnerData> pool = p.list();
+        WeightedList<MobSpawnSettings.SpawnerData> pool = p.list();
         EntityType<?> extra = p.extra();
         if (pool.isEmpty()) {
             return null;
         }
         for (int i = 0; i < TYPE_PICK_TRIES; i++) {
             Optional<MobSpawnSettings.SpawnerData> pick = pool.getRandom(random);
-            if (pick.isPresent() && (pick.get().type == extra || !pick.get().type.is(ModTags.GRAVE_LOAM_BLACKLIST))) {
-                return pick.get().type;
+            if (pick.isPresent() && (pick.get().type() == extra || !blacklisted(pick.get().type()))) {
+                return pick.get().type();
             }
         }
         return null;
+    }
+
+    @SuppressWarnings("deprecation")
+    private static boolean blacklisted(EntityType<?> type) {
+        return type.builtInRegistryHolder().is(ModTags.GRAVE_LOAM_BLACKLIST);
     }
 
     /** True if a mob has the two free blocks it needs on top of this loam. */

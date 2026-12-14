@@ -4,4 +4,18 @@ pluginManagement {
         maven { url = 'https://maven.neoforged.net/releases' }
     }
 }
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
 rootProject.name = 'blightworks'
+
+// Create on 26.1.2 = creating-minamalism, compiled from its checkout (no jar to copy).
+def minamalism = file(providers.gradleProperty('minamalism_dir').getOrElse('../creating-minamalism'))
+if (!new File(minamalism, 'build.gradle').exists()) {
+    throw new GradleException("Blightworks 26.1.2 needs a creating-minamalism checkout at ${minamalism} (set minamalism_dir in gradle.properties).")
+}
+includeBuild(minamalism) {
+    dependencySubstitution {
+        substitute module('com.simibubi.create:create') using project(':')
+    }
+}

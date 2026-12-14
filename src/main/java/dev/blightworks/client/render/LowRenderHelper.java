@@ -1,45 +1,63 @@
 package dev.blightworks.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.simibubi.create.AllPartialModels;
+import com.simibubi.create.AllPartialModels.Partial;
 import com.simibubi.create.AllSpriteShifts;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
+import com.simibubi.create.foundation.lib.math.AngleHelper;
+import com.simibubi.create.foundation.lib.render.CachedBuffers;
+import com.simibubi.create.foundation.lib.render.SpriteShiftEntry;
+import com.simibubi.create.foundation.lib.render.SuperByteBuffer;
 import dev.blightworks.block.low.EndLinks;
-import dev.engine_room.flywheel.lib.model.baked.PartialModel;
-import net.createmod.catnip.animation.AnimationTickHolder;
-import net.createmod.catnip.math.AngleHelper;
-import net.createmod.catnip.render.CachedBuffers;
-import net.createmod.catnip.render.SpriteShiftEntry;
-import net.createmod.catnip.render.SuperByteBuffer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Non-Flywheel drawing of the half-slab belt's top run, used by the fallback renderers. Same pieces, orientation and
- * scroll direction as {@code BeltTopInstances}/{@code LowBeltVisual}, computed the way Create's BeltRenderer does
- * its horizontal case (the two Create code paths are equivalent, so ours are too).
+ * Drawing of the half-slab belt's top run, the same pieces, orientation and scroll direction as Create's BeltRenderer
+ * horizontal case. 26.1.2: values come from {@link LowRenderState} (extract), pieces are submitted (no Flywheel).
  */
 final class LowRenderHelper {
-    /** The run is lowered 5/16 so its top sits at 8/16 (same as the visuals). */
+    /** The run is lowered 5/16 so its top sits at 8/16. */
     static final float BELT_DROP = -5.0F / 16.0F;
     /** Axle centre at 4/16 instead of 8/16. */
     static final float AXLE_DROP = -4.0F / 16.0F;
 
     private LowRenderHelper() {}
 
+    /** Common kinetic values (state, speed, render time). */
+    static void extractKinetic(KineticBlockEntity be, LowRenderState state, float partialTicks) {
+        state.state = be.getBlockState();
+        state.speed = be.getSpeed();
+        state.renderTime = KineticBlockEntityRenderer.getRenderTime(be.getLevel(), partialTicks);
+    }
+
+    /** Which sides of an end block (Low Shaft / Low Shaft with Gear) have a belt segment, for {@link #endTop}. */
+    static void extractEnd(KineticBlockEntity be, Direction.Axis travel, LowRenderState state) {
+        state.travel = travel;
+        if (travel == null) {
+            return;
+        }
+        Level level = be.getLevel();
+        BlockPos pos = be.getBlockPos();
+        Direction neg = Direction.fromAxisAndDirection(travel, Direction.AxisDirection.NEGATIVE);
+        BlockState self = be.getBlockState();
+        state.beltNeg = level != null && EndLinks.beltOnSide(self, neg, level.getBlockState(pos.relative(neg)));
+        state.beltPos = level != null
+                && EndLinks.beltOnSide(self, neg.getOpposite(), level.getBlockState(pos.relative(neg.getOpposite())));
+    }
+
     /** One belt piece facing {@code facing}; a START piece has its rounded cap on the side opposite {@code facing}. */
-    static void beltPiece(KineticBlockEntity be, PartialModel partial, Direction facing, PoseStack ms,
-            VertexConsumer vb, int light) {
-        BlockState state = be.getBlockState();
-        SuperByteBuffer buffer = CachedBuffers.partial(partial, state);
-        float speed = be.getSpeed();
+    static void beltPiece(LowRenderState state, Partial partial, Direction facing, PoseStack ms,
+            SubmitNodeCollector collector) {
+        SuperByteBuffer buffer = CachedBuffers.partial(partial, state.state);
+        float speed = state.speed;
         if (speed != 0.0F) {
-            float time = AnimationTickHolder.getRenderTime(be.getLevel()) * facing.getAxisDirection().getStep();
+            float time = state.renderTime * facing.getAxisDirection().getStep();
             if (facing.getAxis() == Direction.Axis.X) {
                 speed = -speed;
             }
@@ -51,33 +69,27 @@ final class LowRenderHelper {
         }
         buffer.translateY(BELT_DROP)
                 .rotateCentered(AngleHelper.rad(AngleHelper.horizontalAngle(facing)), Direction.UP)
-                .light(light)
-                .renderInto(ms, vb);
+                .light(state.lightCoords)
+                .submit(ms, collector);
     }
 
-    /** Top run on an end block (Low Shaft / Low Shaft with Gear): caps on every side without a segment. */
-    static void endTop(KineticBlockEntity be, Direction.Axis travel, PoseStack ms, MultiBufferSource buffers,
-            int light) {
+    /** Top run on an end block: caps on every side without a segment. */
+    static void endTop(LowRenderState state, PoseStack ms, SubmitNodeCollector collector) {
+        Direction.Axis travel = state.travel;
         if (travel == null) {
             return;
         }
-        VertexConsumer vb = buffers.getBuffer(RenderType.solid());
-        Level level = be.getLevel();
-        BlockPos pos = be.getBlockPos();
         Direction neg = Direction.fromAxisAndDirection(travel, Direction.AxisDirection.NEGATIVE);
         Direction posDir = neg.getOpposite();
-        BlockState self = be.getBlockState();
-        boolean beltNeg = level != null && EndLinks.beltOnSide(self, neg, level.getBlockState(pos.relative(neg)));
-        boolean beltPos = level != null && EndLinks.beltOnSide(self, posDir, level.getBlockState(pos.relative(posDir)));
-        if (beltNeg && beltPos) {
-            beltPiece(be, AllPartialModels.BELT_MIDDLE, posDir, ms, vb, light);
-        } else if (beltNeg) {
-            beltPiece(be, AllPartialModels.BELT_START, neg, ms, vb, light);
-        } else if (beltPos) {
-            beltPiece(be, AllPartialModels.BELT_START, posDir, ms, vb, light);
+        if (state.beltNeg && state.beltPos) {
+            beltPiece(state, AllPartialModels.BELT_MIDDLE, posDir, ms, collector);
+        } else if (state.beltNeg) {
+            beltPiece(state, AllPartialModels.BELT_START, neg, ms, collector);
+        } else if (state.beltPos) {
+            beltPiece(state, AllPartialModels.BELT_START, posDir, ms, collector);
         } else {
-            beltPiece(be, AllPartialModels.BELT_START, neg, ms, vb, light);
-            beltPiece(be, AllPartialModels.BELT_START, posDir, ms, vb, light);
+            beltPiece(state, AllPartialModels.BELT_START, neg, ms, collector);
+            beltPiece(state, AllPartialModels.BELT_START, posDir, ms, collector);
         }
     }
 }

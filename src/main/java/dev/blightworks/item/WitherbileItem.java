@@ -37,7 +37,7 @@ public class WitherbileItem extends Item {
                 level.playSound(null, pos, SoundEvents.SOUL_SAND_PLACE, SoundSource.BLOCKS, 1.0F, 0.8F);
                 context.getItemInHand().consume(1, player);
             }
-            return InteractionResult.sidedSuccess(level.isClientSide);
+            return InteractionResult.SUCCESS;
         }
         // Client and server agree: only valid targets report success (no arm-swing on junk).
         if (!state.is(ModTags.GRAVE_LOAM_REPLACEABLE) || state.is(ModBlocks.GRAVE_LOAM.get())) {
@@ -47,12 +47,12 @@ public class WitherbileItem extends Item {
             return InteractionResult.FAIL; // adventure mode / spawn protection
         }
 
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             ModBlocks.GRAVE_LOAM.get().placeAndBurst((ServerLevel) level, pos);
             level.playSound(null, pos, SoundEvents.SOUL_SAND_PLACE, SoundSource.BLOCKS, 1.0F, 0.8F);
             // consume() is a no-op in creative.
             context.getItemInHand().consume(1, player);
         }
-        return InteractionResult.sidedSuccess(level.isClientSide);
+        return InteractionResult.SUCCESS;
     }
 }

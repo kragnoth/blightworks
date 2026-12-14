@@ -13,12 +13,12 @@ import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * What the Blight Lens sees on one loam block. Built on the server (only it knows spawn lists, structures and
@@ -26,10 +26,10 @@ import org.jetbrains.annotations.Nullable;
  *
  * @param candidates every possible mob with its chance (0..1), most likely first
  */
-public record LensReport(BlockPos pos, ResourceLocation block, boolean active, int light, int gate, boolean gloom,
+public record LensReport(BlockPos pos, Identifier block, boolean active, int light, int gate, boolean gloom,
         boolean room, int near, int cap, List<Candidate> candidates) {
 
-    public record Candidate(ResourceLocation type, float chance) {}
+    public record Candidate(Identifier type, float chance) {}
 
     public boolean dark() {
         return light <= gate;
@@ -72,7 +72,7 @@ public record LensReport(BlockPos pos, ResourceLocation block, boolean active, i
     /** Network form, capped at {@code maxCandidates} (the overlay only shows a few). */
     public void write(FriendlyByteBuf buf, int maxCandidates) {
         buf.writeBlockPos(pos);
-        buf.writeResourceLocation(block);
+        buf.writeIdentifier(block);
         buf.writeBoolean(active);
         buf.writeVarInt(light);
         buf.writeVarInt(gate);
@@ -84,7 +84,7 @@ public record LensReport(BlockPos pos, ResourceLocation block, boolean active, i
         buf.writeVarInt(n);
         buf.writeVarInt(candidates.size());
         for (int i = 0; i < n; i++) {
-            buf.writeResourceLocation(candidates.get(i).type());
+            buf.writeIdentifier(candidates.get(i).type());
             buf.writeFloat(candidates.get(i).chance());
         }
     }
@@ -92,7 +92,7 @@ public record LensReport(BlockPos pos, ResourceLocation block, boolean active, i
     /** Reads the network form; {@code totalOut[0]} receives how many candidates there were before trimming. */
     public static LensReport read(FriendlyByteBuf buf, int[] totalOut) {
         BlockPos pos = buf.readBlockPos();
-        ResourceLocation block = buf.readResourceLocation();
+        Identifier block = buf.readIdentifier();
         boolean active = buf.readBoolean();
         int light = buf.readVarInt();
         int gate = buf.readVarInt();
@@ -104,7 +104,7 @@ public record LensReport(BlockPos pos, ResourceLocation block, boolean active, i
         totalOut[0] = buf.readVarInt();
         List<Candidate> candidates = new ArrayList<>(n);
         for (int i = 0; i < n; i++) {
-            candidates.add(new Candidate(buf.readResourceLocation(), buf.readFloat()));
+            candidates.add(new Candidate(buf.readIdentifier(), buf.readFloat()));
         }
         return new LensReport(pos, block, active, light, gate, gloom, room, near, cap, candidates);
     }

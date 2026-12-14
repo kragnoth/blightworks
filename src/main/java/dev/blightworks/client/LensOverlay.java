@@ -11,12 +11,14 @@ import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
+import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -29,7 +31,7 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
  * when the target changes and once a second while it stays the same.
  */
 public final class LensOverlay {
-    public static final ResourceLocation LAYER = ResourceLocation.fromNamespaceAndPath(Blightworks.MODID, "lens_overlay");
+    public static final Identifier LAYER = Identifier.fromNamespaceAndPath(Blightworks.MODID, "lens_overlay");
     private static final String KEY = "blightworks.lens.hud.";
     private static final int REFRESH_TICKS = 20;
     private static final long STALE_MS = 3000L;
@@ -72,7 +74,7 @@ public final class LensOverlay {
         return mc.level.getBlockState(pos).is(ModTags.LOAM) ? pos : null;
     }
 
-    private static void render(GuiGraphics graphics, DeltaTracker delta) {
+    private static void render(GuiGraphicsExtractor graphics, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.options.hideGui) {
             return;
@@ -85,7 +87,7 @@ public final class LensOverlay {
         }
         LensReport r = reply.report();
         List<Component> lines = new ArrayList<>();
-        lines.add(BuiltInRegistries.BLOCK.get(r.block()).getName().copy().withStyle(ChatFormatting.GOLD));
+        lines.add(BuiltInRegistries.BLOCK.getValue(r.block()).getName().copy().withStyle(ChatFormatting.GOLD));
         if (!r.active()) {
             lines.add(tr("off").withStyle(ChatFormatting.RED));
         }
@@ -108,7 +110,8 @@ public final class LensOverlay {
         }
         int x = graphics.guiWidth() / 2 + 14;
         int y = graphics.guiHeight() / 2 - 10;
-        graphics.renderComponentTooltip(mc.font, lines, x, y);
+        graphics.tooltip(mc.font, lines.stream().map(c -> ClientTooltipComponent.create(c.getVisualOrderText())).toList(),
+                x, y, DefaultTooltipPositioner.INSTANCE, null);
     }
 
     private static MutableComponent tr(String key, Object... args) {

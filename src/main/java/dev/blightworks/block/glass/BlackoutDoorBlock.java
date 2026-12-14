@@ -7,6 +7,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.lighting.LightEngine;
 import net.minecraft.world.phys.BlockHitResult;
 
 /** Blackout Glass Door: blocks light while closed, lets it through while open; opens by hand like a wooden door. */
@@ -20,16 +21,16 @@ public class BlackoutDoorBlock extends DoorBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
             BlockHitResult hitResult) {
         setOpen(player, level, state, pos, !state.getValue(OPEN));
-        return InteractionResult.sidedSuccess(level.isClientSide);
+        return InteractionResult.SUCCESS;
     }
 
     @Override
-    protected int getLightBlock(BlockState state, BlockGetter level, BlockPos pos) {
-        return state.getValue(OPEN) ? 0 : level.getMaxLightLevel();
+    protected int getLightDampening(BlockState state) {
+        return state.getValue(OPEN) ? 0 : LightEngine.MAX_LEVEL;
     }
 
     @Override
-    protected boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
+    protected boolean propagatesSkylightDown(BlockState state) {
         return state.getValue(OPEN);
     }
 }

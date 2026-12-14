@@ -1,6 +1,6 @@
 package dev.blightworks.config;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
@@ -83,7 +83,7 @@ public final class BlightConfig {
         DIMENSION_BLACKLIST = b
                 .comment("Dimension ids where Grave Loam is inert: no spread and no spawning (Witherbile can still convert blocks). Example: [\"minecraft:the_end\"]. Empty by default.")
                 .defineListAllowEmpty("dimensionBlacklist", List.of(), () -> "minecraft:the_end",
-                        o -> o instanceof String str && ResourceLocation.tryParse(str) != null);
+                        o -> o instanceof String str && Identifier.tryParse(str) != null);
         LIGHT_GATE = b
                 .comment("Slow spread only runs when the light level above the block is at or below this.")
                 .defineInRange("lightGate", 4, 0, 15);
@@ -167,7 +167,7 @@ public final class BlightConfig {
             dimSet = new HashSet<>(current);
             dimSource = current;
         }
-        return dimSet.contains(level.dimension().location().toString());
+        return dimSet.contains(level.dimension().identifier().toString());
     }
 
     private BlightConfig() {}
