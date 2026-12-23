@@ -25,7 +25,8 @@ import net.neoforged.neoforge.items.ItemHandlerHelper;
  * The Grinder Head as a contraption actor (bearing, gantry, piston, train). While the contraption moves, the discs
  * spin and hit living things in and around the head's cell every {@code grinder.hitIntervalTicks} ticks for
  * {@code grinder.contraptionDamage}. Kills count as player kills like a placed head; their drops and XP nuggets go
- * into the contraption's storage (chests, barrels, vaults on it), and whatever does not fit drops at the mob.
+ * into the head's own storage ({@link GrinderMountedStorage}), then into the contraption's (chests, barrels, vaults on
+ * it), and whatever does not fit drops at the mob. The head's mob filter ({@link MobFilter}) applies as when placed.
  *
  * <p>Riders of the same contraption (seated players on a train, say) are never hit. Players elsewhere follow
  * {@code grinder.damagesPlayers}, as with a placed head.
@@ -52,38 +53,15 @@ public class GrinderMovementBehaviour implements MovementBehaviour {
         }
         AbstractContraptionEntity carrier = context.contraption.entity;
         AABB box = AABB.ofSize(context.position, 1.0D + 2 * REACH, 1.0D + 2 * REACH, 1.0D + 2 * REACH);
-        boolean hurtPlayers = BlightConfig.GRINDER_DAMAGES_PLAYERS.get();
-        List<LivingEntity> targets = server.getEntitiesOfClass(LivingEntity.class, box,
-                e -> e.isAlive() && !(e instanceof ArmorStand) && !(e instanceof FakePlayer)
-                        && (hurtPlayers || !(e instanceof Player))
-                        && (carrier == null || !e.isPassengerOfSameVehicle(carrier) && e.getRootVehicle() != carrier));
-        if (targets.isEmpty()) {
-            return;
-        }
-        FakePlayer fake = GrinderService.fakePlayer(server);
-        fake.setPos(context.position.x, context.position.y - 0.5D, context.position.z);
-        DamageSource mobSource = server.damageSources().playerAttack(fake);
-        DamageSource playerSource = server.damageSources().source(GrinderService.GRINDER_DAMAGE);
-        GrinderService.KillSink sink = new ContraptionSink(context);
-        boolean hitAny = false;
-        for (LivingEntity target : targets) {
-            Vec3 velocity = target.getDeltaMovement();
-            GrinderService.noteHit(target, sink); // before the hit: a killing blow drops loot inside hurtServer
-            if (target.hurtServer(server, target instanceof Player ? playerSource : mobSource, (float) damage)) {
-                hitAny = true;
-                target.setDeltaMovement(velocity);
-                target.invulnerableTime = 0;
-            }
-        }
-        if (hitAny) {
-            Vec3 c = context.position;
-            server.sendParticles(ParticleTypes.CRIT, c.x, c.y, c.z, 6, 0.25D, 0.25D, 0.25D, 0.15D);
-            server.playSound(null, BlockPos.containing(c), SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 0.4F,
-                    1.0F + server.getRandom().nextFloat() * 0.3F);
+        int kills = GrinderService.grind(server, box, context.position, damage, context.getFilterFromBE(),
+                e -> carrier == null || !e.isPassengerOfSameVehicle(carrier) && e.getRootVehicle() != carrier,
+                new ContraptionSink(context));
+        if (kills > 0 && context.getItemStorage() instanceof GrinderMountedStorage own) {
+            own.addKills(kills);
         }
     }
 
-    /** The contraption's combined item storage, while the contraption still exists. */
+    /** The head's own storage, then the rest of the contraption's, while the contraption still exists. */
     private record ContraptionSink(MovementContext context) implements GrinderService.KillSink {
         @Override
         public ItemStack store(ItemStack stack) {
@@ -92,7 +70,8 @@ public class GrinderMovementBehaviour implements MovementBehaviour {
                 return stack;
             }
             try {
-                return ItemHandlerHelper.insertItemStacked(context.contraption.getStorage().getAllItems(), stack, false);
+                ItemStack left = context.getItemStorage() instanceof GrinderMountedStorage own ? own.store(stack) : stack;
+                return ItemHandlerHelper.insertItemStacked(context.contraption.getStorage().getAllItems(), left, false);
             } catch (IllegalStateException notReady) {
                 return stack;
             }

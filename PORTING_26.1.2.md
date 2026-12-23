@@ -8,7 +8,7 @@ Create here is [creating-minamalism](https://github.com/kragnoth/creating-minama
 ## Two jars: Create and Slagworks
 
 `./gradlew assemble` builds `blightworks-26.1.2-<version>.jar` (needs creating-minamalism, mod id `create`,
-`[6.0.11.1,6.0.12)`) and, when `../slagworks` exists, `blightworks-slagworks-26.1.2-<version>.jar` (needs Slagworks).
+`[6.0.11.2,6.0.12)`) and, when `../slagworks` exists, `blightworks-slagworks-26.1.2-<version>.jar` (needs Slagworks).
 Both come from the same sources: the build rewrites Create's package and ids to Slagworks'. Write code against Create
 only. Install one of the two, they share the mod id.
 
@@ -24,9 +24,20 @@ Everything the first 26.1.2 build had switched off works again, now that creatin
 - Low Belts move as one piece on contraptions (`LowBeltContraptions`).
 - Ponder scenes (`client/ponder`), Extendo Grip placement range (`LowPlacement`).
 - Flywheel visuals (`client/visual`), rewritten on the port's `KineticBlockEntityVisual`; the renderers draw when
-  Flywheel is off. No network / overstress tint (the port has none).
+  Flywheel is off. Overstress flash since 1.4.0, on Create only.
 
 Client check without a window: `tools/visual_test.sh` (screenshots with and without Flywheel, plays every Ponder scene).
+
+## New in 1.4.0
+
+- `GrinderService.grind`: one hit routine for the placed and the moving head. `MobFilter` reads the filter slot
+  (`GrinderFilterSlot`, a normal `FilteringBehaviour`); its item is drawn by the renderer, hence `RENDERER_TOO`.
+- `GrinderMountedStorage`: the head's own mounted storage type. Without it the port's snapshot storage picks the head up
+  as extract-only, and kills can't go in. Carries the kill count.
+- Clients get a summary of the storage (`GrinderHeadBlockEntity.Summary`), at most every 10 ticks, never the contents.
+- `display/BlightDisplaySources`, `compat/jei/BlightworksJei` (loaded only with JEI). `LoamConversion.conversions()` is the
+  one list for the block and JEI.
+- Needs creating-minamalism 6.0.11.2 for `effects.tint()`. Visuals with their own `tick` must call `super.tick`.
 
 ## Changed
 

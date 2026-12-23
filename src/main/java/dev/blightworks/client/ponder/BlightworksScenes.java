@@ -1,5 +1,10 @@
 package dev.blightworks.client.ponder;
 
+import dev.blightworks.block.grinder.GrinderHeadBlockEntity;
+import net.createmod.ponder.api.client.element.WorldSectionElement;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import java.util.function.Function;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.content.logistics.funnel.FunnelBlock;
@@ -264,6 +269,108 @@ public final class BlightworksScenes {
                 .placeNearTarget()
                 .pointAt(util.vector().blockSurface(head, Direction.EAST));
         scene.idle(90);
+
+        Vec3 slot = util.vector().blockSurface(head, Direction.NORTH).add(0.0D, -5.0D / 16.0D, 0.0D);
+        ItemStack egg = new ItemStack(Items.ZOMBIE_SPAWN_EGG);
+        scene.overlay().showFilterSlotInput(slot, Direction.NORTH, 80);
+        scene.overlay().showControls(slot, Pointing.DOWN, 60).rightClick().withItem(egg);
+        scene.idle(10);
+        scene.world().setFilterData(util.select().position(head), GrinderHeadBlockEntity.class, egg);
+        scene.overlay().showText(100)
+                .text("The slot at the axle ends picks the mobs: a Spawn Egg, a Name Tag with the mob's name, or a List Filter")
+                .attachKeyFrame()
+                .placeNearTarget()
+                .pointAt(slot);
+        scene.idle(110);
         scene.markAsFinished();
+    }
+
+    // ------------------------------------------------------------------ grinder_head/contraption
+    public static void contraption(SceneBuilder builder, SceneBuildingUtil util) {
+        CreateSceneBuilder scene = new CreateSceneBuilder(builder);
+        scene.title("grinder_head_contraption", "Using Grinder Heads on Contraptions");
+        scene.configureBasePlate(0, 0, 7);
+        scene.showBasePlate();
+        scene.idle(10);
+
+        BlockPos bearing = util.grid().at(3, 1, 3);
+        BlockPos leftHead = util.grid().at(1, 2, 3);
+        Selection heads = util.select().position(leftHead).add(util.select().position(5, 2, 3));
+        scene.world().showSection(util.select().position(bearing), Direction.DOWN);
+        scene.idle(10);
+        ElementLink<WorldSectionElement> arm =
+                scene.world().showIndependentSection(util.select().fromTo(2, 2, 3, 4, 2, 3), Direction.DOWN);
+        scene.world().configureCenterOfRotation(arm, util.vector().centerOf(bearing));
+        scene.idle(10);
+        scene.world().showSectionAndMerge(util.select().position(leftHead), Direction.EAST, arm);
+        scene.world().showSectionAndMerge(util.select().position(5, 2, 3), Direction.WEST, arm);
+        scene.idle(20);
+        scene.overlay().showText(80)
+                .text("Grinder Heads move along with the block they are mounted on. They need no glue")
+                .attachKeyFrame()
+                .placeNearTarget()
+                .pointAt(util.vector().blockSurface(leftHead, Direction.WEST));
+        scene.idle(90);
+
+        ElementLink<EntityElement> first = scene.world().createEntity(zombieAt(util.vector().topOf(3, 0, 1)));
+        ElementLink<EntityElement> second = scene.world().createEntity(zombieAt(util.vector().topOf(3, 0, 5)));
+        scene.idle(20);
+        scene.world().setKineticSpeed(heads, 64);
+        scene.world().rotateBearing(bearing, 90, 40);
+        scene.world().rotateSection(arm, 0, 90, 0, 40);
+        scene.idle(34);
+        scene.world().modifyEntity(first, Entity::discard);
+        scene.world().modifyEntity(second, Entity::discard);
+        scene.idle(6);
+        scene.world().rotateBearing(bearing, 270, 120);
+        scene.world().rotateSection(arm, 0, 270, 0, 120);
+        scene.overlay().showText(80)
+                .text("While they move they cut every mob in their way, without any rotation of their own")
+                .attachKeyFrame()
+                .placeNearTarget()
+                .pointAt(util.vector().topOf(3, 0, 1));
+        scene.idle(120);
+        scene.world().setKineticSpeed(heads, 0);
+        scene.idle(10);
+
+        scene.overlay().showText(80)
+                .text("Loot and nuggets go into the head's own storage. It travels along, and the block keeps it when it stops")
+                .attachKeyFrame()
+                .placeNearTarget()
+                .pointAt(util.vector().centerOf(leftHead));
+        scene.idle(90);
+
+        scene.world().showSectionAndMerge(util.select().position(3, 3, 3), Direction.DOWN, arm);
+        scene.idle(15);
+        scene.overlay().showText(80)
+                .text("When a head is full, the rest goes into Chests, Barrels or Vaults on the Contraption")
+                .placeNearTarget()
+                .pointAt(util.vector().topOf(3, 3, 3));
+        scene.idle(90);
+
+        scene.overlay().showControls(util.vector().topOf(leftHead), Pointing.DOWN, 50).rightClick().whileSneaking();
+        scene.idle(10);
+        scene.overlay().showText(80)
+                .text("Sneak and Right-Click a moving head with an empty hand to empty it. Its mob filter keeps working too")
+                .placeNearTarget()
+                .pointAt(util.vector().topOf(leftHead));
+        scene.idle(90);
+        scene.markAsFinished();
+    }
+
+    private static Function<Level, Entity> zombieAt(Vec3 at) {
+        return level -> {
+            Zombie zombie = EntityType.ZOMBIE.create(level, EntitySpawnReason.COMMAND);
+            zombie.setPos(at.x, at.y, at.z);
+            zombie.xo = at.x;
+            zombie.yo = at.y;
+            zombie.zo = at.z;
+            zombie.setNoAi(true);
+            zombie.setYRot(180.0F);
+            zombie.yRotO = 180.0F;
+            zombie.setYHeadRot(180.0F);
+            zombie.yHeadRotO = 180.0F;
+            return zombie;
+        };
     }
 }

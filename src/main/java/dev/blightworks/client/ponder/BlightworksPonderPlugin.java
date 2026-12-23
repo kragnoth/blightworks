@@ -24,6 +24,7 @@ public class BlightworksPonderPlugin implements PonderPlugin {
                 .addStoryBoard("low_belt/connect", BlightworksScenes::connect)
                 .addStoryBoard("low_belt/modify", BlightworksScenes::modify);
         helper.forComponents(grinder)
-                .addStoryBoard("grinder_head/grinding", BlightworksScenes::grinding);
+                .addStoryBoard("grinder_head/grinding", BlightworksScenes::grinding)
+                .addStoryBoard("grinder_head/contraption", BlightworksScenes::contraption);
     }
 }

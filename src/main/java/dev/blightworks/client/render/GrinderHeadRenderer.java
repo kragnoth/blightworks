@@ -1,5 +1,7 @@
 package dev.blightworks.client.render;
 
+import net.minecraft.client.renderer.item.ItemModelResolver;
+import com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntityRenderer;
 import com.simibubi.create.foundation.lib.render.CachedBuffers;
@@ -17,35 +19,53 @@ import dev.blightworks.block.grinder.GrinderHeadBlock;
 import dev.blightworks.block.grinder.GrinderHeadBlockEntity;
 import dev.blightworks.client.GrinderPartials;
 
-/** Create's shaft plus the saw discs, spinning about the axle (26.1.2: extract -> submit; used when Flywheel is off). */
-public class GrinderHeadRenderer implements BlockEntityRenderer<GrinderHeadBlockEntity, LowRenderState> {
-    public GrinderHeadRenderer(BlockEntityRendererProvider.Context context) {}
+/** Create's shaft plus the saw discs, spinning about the axle (26.1.2: extract -> submit; used when Flywheel is off), and always the mob filter in its slot. */
+public class GrinderHeadRenderer implements BlockEntityRenderer<GrinderHeadBlockEntity, GrinderHeadRenderer.State> {
+    /** Adds the filter slots to the kinetic values. */
+    public static class State extends LowRenderState {
+        /** Flywheel draws the shaft and discs. */
+        boolean visualized;
+        final FilteringRenderer.Slots filter = new FilteringRenderer.Slots();
+    }
 
-    @Override
-    public LowRenderState createRenderState() {
-        return new LowRenderState();
+    private final ItemModelResolver items;
+
+    public GrinderHeadRenderer(BlockEntityRendererProvider.Context context) {
+        items = context.itemModelResolver();
     }
 
     @Override
-    public void extractRenderState(GrinderHeadBlockEntity be, LowRenderState state, float partialTicks,
+    public State createRenderState() {
+        return new State();
+    }
+
+    @Override
+    public void extractRenderState(GrinderHeadBlockEntity be, State state, float partialTicks,
             Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
         BlockEntityRenderer.super.extractRenderState(be, state, partialTicks, cameraPosition, breakProgress);
         LowRenderHelper.extractKinetic(be, state, partialTicks);
+        state.visualized = KineticBlockEntityRenderer.hasVisual(be);
+        state.filter.extract(be, items, cameraPosition);
         state.axis = be.getBlockState().getValue(GrinderHeadBlock.AXIS);
         state.angle = KineticBlockEntityRenderer.getAngleForBe(be, be.getBlockPos(), state.axis, partialTicks);
     }
 
     @Override
-    public void submit(LowRenderState state, PoseStack ms, SubmitNodeCollector collector, CameraRenderState camera) {
+    public void submit(State state, PoseStack ms, SubmitNodeCollector collector, CameraRenderState camera) {
+        state.filter.submit(ms, collector, state.lightCoords);
+        if (state.visualized) {
+            return;
+        }
         Direction spin = Direction.get(Direction.AxisDirection.POSITIVE, state.axis);
         CachedBuffers.block(KineticBlockEntityRenderer.shaft(state.axis))
                 .light(state.lightCoords)
+                .color(state.tint)
                 .rotateCentered(state.angle, spin)
                 .submit(ms, collector);
 
         SuperByteBuffer blades = CachedBuffers.partial(
                 state.axis == Direction.Axis.Y ? GrinderPartials.BLADES_V : GrinderPartials.BLADES, state.state);
-        blades.light(state.lightCoords).rotateCentered(state.angle, spin);
+        blades.light(state.lightCoords).color(state.tint).rotateCentered(state.angle, spin);
         if (state.axis == Direction.Axis.Z) {
             // applied before the spin (transforms compose like a PoseStack): X-authored discs turned onto Z
             blades.rotateCentered((float) -Math.PI / 2.0F, Direction.UP);

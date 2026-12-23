@@ -144,6 +144,11 @@ repositories {
             includeGroup 'dev.engine-room.flywheel'
         }
     }
+    // JEI (optional pages)
+    exclusiveContent {
+        forRepository { maven { url = 'https://maven.blamejared.com/' } }
+        filter { includeGroup 'mezz.jei'; includeGroup 'net.mezzdev.config' }
+    }
     exclusiveContent {
         forRepository { maven { url = 'https://api.modrinth.com/maven' } }
         filter { includeGroup 'maven.modrinth' }
@@ -158,6 +163,11 @@ dependencies {
         slagworksRuntimeOnly 'com.kragnoth.slagworks:slagworks'
     }
     runtimeOnly 'com.simibubi.create:create'
+    // JEI in the dev runs, for the screenshots of its pages
+    runtimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+    if (withSlagworks) {
+        slagworksRuntimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+    }
     // Catnip, Ponder and Flywheel: kinetic base classes, scenes, visuals.
     def shared = ["net.createmod.catnip:catnip-neoforge:${catnip_version}",
                   "net.createmod.ponder:ponder-neoforge:${ponder_version}",
@@ -166,6 +176,9 @@ dependencies {
     shared << "maven.modrinth:jade:${jade_version}"
     // Optional: wear the Blight Lens / Lensed Goggles in a Curios head slot (compat/curios).
     shared << "top.theillusivec4.curios:curios-neoforge:${curios_version}:api"
+    // Optional: JEI pages for the loams (compat/jei).
+    shared << "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+    shared << "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
     shared.each {
         compileOnly it
         if (withSlagworks) {

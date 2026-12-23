@@ -1,5 +1,8 @@
 package dev.blightworks.block.loam;
 
+import net.minecraft.world.item.Item;
+import java.util.Map;
+import java.util.LinkedHashMap;
 import dev.blightworks.block.GraveLoamBlock;
 import dev.blightworks.registry.ModBlocks;
 import dev.blightworks.registry.ModTags;
@@ -32,29 +35,21 @@ public final class LoamConversion {
 
     private LoamConversion() {}
 
-    private static Block targetFor(ItemStack stack) {
-        if (stack.is(Items.SLIME_BALL)) {
-            return ModBlocks.SLIME_LOAM.get();
-        }
-        if (stack.is(Items.MAGMA_CREAM)) {
-            return ModBlocks.MAGMA_LOAM.get();
-        }
-        if (stack.is(Items.CHORUS_FRUIT)) {
-            return ModBlocks.ENDER_LOAM.get();
-        }
-        if (stack.is(Items.BLUE_ICE)) {
-            return ModBlocks.FROZEN_LOAM.get();
-        }
-        if (stack.is(Items.KELP)) {
-            return ModBlocks.DROWNED_LOAM.get();
-        }
-        return null;
+    /** Item to use on loam -> what the loam becomes. */
+    public static Map<Item, Block> conversions() {
+        Map<Item, Block> map = new LinkedHashMap<>();
+        map.put(Items.SLIME_BALL, ModBlocks.SLIME_LOAM.get());
+        map.put(Items.MAGMA_CREAM, ModBlocks.MAGMA_LOAM.get());
+        map.put(Items.CHORUS_FRUIT, ModBlocks.ENDER_LOAM.get());
+        map.put(Items.BLUE_ICE, ModBlocks.FROZEN_LOAM.get());
+        map.put(Items.KELP, ModBlocks.DROWNED_LOAM.get());
+        return map;
     }
 
     /** Called from useItemOn of every loam block. */
     public static InteractionResult tryConvert(ItemStack stack, BlockState state, Level level, BlockPos pos,
             Player player, BlockHitResult hit) {
-        Block target = targetFor(stack);
+        Block target = conversions().get(stack.getItem());
         if (target == null || state.is(target)) {
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         }

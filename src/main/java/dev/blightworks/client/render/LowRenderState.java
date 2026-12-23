@@ -11,6 +11,8 @@ public class LowRenderState extends BlockEntityRenderState {
     public float speed;
     /** Create render time (ticks, wrapped), for the belt scroll. */
     public float renderTime;
+    /** Create's overstress flash on the turning parts (ARGB); -1 for none. */
+    public int tint = -1;
     /** Kinetic angle (radians) about {@link #axis}. */
     public float angle;
     public Direction.Axis axis = Direction.Axis.Y;

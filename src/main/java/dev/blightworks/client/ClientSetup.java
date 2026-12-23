@@ -36,7 +36,7 @@ public final class ClientSetup {
             AllVisuals.visual(ModBlockEntities.LOW_SHAFT.get(), LowShaftVisual::new);
             AllVisuals.visual(ModBlockEntities.LOW_GEAR.get(), LowGearVisual::new);
             AllVisuals.visual(ModBlockEntities.LOW_BELT.get(), LowBeltVisual::new);
-            AllVisuals.visual(ModBlockEntities.GRINDER_HEAD.get(), GrinderHeadVisual::new);
+            AllVisuals.visual(ModBlockEntities.GRINDER_HEAD.get(), GrinderHeadVisual::new, AllVisuals.RENDERER_TOO);
             AllMovementRenders.register(ModBlocks.GRINDER_HEAD.get(), new GrinderMovementRender());
             AllActorVisuals.register(ModBlocks.GRINDER_HEAD.get(), GrinderActorVisual::new); // create-only
             // Create-style hold-Shift descriptions from the .tooltip.* lang keys

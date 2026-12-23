@@ -1,5 +1,6 @@
 package dev.blightworks;
 
+import dev.blightworks.display.BlightDisplaySources;
 import dev.blightworks.blight.BlightService;
 import dev.blightworks.client.ClientSetup;
 import dev.blightworks.block.grinder.GrinderContraptionSupport;
@@ -41,6 +42,8 @@ public class Blightworks {
         ModBlockEntities.BLOCK_ENTITIES.register(modBus);
         ModItems.ITEMS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
+        GrinderContraptionSupport.init(modBus);
+        BlightDisplaySources.SOURCES.register(modBus);
         if (FMLEnvironment.getDist() == Dist.CLIENT) {
             if (Boolean.getBoolean("blightworks.visualtest")) { // dev only, not in the jars
                 try {
@@ -81,6 +84,7 @@ public class Blightworks {
             GrinderService.registerStress();
             LowBeltContraptions.register();
             GrinderContraptionSupport.registerContraptionSupport();
+            BlightDisplaySources.registerBlocks();
             // the Lensed Goggles count as Create's Engineer's Goggles (stress and info overlays)
             GogglesItem.addIsWearingPredicate(LensWear::isWearingLensedGoggles);
         }));

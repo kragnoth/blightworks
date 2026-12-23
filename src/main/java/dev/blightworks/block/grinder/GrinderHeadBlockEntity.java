@@ -1,5 +1,22 @@
 package dev.blightworks.block.grinder;
 
+import net.neoforged.neoforge.items.ItemStackHandler;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.minecraft.world.item.Item;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.ChatFormatting;
+import java.util.Map;
+import java.util.HashMap;
+import java.util.Comparator;
+import com.simibubi.create.foundation.utility.LangBuilder;
+import com.simibubi.create.foundation.utility.CreateLang;
+import com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringBehaviour;
+import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import com.simibubi.create.content.logistics.filter.FilterItemStack;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.mojang.serialization.Codec;
 import net.minecraft.core.NonNullList;
 import net.neoforged.neoforge.transfer.DelegatingResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandler;
@@ -13,29 +30,20 @@ import com.simibubi.create.content.kinetics.simpleRelays.SimpleKineticBlockEntit
 import com.simibubi.create.foundation.item.ItemHelper;
 import dev.blightworks.config.BlightConfig;
 import dev.blightworks.registry.ModBlockEntities;
-import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.util.FakePlayer;
 
 /**
  * Server logic of the Grinder Head. Every {@code grinder.hitIntervalTicks} ticks, while turning at 16 RPM or more,
  * it damages living entities touching the disc drum (the head's cell plus 0.45 blocks around it, perpendicular to the axle). Damage steps up every 16 RPM, see {@link #damageFor}.
+ * Which mobs it hits can be narrowed with the filter slot next to the axle ends, see {@link MobFilter}.
  * Damage is dealt by a fake player so XP and player-only drops are produced; see {@link GrinderService}.
  */
 public class GrinderHeadBlockEntity extends SimpleKineticBlockEntity {
@@ -46,6 +54,20 @@ public class GrinderHeadBlockEntity extends SimpleKineticBlockEntity {
      */
     private final Storage storage = new Storage(BlightConfig.grinderStorageSlots());
 
+    /** Clients hear about new contents and kills this often (ticks), not on every hit. */
+    private static final int SUMMARY_INTERVAL = 10;
+    /** Kinds of items listed on goggles (while sneaking; three otherwise). */
+    private static final int SUMMARY_KINDS = 8;
+
+    private int kills;
+    private boolean summaryChanged;
+    /** Client side. */
+    private Summary summary = Summary.EMPTY;
+    /** Which mobs to hit; set in the super constructor ({@link #addBehaviours}), so no initializer here. */
+    private FilteringBehaviour filtering;
+    private ItemStack parsedFrom;
+    private FilterItemStack parsedFilter;
+
     /** NeoForge transfer-API storage; grows (never shrinks) to the configured slot count when loaded. */
     private final class Storage extends ItemStacksResourceHandler {
         Storage(int size) {
@@ -54,6 +76,7 @@ public class GrinderHeadBlockEntity extends SimpleKineticBlockEntity {
 
         @Override
         protected void onContentsChanged(int index, ItemStack previousContents) {
+            summaryChanged = true;
             setChanged();
             if (level != null && !level.isClientSide()) {
                 level.updateNeighbourForOutputSignal(worldPosition, getBlockState().getBlock());
@@ -130,7 +153,10 @@ public class GrinderHeadBlockEntity extends SimpleKineticBlockEntity {
     @Override
     protected void write(ValueOutput tag, boolean clientPacket) {
         super.write(tag, clientPacket);
-        if (!clientPacket) { // contents are server-side only; clients never need them (no GUI)
+        tag.putInt("Kills", kills);
+        if (clientPacket) { // the contents stay on the server (no GUI)
+            tag.store("Summary", Summary.CODEC, summarize());
+        } else {
             storage.serialize(tag.child("Storage"));
         }
     }
@@ -138,7 +164,10 @@ public class GrinderHeadBlockEntity extends SimpleKineticBlockEntity {
     @Override
     protected void read(ValueInput tag, boolean clientPacket) {
         super.read(tag, clientPacket);
-        if (!clientPacket) {
+        kills = tag.getIntOr("Kills", 0);
+        if (clientPacket) {
+            summary = tag.read("Summary", Summary.CODEC).orElse(Summary.EMPTY);
+        } else {
             tag.child("Storage").ifPresent(storage::deserialize);
             // a saved head keeps its own slot count; grow it if the config was raised (never shrink: no item loss)
             storage.growTo(BlightConfig.grinderStorageSlots());
@@ -169,12 +198,34 @@ public class GrinderHeadBlockEntity extends SimpleKineticBlockEntity {
     }
 
     @Override
+    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+        super.addBehaviours(behaviours);
+        filtering = new FilteringBehaviour(this, new GrinderFilterSlot()).withPredicate(MobFilter::accepts);
+        filtering.setLabel(Component.translatable("blightworks.grinder.filter"));
+        behaviours.add(filtering);
+    }
+
+    /** The parsed filter; parsing a list filter for every hit would be wasteful. */
+    private FilterItemStack filter() {
+        ItemStack stack = filtering.getFilter();
+        if (stack != parsedFrom) {
+            parsedFrom = stack;
+            parsedFilter = FilterItemStack.of(stack);
+        }
+        return parsedFilter;
+    }
+
+    @Override
     public void tick() {
         super.tick();
-        if (!(level instanceof ServerLevel server) || isOverStressed()) {
+        if (!(level instanceof ServerLevel server)) {
             return;
         }
-        if (server.getGameTime() % BlightConfig.GRINDER_HIT_INTERVAL.get() != 0) {
+        if (summaryChanged && server.getGameTime() % SUMMARY_INTERVAL == 0) {
+            summaryChanged = false;
+            sendData();
+        }
+        if (isOverStressed() || server.getGameTime() % BlightConfig.GRINDER_HIT_INTERVAL.get() != 0) {
             return;
         }
         double damage = damageFor(getSpeed());
@@ -187,37 +238,125 @@ public class GrinderHeadBlockEntity extends SimpleKineticBlockEntity {
                 axle == Direction.Axis.X ? -0.02D : 0.45D,
                 axle == Direction.Axis.Y ? -0.02D : 0.45D,
                 axle == Direction.Axis.Z ? -0.02D : 0.45D);
-        boolean hurtPlayers = BlightConfig.GRINDER_DAMAGES_PLAYERS.get();
-        List<LivingEntity> targets = server.getEntitiesOfClass(LivingEntity.class, box,
-                e -> e.isAlive() && !(e instanceof ArmorStand) && !(e instanceof FakePlayer)
-                        && (hurtPlayers || !(e instanceof Player)));
-        if (targets.isEmpty()) {
-            return;
+        int killed = GrinderService.grind(server, box, Vec3.atCenterOf(worldPosition), damage, filter(), e -> true,
+                GrinderService.headSink(server, worldPosition));
+        if (killed > 0) {
+            setKills(kills + killed);
         }
-        FakePlayer fake = GrinderService.fakePlayer(server);
-        fake.setPos(worldPosition.getX() + 0.5D, worldPosition.getY(), worldPosition.getZ() + 0.5D);
-        // Mobs: a fake-player attack, so kills count as player kills (XP, player-only loot); retaliation is filtered
-        // in GrinderService.onChangeTarget. Players: an attacker-less grinder damage type, because a fake-player
-        // attack on a player is refused when the server has PvP off.
-        DamageSource mobSource = server.damageSources().playerAttack(fake);
-        DamageSource playerSource = server.damageSources().source(GrinderService.GRINDER_DAMAGE);
-        boolean hitAny = false;
-        for (LivingEntity target : targets) {
-            Vec3 velocity = target.getDeltaMovement();
-            // before the hit: a killing blow drops the loot inside hurtServer, and onDrops looks this up
-            GrinderService.noteHit(target, server, worldPosition);
-            if (target.hurtServer(server, target instanceof Player ? playerSource : mobSource, (float) damage)) {
-                hitAny = true;
-                // no knockback (it would throw mobs off the belt) and let our own interval decide the next hit
-                target.setDeltaMovement(velocity);
-                target.invulnerableTime = 0;
+    }
+
+    // ---- contraptions: GrinderMountedStorage carries the contents and the kill count ----
+
+    GrinderMountedStorage mount() {
+        ItemStackHandler items = new ItemStackHandler(storage.size());
+        for (int slot = 0; slot < storage.size(); slot++) {
+            items.setStackInSlot(slot, storage.getResource(slot).toStack(storage.getAmountAsInt(slot)));
+        }
+        return new GrinderMountedStorage(items, kills);
+    }
+
+    void unmount(IItemHandler items, int kills) {
+        for (int slot = 0; slot < storage.size(); slot++) {
+            ItemStack stack = slot < items.getSlots() ? items.getStackInSlot(slot) : ItemStack.EMPTY;
+            storage.set(slot, ItemResource.of(stack), stack.getCount());
+        }
+        setKills(kills);
+    }
+
+    // ---- what the goggles and Display Links show ----
+
+    /** Mobs killed by this head since it was placed (kept through contraptions). */
+    public int kills() {
+        return kills;
+    }
+
+    private void setKills(int kills) {
+        this.kills = kills;
+        summaryChanged = true;
+        setChanged();
+    }
+
+    /** Stored items added up per kind, most first. Server side. */
+    public List<LootCount> loot() {
+        Map<Item, Integer> counts = new HashMap<>();
+        for (int slot = 0; slot < storage.size(); slot++) {
+            if (!storage.getResource(slot).isEmpty()) {
+                counts.merge(storage.getResource(slot).getItem(), storage.getAmountAsInt(slot), Integer::sum);
             }
         }
-        if (hitAny) {
-            Vec3 c = box.getCenter();
-            server.sendParticles(ParticleTypes.CRIT, c.x, c.y, c.z, 6, 0.25D, 0.25D, 0.25D, 0.15D);
-            server.playSound(null, worldPosition, SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 0.4F,
-                    1.0F + server.getRandom().nextFloat() * 0.3F);
+        return counts.entrySet().stream().map(e -> new LootCount(e.getKey(), e.getValue()))
+                .sorted(Comparator.comparingInt(LootCount::count).reversed()
+                        .thenComparing(l -> l.item().getDescriptionId()))
+                .toList();
+    }
+
+    private int usedSlots() {
+        int used = 0;
+        for (int slot = 0; slot < storage.size(); slot++) {
+            used += storage.getResource(slot).isEmpty() ? 0 : 1;
         }
+        return used;
+    }
+
+    /** One kind of stored item and how many of it. */
+    public record LootCount(Item item, int count) {
+        static final Codec<LootCount> CODEC = RecordCodecBuilder.create(i -> i.group(
+                BuiltInRegistries.ITEM.byNameCodec().fieldOf("Item").forGetter(LootCount::item),
+                Codec.INT.fieldOf("Count").forGetter(LootCount::count)).apply(i, LootCount::new));
+
+        public MutableComponent name() {
+            return new ItemStack(item).getHoverName().copy();
+        }
+    }
+
+    /** What clients are told about the storage: they never get the contents themselves. */
+    private record Summary(int used, int slots, int kinds, List<LootCount> top) {
+        static final Summary EMPTY = new Summary(0, 0, 0, List.of());
+        static final Codec<Summary> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.INT.fieldOf("Used").forGetter(Summary::used), Codec.INT.fieldOf("Slots").forGetter(Summary::slots),
+                Codec.INT.fieldOf("Kinds").forGetter(Summary::kinds),
+                LootCount.CODEC.listOf().fieldOf("Top").forGetter(Summary::top)).apply(i, Summary::new));
+    }
+
+    private Summary summarize() {
+        List<LootCount> loot = loot();
+        return new Summary(usedSlots(), storage.size(), loot.size(),
+                loot.subList(0, Math.min(SUMMARY_KINDS, loot.size())));
+    }
+
+    /** Damage at the current speed, how full it is, the most common contents and the kills, above Create's stress line. */
+    @Override
+    public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+        line("title").forGoggles(tooltip);
+        double damage = isOverStressed() ? 0.0D : damageFor(getSpeed());
+        if (damage > 0.0D) {
+            line("damage", value(CreateLang.number(damage).component(), ChatFormatting.AQUA)).style(ChatFormatting.GRAY)
+                    .forGoggles(tooltip, 1);
+        } else {
+            line("too_slow").style(ChatFormatting.GOLD).forGoggles(tooltip, 1);
+        }
+        boolean full = summary.slots() > 0 && summary.used() == summary.slots();
+        line("storage", value(Component.literal(String.valueOf(summary.used())),
+                full ? ChatFormatting.RED : ChatFormatting.AQUA), summary.slots()).style(ChatFormatting.GRAY)
+                .forGoggles(tooltip, 1);
+        int shown = Math.min(isPlayerSneaking ? SUMMARY_KINDS : 3, summary.top().size());
+        for (LootCount loot : summary.top().subList(0, shown)) {
+            CreateLang.text(loot.count() + "x ").add(loot.name()).style(ChatFormatting.DARK_GRAY).forGoggles(tooltip, 2);
+        }
+        if (summary.kinds() > shown) {
+            line("more", summary.kinds() - shown).style(ChatFormatting.DARK_GRAY).forGoggles(tooltip, 2);
+        }
+        line("kills", value(Component.literal(String.valueOf(kills)), ChatFormatting.AQUA)).style(ChatFormatting.GRAY)
+                .forGoggles(tooltip, 1);
+        super.addToGoggleTooltip(tooltip, isPlayerSneaking);
+        return true;
+    }
+
+    private static LangBuilder line(String key, Object... args) {
+        return CreateLang.builder().add(Component.translatable("blightworks.goggles.grinder." + key, args));
+    }
+
+    private static Component value(MutableComponent value, ChatFormatting colour) {
+        return value.withStyle(colour);
     }
 }

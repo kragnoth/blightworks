@@ -26,7 +26,8 @@ def belt(facing="east"):
     return ("blightworks:low_belt", {"facing": facing})
 
 
-GRINDER = ("blightworks:grinder_head", {"axis": "z", "support": "down"})
+def grinder(support="down"):
+    return ("blightworks:grinder_head", {"axis": "z", "support": support})
 
 
 def build(path, size, blocks):
@@ -84,6 +85,16 @@ build("grinder_head/grinding", (5, 3, 5), {
     (4, 1, 2): gear("x"),
     (2, 1, 2): belt(), (3, 1, 2): belt(),
     (1, 1, 2): low_shaft("z"),
-    (0, 1, 2): GRINDER,
+    (0, 1, 2): grinder(),
     (0, 1, 3): SHAFT_Z, (0, 1, 4): SHAFT_Z,
+})
+
+# 4) two heads on the arm of a bearing; the barrel on top shows up later
+PLANKS = ("minecraft:oak_planks", {})
+build("grinder_head/contraption", (7, 4, 7), {
+    (3, 0, 3): SHAFT_Y,
+    (3, 1, 3): ("create:mechanical_bearing", {"facing": "up"}),
+    (2, 2, 3): PLANKS, (3, 2, 3): PLANKS, (4, 2, 3): PLANKS,
+    (1, 2, 3): grinder("east"), (5, 2, 3): grinder("west"),
+    (3, 3, 3): ("minecraft:barrel", {"facing": "up", "open": "false"}),
 })

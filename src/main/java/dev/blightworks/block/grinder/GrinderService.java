@@ -1,5 +1,15 @@
 package dev.blightworks.block.grinder;
 
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.core.particles.ParticleTypes;
+import java.util.function.Predicate;
+import java.util.List;
+import com.simibubi.create.content.logistics.filter.FilterItemStack;
 import com.mojang.authlib.GameProfile;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.api.stress.BlockStressValues;
@@ -101,13 +111,55 @@ public final class GrinderService {
         }
     }
 
-    public static void noteHit(LivingEntity target, ServerLevel level, BlockPos head) {
-        LAST_HIT.put(target, new HeadSink(level, GlobalPos.of(level.dimension(), head.immutable())));
+    /** Kill drops go to the Grinder Head placed at {@code head}. */
+    public static KillSink headSink(ServerLevel level, BlockPos head) {
+        return new HeadSink(level, GlobalPos.of(level.dimension(), head.immutable()));
     }
 
-    /** A hit by a Grinder Head riding a contraption (GrinderMovementBehaviour). */
-    public static void noteHit(LivingEntity target, KillSink sink) {
-        LAST_HIT.put(target, sink);
+    /**
+     * One round of hits on everything in {@code box} the filter lets through, by a placed head or a moving one.
+     * Mobs: a fake-player attack, so kills count as player kills (XP, player-only loot); retaliation is filtered in
+     * {@link #onChangeTarget}. Players: an attacker-less damage type, because a fake-player attack on a player is
+     * refused when the server has PvP off.
+     *
+     * @param extra a further condition on the targets
+     * @return how many died
+     */
+    public static int grind(ServerLevel level, AABB box, Vec3 centre, double damage, FilterItemStack filter,
+            Predicate<LivingEntity> extra, KillSink sink) {
+        boolean hurtPlayers = BlightConfig.GRINDER_DAMAGES_PLAYERS.get();
+        List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class, box,
+                e -> e.isAlive() && !(e instanceof ArmorStand) && !(e instanceof FakePlayer)
+                        && (hurtPlayers || !(e instanceof Player)) && extra.test(e) && MobFilter.allows(filter, e));
+        if (targets.isEmpty()) {
+            return 0;
+        }
+        FakePlayer fake = fakePlayer(level);
+        fake.setPos(centre.x, centre.y - 0.5D, centre.z);
+        DamageSource mobSource = level.damageSources().playerAttack(fake);
+        DamageSource playerSource = level.damageSources().source(GRINDER_DAMAGE);
+        boolean hitAny = false;
+        int kills = 0;
+        for (LivingEntity target : targets) {
+            Vec3 velocity = target.getDeltaMovement();
+            // before the hit: a killing blow drops the loot inside hurtServer, and onDrops looks this up
+            LAST_HIT.put(target, sink);
+            if (target.hurtServer(level, target instanceof Player ? playerSource : mobSource, (float) damage)) {
+                hitAny = true;
+                // no knockback (it would throw mobs off the belt) and let our own interval decide the next hit
+                target.setDeltaMovement(velocity);
+                target.invulnerableTime = 0;
+                if (!target.isAlive()) {
+                    kills++;
+                }
+            }
+        }
+        if (hitAny) {
+            level.sendParticles(ParticleTypes.CRIT, centre.x, centre.y, centre.z, 6, 0.25D, 0.25D, 0.25D, 0.15D);
+            level.playSound(null, BlockPos.containing(centre), SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 0.4F,
+                    1.0F + level.getRandom().nextFloat() * 0.3F);
+        }
+        return kills;
     }
 
     /** Where the killing blow's drops go, if a grinder dealt it. */

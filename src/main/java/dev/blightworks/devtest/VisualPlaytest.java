@@ -1,5 +1,9 @@
 package dev.blightworks.devtest;
 
+import net.minecraft.world.item.Items;
+import dev.blightworks.block.grinder.GrinderHeadBlockEntity;
+import com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringBehaviour;
+import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.mojang.logging.LogUtils;
 import com.simibubi.create.content.contraptions.bearing.MechanicalBearingBlockEntity;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
@@ -45,9 +49,10 @@ public final class VisualPlaytest {
     private static final Logger LOG = LogUtils.getLogger();
     private static final BlockPos AT = new BlockPos(8, -60, 8);
     /** Camera position, then target, relative to {@link #AT}. */
-    private static final double[][] CAMERAS = {{3.5, 4, 7.5, 3.5, 0.8, 2.5}, {12.5, 4.5, 6.5, 12.5, 1.5, 1.5}};
-    private static final String[] NAMES = {"blocks", "contraption"};
-    private static final List<String> PONDERS = List.of("low_belt_connector", "grinder_head");
+    private static final double[][] CAMERAS = {{3.5, 4, 7.5, 3.5, 0.8, 2.5}, {12.5, 4.5, 6.5, 12.5, 1.5, 1.5},
+            {7.2, 1.2, 5.6, 5.5, 0.4, 4.5}, {3.5, 4, 7.5, 3.5, 0.8, 2.5}};
+    private static final String[] NAMES = {"blocks", "contraption", "filter_slot", "overstress"};
+    private static final List<String> PONDERS = List.of("low_belt_connector", "grinder_head", "grinder_head#2");
 
     private static int step, wait = 40, shot;
 
@@ -109,6 +114,15 @@ public final class VisualPlaytest {
                 go(2, 140);
             }
             case 2 -> {
+                if (NAMES[shot].equals("overstress") && !flashed) {
+                    flashed = true;
+                    flash(mc);
+                    go(2, 4); // photographed while it fades
+                    return;
+                }
+                if (NAMES[shot].equals("filter_slot")) {
+                    goggles(mc);
+                }
                 mc.setScreen(new Pause());
                 go(3, 15);
             }
@@ -129,20 +143,74 @@ public final class VisualPlaytest {
                 go(6, 5);
             }
             case 6 -> {
-                if (shot >= PONDERS.size()) {
+                if (shot >= PONDERS.size() + 2) {
                     LOG.info("VISUALTEST finished");
                     mc.stop();
                     return;
                 }
-                mc.setScreen(PonderUI.of(new ItemStack(BuiltInRegistries.ITEM.getValue(
-                        Identifier.fromNamespaceAndPath("blightworks", PONDERS.get(shot))))));
+                if (shot >= PONDERS.size()) {
+                    mc.setScreen(null);
+                    DevTestJei.show(shot == PONDERS.size());
+                    go(7, 20);
+                    return;
+                }
+                String[] ponder = PONDERS.get(shot).split("#"); // item, and #2 for its second scene
+                PonderUI ui = PonderUI.of(new ItemStack(BuiltInRegistries.ITEM.getValue(
+                        Identifier.fromNamespaceAndPath("blightworks", ponder[0]))));
+                mc.setScreen(ui);
+                if (ponder.length > 1) {
+                    secondScene(ui);
+                }
                 go(7, 260);
             }
             case 7 -> {
-                shoot(mc, "ponder_" + PONDERS.get(shot++));
+                shoot(mc, shot < PONDERS.size() ? "ponder_" + PONDERS.get(shot).replace('#', '_')
+                        : shot == PONDERS.size() ? "jei_making" : "jei_spawns");
+                shot++;
                 go(6, 3);
             }
             default -> {
+            }
+        }
+    }
+
+    private static void secondScene(PonderUI ui) {
+        try {
+            var scroll = PonderUI.class.getDeclaredMethod("scroll", boolean.class);
+            scroll.setAccessible(true);
+            if (!(boolean) scroll.invoke(ui, true)) {
+                LOG.error("VISUALTEST ponder has no second scene");
+            }
+        } catch (ReflectiveOperationException e) {
+            LOG.error("VISUALTEST ponder", e);
+        }
+    }
+
+    private static boolean flashed;
+
+    /** Client side only: every kinetic block here believes its network was just overstressed. */
+    private static void flash(Minecraft mc) {
+        try {
+            var field = KineticBlockEntity.class.getDeclaredField("overStressed");
+            field.setAccessible(true);
+            for (BlockPos p : BlockPos.betweenClosed(AT, AT.offset(8, 3, 5))) {
+                if (mc.level.getBlockEntity(p) instanceof KineticBlockEntity be) {
+                    field.setBoolean(be, true);
+                    be.effects.triggerOverStressedEffect(); // create-only
+                }
+            }
+        } catch (ReflectiveOperationException e) {
+            LOG.error("VISUALTEST flash", e);
+        }
+    }
+
+    /** What the goggles say about the head with the filter. */
+    private static void goggles(Minecraft mc) {
+        if (mc.level.getBlockEntity(AT.offset(5, 0, 4)) instanceof GrinderHeadBlockEntity head) {
+            for (boolean sneaking : new boolean[] {false, true}) {
+                List<Component> lines = new java.util.ArrayList<>();
+                head.addToGoggleTooltip(lines, sneaking);
+                LOG.info("VISUALTEST goggles: {}", lines.stream().map(Component::getString).toList());
             }
         }
     }
@@ -173,6 +241,11 @@ public final class VisualPlaytest {
         level.setBlockAndUpdate(AT.offset(2, 0, 4), shaftZ);
         motor(level, AT.offset(4, 0, 4), Direction.EAST);
         level.setBlockAndUpdate(AT.offset(5, 0, 4), grinder.setValue(GrinderHeadBlock.AXIS, Direction.Axis.X));
+        GrinderHeadBlockEntity head = (GrinderHeadBlockEntity) level.getBlockEntity(AT.offset(5, 0, 4));
+        head.getBehaviour(FilteringBehaviour.TYPE).setFilter(new ItemStack(Items.ZOMBIE_SPAWN_EGG));
+        for (var loot : List.of(Items.ROTTEN_FLESH, Items.BONE, Items.ARROW, Items.STRING, Items.GUNPOWDER)) {
+            head.store(new ItemStack(loot, 40));
+        }
         motor(level, AT.offset(5, 0, 1), Direction.SOUTH);
         level.setBlockAndUpdate(AT.offset(5, 0, 2), grinder.setValue(GrinderHeadBlock.AXIS, Direction.Axis.Z));
         motor(level, AT.offset(7, 0, 2), Direction.UP);

@@ -41,6 +41,7 @@ public class LowShaftRenderer implements BlockEntityRenderer<LowShaftBlockEntity
         SuperByteBuffer shaft = CachedBuffers.block(KineticBlockEntityRenderer.shaft(state.axis));
         shaft.translateY(LowRenderHelper.AXLE_DROP)
                 .light(state.lightCoords)
+                .color(state.tint)
                 .rotateCentered(state.angle, Direction.get(Direction.AxisDirection.POSITIVE, state.axis))
                 .submit(ms, collector);
         LowRenderHelper.endTop(state, ms, collector);

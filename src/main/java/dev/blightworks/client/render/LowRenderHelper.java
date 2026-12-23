@@ -33,6 +33,7 @@ final class LowRenderHelper {
     static void extractKinetic(KineticBlockEntity be, LowRenderState state, float partialTicks) {
         state.state = be.getBlockState();
         state.speed = be.getSpeed();
+        state.tint = be.effects.tint(); // create-only
         state.renderTime = KineticBlockEntityRenderer.getRenderTime(be.getLevel(), partialTicks);
     }
 

@@ -54,6 +54,7 @@ public class LowGearRenderer implements BlockEntityRenderer<LowGearBlockEntity, 
             SuperByteBuffer half = CachedBuffers.partialFacing(AllPartialModels.SHAFT_HALF, state.state, direction);
             half.translateY(LowRenderHelper.AXLE_DROP)
                     .light(state.lightCoords)
+                    .color(state.tint)
                     .rotateCentered(angle, Direction.get(Direction.AxisDirection.POSITIVE, axis))
                     .submit(ms, collector);
         }
