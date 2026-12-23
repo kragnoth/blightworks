@@ -2,8 +2,8 @@ package dev.blightworks.client.ponder;
 
 import dev.blightworks.Blightworks;
 import dev.blightworks.registry.ModItems;
-import net.createmod.ponder.api.registration.PonderPlugin;
-import net.createmod.ponder.api.registration.PonderSceneRegistrationHelper;
+import net.createmod.ponder.api.client.registration.PonderPlugin;
+import net.createmod.ponder.api.client.registration.PonderSceneRegistrationHelper;
 import net.minecraft.resources.Identifier;
 
 /** Ponder scenes for the items that need a demonstration; the rest only have hold-Shift tooltips. */

@@ -1,6 +1,7 @@
 package dev.blightworks.block.low;
 
 import com.simibubi.create.AllItems;
+import com.simibubi.create.content.equipment.extendoGrip.ExtendoGripItem;
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import com.simibubi.create.foundation.placement.PoleHelper;
 import com.simibubi.create.infrastructure.config.AllConfigs;
@@ -13,8 +14,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.ai.attributes.AttributeInstance;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -178,8 +177,7 @@ public final class LowPlacement {
             final Direction.Axis axle = axleAxis(state);
             List<Direction> directions =
                     IPlacementHelper.orderedByDistance(pos, ray.getLocation(), dir -> dir.getAxis() == axle);
-            int range = AllConfigs.placementAssistRange();
-            // (1.21.1 added Create's Extendo Grip bonus here; the Extendo Grip is not in creating-minamalism)
+            int range = ExtendoGripItem.extendPlacementRange(player, AllConfigs.placementAssistRange());
             for (Direction dir : directions) {
                 int poles = attachedPoles(world, pos, dir);
                 if (poles >= range) {

@@ -4,16 +4,8 @@ import com.simibubi.create.api.behaviour.movement.MovementBehaviour;
 import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
 import com.simibubi.create.content.contraptions.OrientedContraptionEntity;
 import com.simibubi.create.content.contraptions.behaviour.MovementContext;
-import com.simibubi.create.content.contraptions.render.ActorVisual;
-import com.simibubi.create.content.contraptions.render.ContraptionMatrices;
-import com.simibubi.create.foundation.virtualWorld.VirtualRenderWorld;
-import dev.blightworks.client.render.GrinderContraptionRenderer;
-import dev.blightworks.client.visual.GrinderActorVisual;
 import dev.blightworks.config.BlightConfig;
-import dev.engine_room.flywheel.api.visualization.VisualizationContext;
-import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 import java.util.List;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -26,11 +18,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
-import org.jspecify.annotations.Nullable;
 
 /**
  * The Grinder Head as a contraption actor (bearing, gantry, piston, train). While the contraption moves, the discs
@@ -80,7 +69,7 @@ public class GrinderMovementBehaviour implements MovementBehaviour {
         for (LivingEntity target : targets) {
             Vec3 velocity = target.getDeltaMovement();
             GrinderService.noteHit(target, sink); // before the hit: a killing blow drops loot inside hurtServer
-            if (target.hurtServer(server, target instanceof Player ? playerSource : mobSource, (float) damage)) {  // PORT~ 0.89 applied rename: hurt -> hurtServer (check) | 0.89 applied args: + -> server,  (check)
+            if (target.hurtServer(server, target instanceof Player ? playerSource : mobSource, (float) damage)) {
                 hitAny = true;
                 target.setDeltaMovement(velocity);
                 target.invulnerableTime = 0;
@@ -90,7 +79,7 @@ public class GrinderMovementBehaviour implements MovementBehaviour {
             Vec3 c = context.position;
             server.sendParticles(ParticleTypes.CRIT, c.x, c.y, c.z, 6, 0.25D, 0.25D, 0.25D, 0.15D);
             server.playSound(null, BlockPos.containing(c), SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 0.4F,
-                    1.0F + server.random.nextFloat() * 0.3F);  // PORT? 0.97 Level.random : RandomSource still works (callers_moved); vanilla uses Level.getRandom() -> RandomSource [callsite 128.5/146]
+                    1.0F + server.getRandom().nextFloat() * 0.3F);
         }
     }
 
@@ -103,33 +92,16 @@ public class GrinderMovementBehaviour implements MovementBehaviour {
                 return stack;
             }
             try {
-                return ItemHelper.insertItemStacked(context.contraption.getStorage().getAllItems(), stack, false);
+                return ItemHandlerHelper.insertItemStacked(context.contraption.getStorage().getAllItems(), stack, false);
             } catch (IllegalStateException notReady) {
                 return stack;
             }
         }
     }
 
-    /** The discs and shaft are drawn by the actor visual (or the fallback renderer) so they can spin. */
+    /** The discs and shaft are drawn spinning by GrinderMovementRender / GrinderActorVisual (client). */
     @Override
     public boolean disableBlockEntityRendering() {
         return true;
-    }
-
-    @Override
-    @OnlyIn(Dist.CLIENT)
-    public void renderInContraption(MovementContext context, VirtualRenderWorld renderWorld, ContraptionMatrices matrices,
-            MultiBufferSource buffer) {
-        if (!VisualizationManager.supportsVisualization(context.world)) {
-            GrinderContraptionRenderer.render(context, renderWorld, matrices, buffer);
-        }
-    }
-
-    @Override
-    @OnlyIn(Dist.CLIENT)
-    @Nullable
-    public ActorVisual createVisual(VisualizationContext visualizationContext, VirtualRenderWorld simulationWorld,
-            MovementContext movementContext) {
-        return new GrinderActorVisual(visualizationContext, simulationWorld, movementContext);
     }
 }

@@ -14,19 +14,24 @@ only. Install one of the two, they share the mod id.
 
 Server tests (no window): `./gradlew runGameTestServer runSlagworksGameTestServer --parallel --configuration-cache`.
 
-## Switched off (code kept in `src/disabled/java`, not compiled)
+## Back since 1.3.0.5
 
-| Feature | Why | Back on when |
-|---|---|---|
-| Grinder Head on contraptions (bearings, gantries, trains; drops into contraption storage) and Low Belts moving as one piece on contraptions | creating-minamalism has no contraptions yet | contraptions land there: move `src/disabled/java` back, call `LowBeltContraptions.register()` and `GrinderContraptionSupport.registerContraptionSupport()` in common setup (see `Blightworks`) |
-| Ponder scenes | creating-minamalism has no Ponder | Ponder is ported |
-| Extendo Grip bonus to placement range | no Extendo Grip in creating-minamalism | it is ported (`LowPlacement`, see 1.21.1) |
+Everything the first 26.1.2 build had switched off works again, now that creating-minamalism has the parts:
+
+- Grinder Head on contraptions (`GrinderMovementBehaviour`): kills go into the contraption's storage. Drawn by
+  `GrinderActorVisual` (Flywheel) or `GrinderMovementRender`; Slagworks has no actor visuals, its jar uses the renderer
+  (lines ending in `// create-only` are left out of the Slagworks sources).
+- Low Belts move as one piece on contraptions (`LowBeltContraptions`).
+- Ponder scenes (`client/ponder`), Extendo Grip placement range (`LowPlacement`).
+- Flywheel visuals (`client/visual`), rewritten on the port's `KineticBlockEntityVisual`; the renderers draw when
+  Flywheel is off. No network / overstress tint (the port has none).
+
+Client check without a window: `tools/visual_test.sh` (screenshots with and without Flywheel, plays every Ponder scene).
 
 ## Changed
 
-- Rendering: no Flywheel. The four block entity renderers (Low Shaft, Low Shaft with Gear, Low Belt, Grinder Head) use
-  26.1's extract -> render state -> submit, with the port's `SuperByteBuffer` / `CachedBuffers`; same pieces, transforms
-  and belt scroll as the old fallback renderers. The Flywheel visuals are gone (see `main` for them).
+- Rendering: the four block entity renderers use 26.1's extract -> render state -> submit, with the port's
+  `SuperByteBuffer` / `CachedBuffers`.
 - Grinder Head storage: NeoForge transfer API (`ItemStacksResourceHandler`); funnels / chutes / hoppers get an
   extract-only `ResourceHandler<ItemResource>`. Still grows to the configured slot count on load, never shrinks.
 - Blocks: `onRemove` -> `affectNeighborsAfterRemoval` (belt runs still break as one); light blocking via

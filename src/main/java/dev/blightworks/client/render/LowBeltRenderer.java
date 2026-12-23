@@ -17,7 +17,7 @@ import com.simibubi.create.AllPartialModels;
 import dev.blightworks.block.low.LowBeltBlock;
 import dev.blightworks.block.low.LowBeltBlockEntity;
 
-/** One half-slab belt segment (26.1.2: extract -> submit, no Flywheel). */
+/** One half-slab belt segment (26.1.2: extract -> submit; used when Flywheel is off). */
 public class LowBeltRenderer implements BlockEntityRenderer<LowBeltBlockEntity, LowRenderState> {
     public LowBeltRenderer(BlockEntityRendererProvider.Context context) {}
 

@@ -17,7 +17,7 @@ import dev.blightworks.block.low.LowBeltBlockEntity;
 import dev.blightworks.block.low.LowShaftBlock;
 import dev.blightworks.block.low.LowShaftBlockEntity;
 
-/** Create's shaft lowered 4/16 plus the belt top run (26.1.2: extract -> submit, no Flywheel). */
+/** Create's shaft lowered 4/16 plus the belt top run (26.1.2: extract -> submit; used when Flywheel is off). */
 public class LowShaftRenderer implements BlockEntityRenderer<LowShaftBlockEntity, LowRenderState> {
     public LowShaftRenderer(BlockEntityRendererProvider.Context context) {}
 

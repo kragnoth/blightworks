@@ -2,7 +2,9 @@ package dev.blightworks;
 
 import dev.blightworks.blight.BlightService;
 import dev.blightworks.client.ClientSetup;
+import dev.blightworks.block.grinder.GrinderContraptionSupport;
 import dev.blightworks.block.grinder.GrinderService;
+import dev.blightworks.block.low.LowBeltContraptions;
 import dev.blightworks.config.BlightConfig;
 import dev.blightworks.compat.TarboundSoulDrops;
 import dev.blightworks.event.WitherbileDrops;
@@ -40,6 +42,13 @@ public class Blightworks {
         ModItems.ITEMS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
         if (FMLEnvironment.getDist() == Dist.CLIENT) {
+            if (Boolean.getBoolean("blightworks.visualtest")) { // dev only, not in the jars
+                try {
+                    Class.forName("dev.blightworks.devtest.VisualPlaytest").getMethod("start").invoke(null);
+                } catch (ReflectiveOperationException e) {
+                    throw new IllegalStateException(e);
+                }
+            }
             dev.blightworks.client.GrinderPartials.init();
             modBus.addListener(ClientSetup::onClientSetup);
             modBus.addListener(ClientSetup::onRegisterRenderers);
@@ -70,8 +79,8 @@ public class Blightworks {
                 ModBlockEntities.GRINDER_HEAD.get(), (be, side) -> be.extractOnlyHandler()));
         modBus.addListener((FMLCommonSetupEvent e) -> e.enqueueWork(() -> {
             GrinderService.registerStress();
-            // Contraptions are not ported to creating-minamalism yet: LowBeltContraptions.register() and
-            // GrinderContraptionSupport.registerContraptionSupport() live in src/disabled until they are.
+            LowBeltContraptions.register();
+            GrinderContraptionSupport.registerContraptionSupport();
             // the Lensed Goggles count as Create's Engineer's Goggles (stress and info overlays)
             GogglesItem.addIsWearingPredicate(LensWear::isWearingLensedGoggles);
         }));

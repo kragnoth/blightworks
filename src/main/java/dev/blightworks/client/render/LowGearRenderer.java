@@ -19,7 +19,7 @@ import dev.blightworks.block.low.LowGearBlockEntity;
 
 /**
  * A half shaft on every shaft face (both axle stubs and the DOWN input), all at the block's own speed (rigid axle, no
- * gearbox sign flips), lowered 4/16, plus the belt top run. 26.1.2: extract -> submit, no Flywheel.
+ * gearbox sign flips), lowered 4/16, plus the belt top run. 26.1.2: extract -> submit; used when Flywheel is off.
  */
 public class LowGearRenderer implements BlockEntityRenderer<LowGearBlockEntity, LowRenderState> {
     public LowGearRenderer(BlockEntityRendererProvider.Context context) {}

@@ -105,7 +105,7 @@ public final class GrinderService {
         LAST_HIT.put(target, new HeadSink(level, GlobalPos.of(level.dimension(), head.immutable())));
     }
 
-    /** A hit by a Grinder Head riding a contraption (GrinderMovementBehaviour; off on 26.1.2, see src/disabled). */
+    /** A hit by a Grinder Head riding a contraption (GrinderMovementBehaviour). */
     public static void noteHit(LivingEntity target, KillSink sink) {
         LAST_HIT.put(target, sink);
     }

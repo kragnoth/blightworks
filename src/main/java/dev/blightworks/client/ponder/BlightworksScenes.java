@@ -7,16 +7,17 @@ import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
 import dev.blightworks.block.low.LowBeltBlock;
 import dev.blightworks.registry.ModBlocks;
 import dev.blightworks.registry.ModItems;
-import com.simibubi.create.foundation.lib.math.Pointing;
-import net.createmod.ponder.api.PonderPalette;
-import net.createmod.ponder.api.element.ElementLink;
-import net.createmod.ponder.api.element.EntityElement;
-import net.createmod.ponder.api.scene.SceneBuilder;
-import net.createmod.ponder.api.scene.SceneBuildingUtil;
-import net.createmod.ponder.api.scene.Selection;
+import net.createmod.catnip.api.math.Pointing;
+import net.createmod.ponder.api.client.PonderPalette;
+import net.createmod.ponder.api.client.element.ElementLink;
+import net.createmod.ponder.api.client.element.EntityElement;
+import net.createmod.ponder.api.client.scene.SceneBuilder;
+import net.createmod.ponder.api.client.scene.SceneBuildingUtil;
+import net.createmod.ponder.api.client.scene.Selection;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.ItemStack;
@@ -205,13 +206,13 @@ public final class BlightworksScenes {
         scene.idle(10);
 
         ElementLink<EntityElement> zombie = scene.world().createEntity(w -> {
-            Zombie z = EntityType.ZOMBIE.create(w);  // PORT? 0.99 EntityType.create(Level) -> Entity -> EntityType.create(Level, EntitySpawnReason) -> Entity [callsite 67/74; body overlap 100%; needs a EntitySpawnReason]
+            Zombie z = EntityType.ZOMBIE.create(w, EntitySpawnReason.COMMAND);
             Vec3 p = util.vector().topOf(util.grid().at(1, 1, 2));
             z.setPos(p.x, p.y - 0.5D, p.z);
             z.xo = p.x;
             z.yo = p.y - 0.5D;
             z.zo = p.z;
-            z.setNoAi(true);  // PORT? 0.76 Mob.setNoAi(boolean) -> void still works (callers_moved); vanilla uses Mob.convertTo(EntityType, ConversionParams, ConversionParams.AfterConversion) -> Mob [callsite 3/4]
+            z.setNoAi(true);
             z.setYRot(90.0F);
             z.yRotO = 90.0F;
             z.setYHeadRot(90.0F);

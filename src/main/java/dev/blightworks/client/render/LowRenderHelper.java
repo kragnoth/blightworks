@@ -19,7 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Drawing of the half-slab belt's top run, the same pieces, orientation and scroll direction as Create's BeltRenderer
- * horizontal case. 26.1.2: values come from {@link LowRenderState} (extract), pieces are submitted (no Flywheel).
+ * horizontal case. 26.1.2: values come from {@link LowRenderState} (extract), pieces are submitted (used when Flywheel is off).
  */
 final class LowRenderHelper {
     /** The run is lowered 5/16 so its top sits at 8/16. */

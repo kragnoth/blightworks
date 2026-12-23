@@ -1,9 +1,13 @@
 package dev.blightworks.devtest;
 
+import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
+import com.simibubi.create.content.contraptions.Contraption;
+import com.simibubi.create.content.contraptions.bearing.MechanicalBearingBlockEntity;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import dev.blightworks.Blightworks;
 import dev.blightworks.block.grinder.GrinderHeadBlock;
 import dev.blightworks.block.grinder.GrinderHeadBlockEntity;
+import dev.blightworks.block.low.LowBeltBlock;
 import dev.blightworks.registry.ModBlocks;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -43,6 +47,8 @@ public final class Playtests {
         TESTS.put("recipes_load", Playtests::recipesLoad);
         TESTS.put("grinder_kills_and_stores", Playtests::grinderKillsAndStores);
         TESTS.put("low_shaft_carries_power", Playtests::lowShaftCarriesPower);
+        TESTS.put("grinder_on_contraption", Playtests::grinderOnContraption);
+        TESTS.put("low_belt_moves_as_one", Playtests::lowBeltMovesAsOne);
         TESTS.forEach((name, fn) -> FUNCTIONS.register(name, () -> fn));
         FUNCTIONS.register(modBus);
         modBus.addListener(Playtests::register);
@@ -116,6 +122,64 @@ public final class Playtests {
         h.succeedWhen(() -> {
             var be = (GrinderHeadBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(shaft.east()));
             h.assertTrue(Math.abs(be.getSpeed()) == 64, "no power through the low shaft: " + be.getSpeed());
+        });
+    }
+
+    private static BlockState create(String path) {
+        return BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath("create", path)).defaultBlockState();
+    }
+
+    /** A bearing facing up at {@code pos}, driven from below, assembled after 5 ticks. */
+    private static void bearing(GameTestHelper h, BlockPos pos, int rpm) {
+        h.setBlock(pos, create("mechanical_bearing").setValue(BlockStateProperties.FACING, Direction.UP));
+        motor(h, pos.below(), Direction.UP, rpm);
+        h.runAfterDelay(5, () -> ((MechanicalBearingBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(pos)))
+                .assemble());
+    }
+
+    private static Contraption contraption(GameTestHelper h) {
+        var found = h.getLevel().getEntitiesOfClass(AbstractContraptionEntity.class, h.getBounds().inflate(2));
+        h.assertTrue(found.size() == 1, "contraptions: " + found.size());
+        return found.get(0).getContraption();
+    }
+
+    /** Bearing > chest > Grinder Head on the chest's side: the head comes along unglued, kills, and fills the chest. */
+    private static void grinderOnContraption(GameTestHelper h) {
+        BlockPos bearing = new BlockPos(3, 3, 3);
+        BlockPos chest = bearing.above();
+        h.setBlock(chest, net.minecraft.world.level.block.Blocks.CHEST);
+        h.setBlock(chest.east(), ModBlocks.GRINDER_HEAD.get().defaultBlockState()
+                .setValue(GrinderHeadBlock.AXIS, Direction.Axis.Z).setValue(GrinderHeadBlock.SUPPORT, Direction.WEST));
+        h.setBlock(bearing.west(), net.minecraft.world.level.block.Blocks.STONE);
+        bearing(h, bearing, 16);
+        h.runAfterDelay(10, () -> h.spawnWithNoFreeWill(EntityType.CHICKEN, chest.west()));
+        h.succeedWhen(() -> {
+            Contraption c = contraption(h);
+            h.assertTrue(c.getBlocks().size() == 2, "blocks on the contraption: " + c.getBlocks().keySet());
+            var items = c.getStorage().getAllItems();
+            int meat = 0;
+            for (int i = 0; i < items.getSlots(); i++) {
+                meat += items.getStackInSlot(i).is(net.minecraft.world.item.Items.CHICKEN)
+                        ? items.getStackInSlot(i).getCount() : 0;
+            }
+            h.assertTrue(meat > 0, "no loot in the contraption's chest; mobs " + h.getLevel().getEntitiesOfClass(
+                    net.minecraft.world.entity.animal.chicken.Chicken.class, h.getBounds()));
+        });
+    }
+
+    /** A bearing under one end of a Low Belt takes the segment and the far end along. */
+    private static void lowBeltMovesAsOne(GameTestHelper h) {
+        BlockPos bearing = new BlockPos(2, 3, 3);
+        BlockState end = ModBlocks.LOW_SHAFT.get().defaultBlockState()
+                .setValue(BlockStateProperties.HORIZONTAL_AXIS, Direction.Axis.Z);
+        h.setBlock(bearing.above(), end);
+        h.setBlock(bearing.above().east(), ModBlocks.LOW_BELT.get().defaultBlockState()
+                .setValue(LowBeltBlock.FACING, Direction.EAST));
+        h.setBlock(bearing.above().east(2), end);
+        bearing(h, bearing, 16);
+        h.succeedWhen(() -> {
+            int blocks = contraption(h).getBlocks().size();
+            h.assertTrue(blocks == 3, "belt blocks moved: " + blocks);
         });
     }
 

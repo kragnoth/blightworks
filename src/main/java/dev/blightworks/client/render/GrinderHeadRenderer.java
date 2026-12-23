@@ -17,7 +17,7 @@ import dev.blightworks.block.grinder.GrinderHeadBlock;
 import dev.blightworks.block.grinder.GrinderHeadBlockEntity;
 import dev.blightworks.client.GrinderPartials;
 
-/** Create's shaft plus the saw discs, spinning about the axle (26.1.2: extract -> submit, no Flywheel). */
+/** Create's shaft plus the saw discs, spinning about the axle (26.1.2: extract -> submit; used when Flywheel is off). */
 public class GrinderHeadRenderer implements BlockEntityRenderer<GrinderHeadBlockEntity, LowRenderState> {
     public GrinderHeadRenderer(BlockEntityRendererProvider.Context context) {}
 

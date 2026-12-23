@@ -4,7 +4,7 @@ import com.simibubi.create.api.behaviour.movement.MovementBehaviour;
 import com.simibubi.create.api.contraption.BlockMovementChecks;
 import dev.blightworks.registry.ModBlocks;
 
-/** Was GrinderService.registerContraptionSupport() on 1.21.1; call from common setup once contraptions are ported. */
+/** Registers the Grinder Head as a contraption actor; called from common setup. Drawing: client/ClientSetup. */
 public final class GrinderContraptionSupport {
     private GrinderContraptionSupport() {}
 

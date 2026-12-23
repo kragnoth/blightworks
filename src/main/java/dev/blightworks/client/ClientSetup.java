@@ -1,7 +1,19 @@
 package dev.blightworks.client;
 
 import dev.blightworks.registry.ModBlockEntities;
+import dev.blightworks.registry.ModBlocks;
 import dev.blightworks.registry.ModItems;
+import com.simibubi.create.AllVisuals;
+import com.simibubi.create.content.contraptions.render.actor.AllActorVisuals; // create-only
+import com.simibubi.create.content.contraptions.render.actor.AllMovementRenders;
+import dev.blightworks.client.ponder.BlightworksPonderPlugin;
+import dev.blightworks.client.render.GrinderMovementRender;
+import dev.blightworks.client.visual.GrinderActorVisual; // create-only
+import dev.blightworks.client.visual.GrinderHeadVisual;
+import dev.blightworks.client.visual.LowBeltVisual;
+import dev.blightworks.client.visual.LowGearVisual;
+import dev.blightworks.client.visual.LowShaftVisual;
+import net.createmod.ponder.api.client.PonderIndex;
 import com.simibubi.create.foundation.lib.lang.FontHelper;
 import net.minecraft.world.item.Item;
 import com.simibubi.create.foundation.item.ItemDescription;
@@ -19,9 +31,15 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
  */
 public final class ClientSetup {
     public static void onClientSetup(FMLClientSetupEvent event) {
-        // Create-style hold-Shift descriptions from the .tooltip.* lang keys. No Ponder on 26.1.2 (creating-minamalism
-        // has none); the scenes are kept in src/disabled.
+        PonderIndex.addPlugin(new BlightworksPonderPlugin());
         event.enqueueWork(() -> {
+            AllVisuals.visual(ModBlockEntities.LOW_SHAFT.get(), LowShaftVisual::new);
+            AllVisuals.visual(ModBlockEntities.LOW_GEAR.get(), LowGearVisual::new);
+            AllVisuals.visual(ModBlockEntities.LOW_BELT.get(), LowBeltVisual::new);
+            AllVisuals.visual(ModBlockEntities.GRINDER_HEAD.get(), GrinderHeadVisual::new);
+            AllMovementRenders.register(ModBlocks.GRINDER_HEAD.get(), new GrinderMovementRender());
+            AllActorVisuals.register(ModBlocks.GRINDER_HEAD.get(), GrinderActorVisual::new); // create-only
+            // Create-style hold-Shift descriptions from the .tooltip.* lang keys
             for (Item item : new Item[] {ModItems.WITHERBILE.get(), ModItems.GRAVE_LOAM.get(), ModItems.LOW_SHAFT.get(),
                     ModItems.LOW_GEAR.get(), ModItems.LOW_BELT_CONNECTOR.get(), ModItems.GRINDER_HEAD.get(),
                     ModItems.BLACKOUT_GLASS.get(), ModItems.BLACKOUT_GLASS_PANE.get(), ModItems.BLACKOUT_GLASS_DOOR.get(),
@@ -37,7 +55,7 @@ public final class ClientSetup {
         });
     }
 
-    /** Block entity renderers. creating-minamalism has no Flywheel, so these draw every moving part. */
+    /** Block entity renderers. They draw the moving parts when Flywheel is off. */
     public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(ModBlockEntities.LOW_SHAFT.get(), LowShaftRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.LOW_GEAR.get(), LowGearRenderer::new);

@@ -58,6 +58,14 @@ neoForge {
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
             systemProperty 'blightworks.playtest', 'true'
         }
+        // Hidden-display screenshots and Ponder check: tools/visual_test.sh.
+        visualTest {
+            client()
+            gameDirectory = file('build/visualtest/create')
+            systemProperty 'blightworks.visualtest', 'true'
+            jvmArgument '-Xmx3G'
+            programArguments.addAll '--width', '1280', '--height', '960'
+        }
         // The same tests inside a mod pack: copy its mods and config to build/gametest/pack, without Blightworks, Create,
         // Catnip, Ponder and Flywheel (they come from the build).
         packGameTestServer {
@@ -99,11 +107,20 @@ if (withSlagworks) {
                 systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
                 systemProperty 'blightworks.playtest', 'true'
             }
+            slagworksVisualTest {
+                client()
+                sourceSet = sourceSets.slagworks
+                loadedMods = [mods.blightworksOnSlagworks]
+                gameDirectory = file('build/visualtest/slagworks')
+                systemProperty 'blightworks.visualtest', 'true'
+                jvmArgument '-Xmx3G'
+                programArguments.addAll '--width', '1280', '--height', '960'
+            }
         }
     }
 }
 neoForge.runs.configureEach {
-    if (name != 'slagworksGameTestServer') {
+    if (!name.startsWith('slagworks')) {
         loadedMods = [neoForge.mods.named(mod_id).get()]
     }
 }
@@ -141,9 +158,10 @@ dependencies {
         slagworksRuntimeOnly 'com.kragnoth.slagworks:slagworks'
     }
     runtimeOnly 'com.simibubi.create:create'
-    // Catnip and Ponder types appear in the kinetic base classes.
+    // Catnip, Ponder and Flywheel: kinetic base classes, scenes, visuals.
     def shared = ["net.createmod.catnip:catnip-neoforge:${catnip_version}",
-                  "net.createmod.ponder:ponder-neoforge:${ponder_version}"]
+                  "net.createmod.ponder:ponder-neoforge:${ponder_version}",
+                  "dev.engine-room.flywheel:flywheel-neoforge:${flywheel_version}"]
     // Optional: Jade tooltip line for blighted mobs (compat/jade). The mod runs without Jade.
     shared << "maven.modrinth:jade:${jade_version}"
     // Optional: wear the Blight Lens / Lensed Goggles in a Curios head slot (compat/curios).
@@ -181,9 +199,10 @@ neoForge.ideSyncTask generateModMetadata
 
 if (withSlagworks) {
     def slagSources = tasks.register('slagworksSources', Sync) {
-        from 'src/main/java'
+        from('src/main/java') { exclude 'dev/blightworks/client/visual/GrinderActorVisual.java' } // no actor visuals there
         into 'build/generated/slagworks/java'
         filteringCharset = 'UTF-8'
+        filter { it.endsWith('// create-only') ? null : it }
         filter { it.replace('com.simibubi.create', 'com.kragnoth.slagworks').replace('"tarbound"', '"slagworks"').replace('"create"', '"slagworks"') }
     }
     def slagRange = slagworks_version_range
@@ -198,6 +217,22 @@ if (withSlagworks) {
         }
         filesMatching('META-INF/neoforge.mods.toml') {
             filter { it.replace('modId = "create"', 'modId = "slagworks"').replace(createRange, slagRange) }
+        }
+    }
+    // block ids in the Ponder schematics: gzipped NBT, strings carry their length
+    slagResources.configure {
+        def outDir = destinationDir
+        doLast {
+            new File(outDir, 'assets/blightworks/ponder').eachFileRecurse(groovy.io.FileType.FILES) { f ->
+                def raw = new java.util.zip.GZIPInputStream(new ByteArrayInputStream(f.bytes)).bytes
+                def nbt = new String(raw, 'ISO-8859-1').replaceAll(/(?s)\x00.create:([a-z0-9_\/]+)/) { all, name ->
+                    def id = 'slagworks:' + name
+                    '' + (char) 0 + (char) id.length() + id
+                }
+                f.withOutputStream { o ->
+                    new java.util.zip.GZIPOutputStream(o).withStream { it.write(nbt.getBytes('ISO-8859-1')) }
+                }
+            }
         }
     }
     sourceSets.slagworks.java.srcDir slagSources
