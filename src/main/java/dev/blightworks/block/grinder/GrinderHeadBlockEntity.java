@@ -204,8 +204,9 @@ public class GrinderHeadBlockEntity extends SimpleKineticBlockEntity {
         boolean hitAny = false;
         for (LivingEntity target : targets) {
             Vec3 velocity = target.getDeltaMovement();
+            // before the hit: a killing blow drops the loot inside hurtServer, and onDrops looks this up
+            GrinderService.noteHit(target, server, worldPosition);
             if (target.hurtServer(server, target instanceof Player ? playerSource : mobSource, (float) damage)) {
-                GrinderService.noteHit(target, server, worldPosition);
                 hitAny = true;
                 // no knockback (it would throw mobs off the belt) and let our own interval decide the next hit
                 target.setDeltaMovement(velocity);

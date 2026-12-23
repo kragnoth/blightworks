@@ -79,8 +79,8 @@ public class GrinderMovementBehaviour implements MovementBehaviour {
         boolean hitAny = false;
         for (LivingEntity target : targets) {
             Vec3 velocity = target.getDeltaMovement();
+            GrinderService.noteHit(target, sink); // before the hit: a killing blow drops loot inside hurtServer
             if (target.hurtServer(server, target instanceof Player ? playerSource : mobSource, (float) damage)) {  // PORT~ 0.89 applied rename: hurt -> hurtServer (check) | 0.89 applied args: + -> server,  (check)
-                GrinderService.noteHit(target, sink);
                 hitAny = true;
                 target.setDeltaMovement(velocity);
                 target.invulnerableTime = 0;

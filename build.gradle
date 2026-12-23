@@ -8,7 +8,7 @@ plugins {
 // so no two compiled jars share a name or a mods.toml version. mod_build in gradle.properties is bumped at
 // configuration time whenever a task that compiles is requested; skip with -PnoBump. mod_version is yours to set
 // by hand (bump it for releases); mod_build keeps counting across version changes.
-def compilingTasks = ['build', 'assemble', 'jar', 'classes', 'compileJava', 'runClient', 'runServer', 'runData']
+def compilingTasks = ['build', 'assemble', 'jar', 'slagworksJar', 'classes', 'compileJava', 'runClient', 'runServer', 'runData']
 def requested = gradle.startParameter.taskNames.collect { it.tokenize(':').last() }
 def buildNumber = (project.findProperty('mod_build') ?: '0') as int
 if (!project.hasProperty('noBump') && requested.any { it in compilingTasks }) {
@@ -51,6 +51,22 @@ neoForge {
                     '--output', file('src/generated/resources/').getAbsolutePath(),
                     '--existing', file('src/main/resources/').getAbsolutePath()
         }
+        // Headless server tests (src/main/java/dev/blightworks/devtest).
+        gameTestServer {
+            type = 'gameTestServer'
+            gameDirectory = file('build/gametest/create')
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            systemProperty 'blightworks.playtest', 'true'
+        }
+        // The same tests inside a mod pack: copy its mods and config to build/gametest/pack, without Blightworks, Create,
+        // Catnip, Ponder and Flywheel (they come from the build).
+        packGameTestServer {
+            type = 'gameTestServer'
+            gameDirectory = file('build/gametest/pack')
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            systemProperty 'blightworks.playtest', 'true'
+            jvmArgument '-Xmx3G'
+        }
         configureEach {
             systemProperty 'forge.logging.markers', 'REGISTRIES'
             logLevel = org.slf4j.event.Level.DEBUG
@@ -66,6 +82,36 @@ neoForge {
 
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
+// Slagworks jar: the same sources with Create's package and ids rewritten to Slagworks' (it keeps the port's class and
+// item names). Never edit build/generated/slagworks; everything is written once, against Create.
+def withSlagworks = new File(file(slagworks_dir), 'build.gradle').exists()
+if (withSlagworks) {
+    sourceSets { slagworks { java.srcDirs = []; resources.srcDirs = [] } }
+    neoForge.addModdingDependenciesTo(sourceSets.slagworks)
+    neoForge {
+        mods { blightworksOnSlagworks { sourceSet(sourceSets.slagworks) } }
+        runs {
+            slagworksGameTestServer {
+                type = 'gameTestServer'
+                sourceSet = sourceSets.slagworks
+                loadedMods = [mods.blightworksOnSlagworks]
+                gameDirectory = file('build/gametest/slagworks')
+                systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+                systemProperty 'blightworks.playtest', 'true'
+            }
+        }
+    }
+}
+neoForge.runs.configureEach {
+    if (name != 'slagworksGameTestServer') {
+        loadedMods = [neoForge.mods.named(mod_id).get()]
+    }
+}
+// Dev tests stay out of the jars.
+tasks.withType(Jar).configureEach {
+    exclude 'dev/blightworks/devtest/**', 'data/blightworks/structure/gametest/**'
+}
+
 repositories {
     // Curios API (optional head slot for the Blight Lens / Lensed Goggles)
     exclusiveContent {
@@ -73,6 +119,14 @@ repositories {
         filter { includeGroup 'top.theillusivec4.curios' }
     }
     // Modrinth's Maven, only for the optional Jade compile-time API
+    exclusiveContent {
+        forRepository { maven { url = 'https://maven.createmod.net' } }
+        filter {
+            includeGroup 'net.createmod.catnip'
+            includeGroup 'net.createmod.ponder'
+            includeGroup 'dev.engine-room.flywheel'
+        }
+    }
     exclusiveContent {
         forRepository { maven { url = 'https://api.modrinth.com/maven' } }
         filter { includeGroup 'maven.modrinth' }
@@ -82,10 +136,24 @@ repositories {
 dependencies {
     // Create (creating-minamalism, substituted from the included build in settings.gradle). Runtime mod in the game.
     compileOnly 'com.simibubi.create:create'
+    if (withSlagworks) {
+        slagworksCompileOnly 'com.kragnoth.slagworks:slagworks'
+        slagworksRuntimeOnly 'com.kragnoth.slagworks:slagworks'
+    }
+    runtimeOnly 'com.simibubi.create:create'
+    // Catnip and Ponder types appear in the kinetic base classes.
+    def shared = ["net.createmod.catnip:catnip-neoforge:${catnip_version}",
+                  "net.createmod.ponder:ponder-neoforge:${ponder_version}"]
     // Optional: Jade tooltip line for blighted mobs (compat/jade). The mod runs without Jade.
-    compileOnly "maven.modrinth:jade:${jade_version}"
+    shared << "maven.modrinth:jade:${jade_version}"
     // Optional: wear the Blight Lens / Lensed Goggles in a Curios head slot (compat/curios).
-    compileOnly "top.theillusivec4.curios:curios-neoforge:${curios_version}:api"
+    shared << "top.theillusivec4.curios:curios-neoforge:${curios_version}:api"
+    shared.each {
+        compileOnly it
+        if (withSlagworks) {
+            slagworksCompileOnly it
+        }
+    }
 }
 
 var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
@@ -110,6 +178,36 @@ var generateModMetadata = tasks.register('generateModMetadata', ProcessResources
 }
 sourceSets.main.resources.srcDir generateModMetadata
 neoForge.ideSyncTask generateModMetadata
+
+if (withSlagworks) {
+    def slagSources = tasks.register('slagworksSources', Sync) {
+        from 'src/main/java'
+        into 'build/generated/slagworks/java'
+        filteringCharset = 'UTF-8'
+        filter { it.replace('com.simibubi.create', 'com.kragnoth.slagworks').replace('"tarbound"', '"slagworks"').replace('"create"', '"slagworks"') }
+    }
+    def slagRange = slagworks_version_range
+    def createRange = create_version_range
+    def slagResources = tasks.register('slagworksResources', Sync) {
+        from tasks.named('processResources')
+        into 'build/generated/slagworks/resources'
+        filteringCharset = 'UTF-8'
+        inputs.property('slagRange', slagRange)
+        filesMatching('**/*.json') {
+            filter { it.replace('"create:', '"slagworks:').replace('"#create:', '"#slagworks:') }
+        }
+        filesMatching('META-INF/neoforge.mods.toml') {
+            filter { it.replace('modId = "create"', 'modId = "slagworks"').replace(createRange, slagRange) }
+        }
+    }
+    sourceSets.slagworks.java.srcDir slagSources
+    sourceSets.slagworks.resources.srcDir slagResources
+    def slagJar = tasks.register('slagworksJar', Jar) {
+        archiveBaseName = "${mod_id}-slagworks-${minecraft_version}"
+        from sourceSets.slagworks.output
+    }
+    tasks.named('assemble') { dependsOn slagJar }
+}
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'

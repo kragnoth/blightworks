@@ -1,6 +1,6 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "tools",
+  "category": "equipment",
   "pattern": [
     " N ",
     "NGN",
@@ -9,7 +9,7 @@
   "key": {
     "N": "#c:nuggets/gold",
     "G": "minecraft:glass_pane",
-    "C": "minecraft:chain"
+    "C": "minecraft:iron_chain"
   },
   "result": {
     "id": "blightworks:blight_lens",

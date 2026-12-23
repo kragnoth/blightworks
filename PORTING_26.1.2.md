@@ -5,6 +5,15 @@ Create here is [creating-minamalism](https://github.com/kragnoth/creating-minama
 `includeBuild` (settings.gradle). Needs creating-minamalism `main` at `456439e` or later (addon API):
 `BlockStressValues.IMPACTS`, `TooltipModifier` / `ItemDescription`, `AllPartialModels.Partial.of`, bracket textures.
 
+## Two jars: Create and Slagworks
+
+`./gradlew assemble` builds `blightworks-26.1.2-<version>.jar` (needs creating-minamalism, mod id `create`,
+`[6.0.11.1,6.0.12)`) and, when `../slagworks` exists, `blightworks-slagworks-26.1.2-<version>.jar` (needs Slagworks).
+Both come from the same sources: the build rewrites Create's package and ids to Slagworks'. Write code against Create
+only. Install one of the two, they share the mod id.
+
+Server tests (no window): `./gradlew runGameTestServer runSlagworksGameTestServer --parallel --configuration-cache`.
+
 ## Switched off (code kept in `src/disabled/java`, not compiled)
 
 | Feature | Why | Back on when |

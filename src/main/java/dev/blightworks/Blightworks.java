@@ -46,6 +46,13 @@ public class Blightworks {
             modBus.addListener(dev.blightworks.client.LensOverlay::registerLayer);
             NeoForge.EVENT_BUS.addListener(dev.blightworks.client.LensOverlay::onClientTick);
         }
+        if (Boolean.getBoolean("blightworks.playtest")) { // dev only, not in the jars
+            try {
+                Class.forName("dev.blightworks.devtest.Playtests").getMethod("init", IEventBus.class).invoke(null, modBus);
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException(e);
+            }
+        }
         container.registerConfig(ModConfig.Type.SERVER, BlightConfig.SPEC);
         modBus.addListener(LensNetwork::register);
         if (ModList.get().isLoaded("curios")) {
