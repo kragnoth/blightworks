@@ -1,5 +1,11 @@
 package dev.blightworks.block.grinder;
 
+import dev.blightworks.item.GrinderUpgradeItem;
+import dev.blightworks.registry.ModTriggers;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import com.simibubi.create.content.kinetics.base.IRotate;
 import com.simibubi.create.content.kinetics.base.RotatedPillarKineticBlock;
 import com.simibubi.create.foundation.block.IBE;
@@ -168,6 +174,34 @@ public class GrinderHeadBlock extends RotatedPillarKineticBlock implements IBE<G
         return state.setValue(AXIS, newAxle.getAxis()).setValue(SUPPORT, newSupport);
     }
 
+    // ---- upgrades: right-click with one; sneak + empty hand on an empty head takes them out again ----
+
+    @Override
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+            InteractionHand hand, BlockHitResult hitResult) {
+        if (!(stack.getItem() instanceof GrinderUpgradeItem upgrade)
+                || !(level.getBlockEntity(pos) instanceof GrinderHeadBlockEntity head)) {
+            return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
+        }
+        if (head.upgrades().equals(upgrade.on(head.upgrades()))) {
+            return InteractionResult.CONSUME; // already fitted
+        }
+        if (level instanceof ServerLevel server) {
+            Item old = upgrade.replaced(head.upgrades());
+            head.setUpgrades(upgrade.on(head.upgrades()));
+            stack.consume(1, player);
+            if (old != null) {
+                player.getInventory().placeItemBackInInventory(new ItemStack(old));
+            }
+            level.playSound(null, pos, SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 0.6F, 1.2F);
+            ModTriggers.awardNear(server, pos, 8.0D, "grinder_upgraded");
+            if (head.upgrades().complete()) {
+                ModTriggers.awardNear(server, pos, 8.0D, "grinder_complete");
+            }
+        }
+        return InteractionResult.SUCCESS;
+    }
+
     // ---- manual emptying: sneak + right-click with an empty hand (like a Create millstone's output) ----
 
     @Override
@@ -179,7 +213,7 @@ public class GrinderHeadBlock extends RotatedPillarKineticBlock implements IBE<G
         if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
-        if (level.getBlockEntity(pos) instanceof GrinderHeadBlockEntity head && head.giveContentsTo(player)) {
+        if (level.getBlockEntity(pos) instanceof GrinderHeadBlockEntity head && (head.giveContentsTo(player) || head.giveUpgradesTo(player))) {
             level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.2F,
                     1.0F + level.getRandom().nextFloat());
         }

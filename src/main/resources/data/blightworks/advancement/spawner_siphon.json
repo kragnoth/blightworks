@@ -1,0 +1,28 @@
+{
+  "parent": "blightworks:spawner_moved",
+  "display": {
+    "icon": {
+      "id": "blightworks:spawner_siphon"
+    },
+    "title": {
+      "translate": "advancements.blightworks.spawner_siphon.title"
+    },
+    "description": {
+      "translate": "advancements.blightworks.spawner_siphon.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "siphon": {
+      "trigger": "blightworks:done",
+      "conditions": {
+        "what": "siphoned"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "siphon"
+    ]
+  ]
+}

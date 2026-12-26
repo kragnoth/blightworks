@@ -1,0 +1,32 @@
+{
+  "parent": "blightworks:blight_the_soil",
+  "display": {
+    "icon": {
+      "id": "blightworks:gloom_lantern"
+    },
+    "title": {
+      "translate": "advancements.blightworks.gloom_lantern.title"
+    },
+    "description": {
+      "translate": "advancements.blightworks.gloom_lantern.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "blightworks:gloom_lantern"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has"
+    ]
+  ]
+}

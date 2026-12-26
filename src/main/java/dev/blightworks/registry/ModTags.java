@@ -28,5 +28,12 @@ public final class ModTags {
     public static final TagKey<Block> LOAM = TagKey.create(
             Registries.BLOCK, Identifier.fromNamespaceAndPath(Blightworks.MODID, "loam"));
 
+    /** Spawners and vaults the Chromatic Pickaxe picks up with their data. */
+    public static final TagKey<Block> MOVABLE_SPAWNERS = TagKey.create(
+            Registries.BLOCK, Identifier.fromNamespaceAndPath(Blightworks.MODID, "movable_spawners"));
+
+    public static final TagKey<net.minecraft.world.item.Item> CHROMATIC_REPAIR = TagKey.create(
+            Registries.ITEM, Identifier.fromNamespaceAndPath(Blightworks.MODID, "chromatic_repair"));
+
     private ModTags() {}
 }

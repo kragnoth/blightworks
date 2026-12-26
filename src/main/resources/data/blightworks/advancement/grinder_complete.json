@@ -1,0 +1,28 @@
+{
+  "parent": "blightworks:grinder_upgraded",
+  "display": {
+    "icon": {
+      "id": "blightworks:shadow_blades"
+    },
+    "title": {
+      "translate": "advancements.blightworks.grinder_complete.title"
+    },
+    "description": {
+      "translate": "advancements.blightworks.grinder_complete.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "fit": {
+      "trigger": "blightworks:done",
+      "conditions": {
+        "what": "grinder_complete"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "fit"
+    ]
+  ]
+}

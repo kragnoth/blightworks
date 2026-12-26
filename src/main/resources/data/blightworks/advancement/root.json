@@ -1,0 +1,96 @@
+{
+  "display": {
+    "icon": {
+      "id": "blightworks:witherbile"
+    },
+    "title": {
+      "translate": "advancements.blightworks.root.title"
+    },
+    "description": {
+      "translate": "advancements.blightworks.root.description"
+    },
+    "frame": "task",
+    "background": "blightworks:block/grave_loam",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "witherbile": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "blightworks:witherbile"
+          }
+        ]
+      }
+    },
+    "grinder": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "blightworks:grinder_head"
+          }
+        ]
+      }
+    },
+    "loam": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "blightworks:grave_loam"
+          }
+        ]
+      }
+    },
+    "lamp": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "blightworks:lapis_light"
+          }
+        ]
+      }
+    },
+    "glass": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "blightworks:blackout_glass"
+          }
+        ]
+      }
+    },
+    "shaft": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "blightworks:low_shaft"
+          }
+        ]
+      }
+    },
+    "spawner": {
+      "trigger": "blightworks:done",
+      "conditions": {
+        "what": "spawner_moved"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "witherbile",
+      "grinder",
+      "loam",
+      "lamp",
+      "glass",
+      "shaft",
+      "spawner"
+    ]
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "parent": "blightworks:first_grind",
+  "display": {
+    "icon": {
+      "id": "minecraft:skeleton_skull"
+    },
+    "title": {
+      "translate": "advancements.blightworks.thousand_kills.title"
+    },
+    "description": {
+      "translate": "advancements.blightworks.thousand_kills.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "kills": {
+      "trigger": "blightworks:done",
+      "conditions": {
+        "what": "thousand_kills"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "kills"
+    ]
+  ]
+}

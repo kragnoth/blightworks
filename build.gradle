@@ -176,7 +176,12 @@ dependencies {
     shared << "maven.modrinth:jade:${jade_version}"
     // Optional: wear the Blight Lens / Lensed Goggles in a Curios head slot (compat/curios).
     shared << "top.theillusivec4.curios:curios-neoforge:${curios_version}:api"
-    // Optional: JEI pages for the loams (compat/jei).
+    // Optional: the spawner boosts' rituals (compat/summoning). In the dev runs too, for their test.
+    shared << "maven.modrinth:summoningrituals:${summoningrituals_version}"
+    if (!project.hasProperty('noRituals')) {
+        runtimeOnly "maven.modrinth:summoningrituals:${summoningrituals_version}"
+    }
+    // Optional: JEI pages for the loams and the boosts (compat/jei).
     shared << "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
     shared << "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
     shared.each {

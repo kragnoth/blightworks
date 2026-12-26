@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "summoningrituals"
+    }
+  ],
+  "type": "summoningrituals:altar",
+  "initiator": "minecraft:amethyst_shard",
+  "item_inputs": [
+    {
+      "ingredient": "minecraft:soul_lantern",
+      "count": 8
+    },
+    {
+      "ingredient": "minecraft:glowstone",
+      "count": 8
+    }
+  ],
+  "commands": {
+    "commands": []
+  },
+  "ticks": 100
+}

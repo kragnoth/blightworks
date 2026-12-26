@@ -1,0 +1,28 @@
+{
+  "parent": "blightworks:chromatic_pickaxe",
+  "display": {
+    "icon": {
+      "id": "minecraft:trial_spawner"
+    },
+    "title": {
+      "translate": "advancements.blightworks.trial_moved.title"
+    },
+    "description": {
+      "translate": "advancements.blightworks.trial_moved.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "moved": {
+      "trigger": "blightworks:done",
+      "conditions": {
+        "what": "trial_moved"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "moved"
+    ]
+  ]
+}

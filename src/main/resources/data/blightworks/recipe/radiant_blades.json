@@ -1,0 +1,23 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "create:refined_radiance"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " P ",
+    "PSP",
+    " P "
+  ],
+  "key": {
+    "P": "create:refined_radiance",
+    "S": "blightworks:steel_blades"
+  },
+  "result": {
+    "id": "blightworks:radiant_blades",
+    "count": 1
+  }
+}

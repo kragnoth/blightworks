@@ -1,0 +1,32 @@
+{
+  "parent": "blightworks:root",
+  "display": {
+    "icon": {
+      "id": "blightworks:low_belt_connector"
+    },
+    "title": {
+      "translate": "advancements.blightworks.low_belt.title"
+    },
+    "description": {
+      "translate": "advancements.blightworks.low_belt.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "blightworks:low_belt_connector"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has"
+    ]
+  ]
+}

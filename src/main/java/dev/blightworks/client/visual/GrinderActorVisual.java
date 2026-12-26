@@ -30,6 +30,7 @@ public class GrinderActorVisual extends ActorVisual {
         blades = instancerProvider.instancer(InstanceTypes.TRANSFORMED, Models.partial(
                 (axle == Direction.Axis.Y ? GrinderPartials.BLADES_V : GrinderPartials.BLADES).flywheel()))
                 .createInstance();
+        blades.colorArgb(dev.blightworks.block.grinder.GrinderUpgrades.read(context.blockEntityData).blades().colour);
     }
 
     @Override

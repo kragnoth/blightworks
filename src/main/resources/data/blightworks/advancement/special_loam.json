@@ -1,0 +1,49 @@
+{
+  "parent": "blightworks:blight_the_soil",
+  "display": {
+    "icon": {
+      "id": "blightworks:slime_loam"
+    },
+    "title": {
+      "translate": "advancements.blightworks.special_loam.title"
+    },
+    "description": {
+      "translate": "advancements.blightworks.special_loam.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "used": {
+      "trigger": "minecraft:item_used_on_block",
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "block": {
+                "blocks": "#blightworks:loam"
+              }
+            }
+          },
+          {
+            "condition": "minecraft:match_tool",
+            "predicate": {
+              "items": [
+                "minecraft:slime_ball",
+                "minecraft:magma_cream",
+                "minecraft:chorus_fruit",
+                "minecraft:blue_ice",
+                "minecraft:kelp"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "used"
+    ]
+  ]
+}

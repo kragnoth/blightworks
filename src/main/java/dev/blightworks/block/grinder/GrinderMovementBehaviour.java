@@ -47,22 +47,24 @@ public class GrinderMovementBehaviour implements MovementBehaviour {
         if (context.motion.lengthSqr() < 1.0E-8D || server.getGameTime() % BlightConfig.GRINDER_HIT_INTERVAL.get() != 0) {
             return;
         }
-        double damage = BlightConfig.GRINDER_CONTRAPTION_DAMAGE.get();
+        GrinderUpgrades upgrades = GrinderUpgrades.read(context.blockEntityData);
+        double damage = BlightConfig.GRINDER_CONTRAPTION_DAMAGE.get() * upgrades.blades().damage;
         if (damage <= 0.0D) {
             return;
         }
         AbstractContraptionEntity carrier = context.contraption.entity;
-        AABB box = AABB.ofSize(context.position, 1.0D + 2 * REACH, 1.0D + 2 * REACH, 1.0D + 2 * REACH);
+        double size = 1.0D + 2 * (REACH + upgrades.extraReach());
+        AABB box = AABB.ofSize(context.position, size, size, size);
         int kills = GrinderService.grind(server, box, context.position, damage, context.getFilterFromBE(),
                 e -> carrier == null || !e.isPassengerOfSameVehicle(carrier) && e.getRootVehicle() != carrier,
-                new ContraptionSink(context));
+                new ContraptionSink(context, upgrades));
         if (kills > 0 && context.getItemStorage() instanceof GrinderMountedStorage own) {
             own.addKills(kills);
         }
     }
 
     /** The head's own storage, then the rest of the contraption's, while the contraption still exists. */
-    private record ContraptionSink(MovementContext context) implements GrinderService.KillSink {
+    private record ContraptionSink(MovementContext context, GrinderUpgrades upgrades) implements GrinderService.KillSink {
         @Override
         public ItemStack store(ItemStack stack) {
             AbstractContraptionEntity entity = context.contraption == null ? null : context.contraption.entity;

@@ -1,0 +1,23 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "create:shadow_steel"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " P ",
+    "PSP",
+    " P "
+  ],
+  "key": {
+    "P": "create:shadow_steel",
+    "S": "blightworks:steel_blades"
+  },
+  "result": {
+    "id": "blightworks:shadow_blades",
+    "count": 1
+  }
+}

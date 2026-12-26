@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "summoningrituals"
+    }
+  ],
+  "type": "summoningrituals:altar",
+  "initiator": "minecraft:amethyst_shard",
+  "item_inputs": [
+    {
+      "ingredient": "minecraft:ender_pearl",
+      "count": 8
+    },
+    {
+      "ingredient": "minecraft:wind_charge",
+      "count": 4
+    }
+  ],
+  "commands": {
+    "commands": []
+  },
+  "ticks": 100
+}

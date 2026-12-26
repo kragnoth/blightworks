@@ -60,6 +60,7 @@ public class GrinderHeadBlockEntity extends SimpleKineticBlockEntity {
     private static final int SUMMARY_KINDS = 8;
 
     private int kills;
+    private GrinderUpgrades upgrades = GrinderUpgrades.NONE;
     private boolean summaryChanged;
     /** Client side. */
     private Summary summary = Summary.EMPTY;
@@ -154,6 +155,7 @@ public class GrinderHeadBlockEntity extends SimpleKineticBlockEntity {
     protected void write(ValueOutput tag, boolean clientPacket) {
         super.write(tag, clientPacket);
         tag.putInt("Kills", kills);
+        upgrades.write(tag);
         if (clientPacket) { // the contents stay on the server (no GUI)
             tag.store("Summary", Summary.CODEC, summarize());
         } else {
@@ -165,6 +167,7 @@ public class GrinderHeadBlockEntity extends SimpleKineticBlockEntity {
     protected void read(ValueInput tag, boolean clientPacket) {
         super.read(tag, clientPacket);
         kills = tag.getIntOr("Kills", 0);
+        upgrades = GrinderUpgrades.read(tag);
         if (clientPacket) {
             summary = tag.read("Summary", Summary.CODEC).orElse(Summary.EMPTY);
         } else {
@@ -180,6 +183,12 @@ public class GrinderHeadBlockEntity extends SimpleKineticBlockEntity {
         super.destroy();
         if (level != null && !level.isClientSide()) {
             ItemHelper.dropContents(level, worldPosition, storage);
+            for (Item fitted : new Item[] {upgrades.blades().item(), upgrades.module().item()}) {
+                if (fitted != null) {
+                    net.minecraft.world.level.block.Block.popResource(level, worldPosition, new ItemStack(fitted));
+                }
+            }
+            upgrades = GrinderUpgrades.NONE;
         }
     }
 
@@ -228,18 +237,19 @@ public class GrinderHeadBlockEntity extends SimpleKineticBlockEntity {
         if (isOverStressed() || server.getGameTime() % BlightConfig.GRINDER_HIT_INTERVAL.get() != 0) {
             return;
         }
-        double damage = damageFor(getSpeed());
+        double damage = damageFor(getSpeed()) * upgrades.blades().damage;
         if (damage <= 0.0D) {
             return;
         }
         // the head's own cell, reaching 0.45 out sideways (perpendicular to the axle) so mobs pressed against the discs are caught
         Direction.Axis axle = getBlockState().getValue(GrinderHeadBlock.AXIS);
+        double reach = 0.45D + upgrades.extraReach();
         AABB box = new AABB(worldPosition).inflate(
-                axle == Direction.Axis.X ? -0.02D : 0.45D,
-                axle == Direction.Axis.Y ? -0.02D : 0.45D,
-                axle == Direction.Axis.Z ? -0.02D : 0.45D);
+                axle == Direction.Axis.X ? -0.02D : reach,
+                axle == Direction.Axis.Y ? -0.02D : reach,
+                axle == Direction.Axis.Z ? -0.02D : reach);
         int killed = GrinderService.grind(server, box, Vec3.atCenterOf(worldPosition), damage, filter(), e -> true,
-                GrinderService.headSink(server, worldPosition));
+                GrinderService.headSink(server, worldPosition, upgrades));
         if (killed > 0) {
             setKills(kills + killed);
         }
@@ -263,6 +273,34 @@ public class GrinderHeadBlockEntity extends SimpleKineticBlockEntity {
         setKills(kills);
     }
 
+    // ---- upgrades ----
+
+    public GrinderUpgrades upgrades() {
+        return upgrades;
+    }
+
+    public void setUpgrades(GrinderUpgrades upgrades) {
+        this.upgrades = upgrades;
+        setChanged();
+        sendData();
+    }
+
+    /** Takes one out, the module first. */
+    boolean giveUpgradesTo(Player player) {
+        Item out = upgrades.module().item();
+        GrinderUpgrades left = new GrinderUpgrades(upgrades.blades(), GrinderUpgrades.Module.NONE);
+        if (out == null) {
+            out = upgrades.blades().item();
+            left = GrinderUpgrades.NONE;
+        }
+        if (out == null) {
+            return false;
+        }
+        setUpgrades(left);
+        player.getInventory().placeItemBackInInventory(new ItemStack(out));
+        return true;
+    }
+
     // ---- what the goggles and Display Links show ----
 
     /** Mobs killed by this head since it was placed (kept through contraptions). */
@@ -271,6 +309,9 @@ public class GrinderHeadBlockEntity extends SimpleKineticBlockEntity {
     }
 
     private void setKills(int kills) {
+        if (this.kills < 1000 && kills >= 1000 && level instanceof ServerLevel server) {
+            dev.blightworks.registry.ModTriggers.awardNear(server, worldPosition, 32.0D, "thousand_kills");
+        }
         this.kills = kills;
         summaryChanged = true;
         setChanged();
@@ -328,12 +369,18 @@ public class GrinderHeadBlockEntity extends SimpleKineticBlockEntity {
     @Override
     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
         line("title").forGoggles(tooltip);
-        double damage = isOverStressed() ? 0.0D : damageFor(getSpeed());
+        double damage = isOverStressed() ? 0.0D : damageFor(getSpeed()) * upgrades.blades().damage;
         if (damage > 0.0D) {
             line("damage", value(CreateLang.number(damage).component(), ChatFormatting.AQUA)).style(ChatFormatting.GRAY)
                     .forGoggles(tooltip, 1);
         } else {
             line("too_slow").style(ChatFormatting.GOLD).forGoggles(tooltip, 1);
+        }
+        for (Item fitted : new Item[] {upgrades.blades().item(), upgrades.module().item()}) {
+            if (fitted != null) {
+                line("fitted", value(new ItemStack(fitted).getHoverName().copy(), ChatFormatting.AQUA)).style(ChatFormatting.GRAY)
+                        .forGoggles(tooltip, 1);
+            }
         }
         boolean full = summary.slots() > 0 && summary.used() == summary.slots();
         line("storage", value(Component.literal(String.valueOf(summary.used())),

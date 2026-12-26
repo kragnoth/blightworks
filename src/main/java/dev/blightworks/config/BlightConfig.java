@@ -34,11 +34,13 @@ public final class BlightConfig {
     public static final ModConfigSpec.IntValue GRINDER_HIT_INTERVAL;
     public static final ModConfigSpec.BooleanValue GRINDER_DAMAGES_PLAYERS;
     public static final ModConfigSpec.DoubleValue GRINDER_CONTRAPTION_DAMAGE;
+    public static final ModConfigSpec.DoubleValue GRINDER_HEAD_CHANCE;
     public static final ModConfigSpec.DoubleValue GLOOM_RADIUS;
     public static final ModConfigSpec.DoubleValue GRINDER_STRESS;
     public static final ModConfigSpec.IntValue GRINDER_XP_PER_NUGGET;
     public static final ModConfigSpec.EnumValue<GrinderAggro> GRINDER_AGGRO;
     public static final ModConfigSpec.IntValue GRINDER_STORAGE_SLOTS;
+    public static final ModConfigSpec.BooleanValue SILK_SPAWNERS;
 
     /** Which mobs ignore the grinder after being hit (same idea as Create's ignoreDeployerAttacks). */
     public enum GrinderAggro {
@@ -116,6 +118,8 @@ public final class BlightConfig {
         GRINDER_CONTRAPTION_DAMAGE = b.comment("Damage per hit by a Grinder Head riding a moving contraption (bearing, gantry, piston, train).",
                         "It has no RPM of its own there; it cuts while the contraption moves. Default = 128 RPM on a placed head.")
                 .defineInRange("contraptionDamage", 4.5D, 0.0D, 1000.0D);
+        GRINDER_HEAD_CHANCE = b.comment("Percent chance that Shadow Steel Blades take the head of a mob that has one.")
+                .defineInRange("shadowBladesHeadPercent", 5.0D, 0.0D, 100.0D);
         GRINDER_STRESS = b.comment("Stress impact at 1 RPM (Create's mechanical saw is 4).")
                 .defineInRange("stressImpact", 8.0D, 0.0D, 1000.0D);
         GRINDER_XP_PER_NUGGET = b.comment("Experience points per Create experience nugget when a grinder kill drops XP.")
@@ -131,6 +135,10 @@ public final class BlightConfig {
         b.push("gloom");
         GLOOM_RADIUS = b.comment("Gloom Lantern reach in blocks: loam within it spawns and spreads as if dark, whatever the light.")
                 .defineInRange("radius", 8.0D, 1.0D, 32.0D);
+        b.pop();
+        b.push("spawner");
+        SILK_SPAWNERS = b.comment("Silk Touch picks up monster spawners with their mob and settings, and survival players can place them again.")
+                .define("silkTouch", true);
         b.pop();
         SPEC = b.build();
     }

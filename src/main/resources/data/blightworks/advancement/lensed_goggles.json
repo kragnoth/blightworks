@@ -1,0 +1,32 @@
+{
+  "parent": "blightworks:blight_lens",
+  "display": {
+    "icon": {
+      "id": "blightworks:lensed_goggles"
+    },
+    "title": {
+      "translate": "advancements.blightworks.lensed_goggles.title"
+    },
+    "description": {
+      "translate": "advancements.blightworks.lensed_goggles.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "blightworks:lensed_goggles"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has"
+    ]
+  ]
+}

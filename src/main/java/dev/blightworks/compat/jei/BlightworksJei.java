@@ -2,6 +2,7 @@ package dev.blightworks.compat.jei;
 
 import dev.blightworks.Blightworks;
 import dev.blightworks.block.loam.LoamConversion;
+import dev.blightworks.client.SpawnerRituals;
 import dev.blightworks.registry.ModBlocks;
 import dev.blightworks.registry.ModItems;
 import dev.blightworks.registry.ModTags;
@@ -18,13 +19,17 @@ import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
 import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
+import mezz.jei.api.recipe.IRecipeManager;
+import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
+import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 
@@ -51,13 +56,45 @@ public class BlightworksJei implements IModPlugin {
         IGuiHelper gui = registration.getJeiHelpers().getGuiHelper();
         registration.addRecipeCategories(
                 new Category(MAKING, "blightworks.jei.making_loam", gui.createDrawableItemLike(ModItems.WITHERBILE.get()), 2),
-                new Category(SPAWNS, "blightworks.jei.loam_spawns", gui.createDrawableItemLike(ModItems.GRAVE_LOAM.get()), 1));
+                new Category(SPAWNS, "blightworks.jei.loam_spawns", gui.createDrawableItemLike(ModItems.GRAVE_LOAM.get()), 1),
+                new SpawnerBoostCategory(gui.createDrawableItemLike(Items.SPAWNER), new ItemStack(altar())));
     }
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
         registration.addRecipes(MAKING, making());
         registration.addRecipes(SPAWNS, spawns());
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        if (level != null) {
+            registration.addRecipes(SpawnerBoostCategory.TYPE, SpawnerRituals.all(level.registryAccess()));
+        }
+    }
+
+    /** Summoning Rituals' altar, or air without that mod (there are no pages then). */
+    private static Item altar() {
+        return BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("summoningrituals", "altar"));
+    }
+
+    @Override
+    public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
+        if (altar() != Items.AIR) {
+            registration.addCraftingStation(SpawnerBoostCategory.TYPE, altar(), Items.SPAWNER);
+        }
+    }
+
+    /** The boosts have their own page: take them off the altar's general one. */
+    @Override
+    public void onRuntimeAvailable(IJeiRuntime runtime) {
+        IRecipeManager recipes = runtime.getRecipeManager();
+        recipes.getRecipeType(Identifier.fromNamespaceAndPath("summoningrituals", "altar")).ifPresent(type -> hideBoosts(recipes, type));
+    }
+
+    private static <T> void hideBoosts(IRecipeManager recipes, IRecipeType<T> type) {
+        List<T> boosts = recipes.createRecipeLookup(type).get()
+                .filter(r -> r instanceof RecipeHolder<?> holder && SpawnerRituals.isBoost(holder)).toList();
+        if (!boosts.isEmpty()) {
+            recipes.hideRecipes(type, boosts);
+        }
     }
 
     private static List<Page> making() {

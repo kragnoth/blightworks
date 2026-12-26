@@ -1,0 +1,43 @@
+{
+  "parent": "blightworks:root",
+  "display": {
+    "icon": {
+      "id": "blightworks:grave_loam"
+    },
+    "title": {
+      "translate": "advancements.blightworks.blight_the_soil.title"
+    },
+    "description": {
+      "translate": "advancements.blightworks.blight_the_soil.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "used": {
+      "trigger": "minecraft:item_used_on_block",
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "block": {
+                "blocks": "#blightworks:loam"
+              }
+            }
+          },
+          {
+            "condition": "minecraft:match_tool",
+            "predicate": {
+              "items": "blightworks:witherbile"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "used"
+    ]
+  ]
+}

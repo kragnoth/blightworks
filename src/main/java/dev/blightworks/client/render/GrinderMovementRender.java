@@ -9,6 +9,7 @@ import com.simibubi.create.foundation.lib.animation.AnimationTickHolder;
 import com.simibubi.create.foundation.lib.render.CachedBuffers;
 import com.simibubi.create.foundation.lib.render.SuperByteBuffer;
 import dev.blightworks.block.grinder.GrinderHeadBlock;
+import dev.blightworks.block.grinder.GrinderUpgrades;
 import dev.blightworks.client.GrinderPartials;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.core.BlockPos;
@@ -28,10 +29,11 @@ public final class GrinderMovementRender implements MovementRenderBehaviour {
     @Override
     public MovementRenderState getRenderState(MovementContext context, PoseStack.Pose transform, Matrix4f worldMatrix,
             int light) {
-        return new State(context.state, angle(context) * Mth.DEG_TO_RAD, context.localPos, transform, light);
+        return new State(context.state, angle(context) * Mth.DEG_TO_RAD, context.localPos, transform, light,
+                GrinderUpgrades.read(context.blockEntityData).blades().colour);
     }
 
-    private record State(BlockState state, float angle, BlockPos pos, PoseStack.Pose transform, int light)
+    private record State(BlockState state, float angle, BlockPos pos, PoseStack.Pose transform, int light, int colour)
             implements MovementRenderState {
         @Override
         public void submit(PoseStack ms, SubmitNodeCollector collector) {
@@ -58,7 +60,7 @@ public final class GrinderMovementRender implements MovementRenderBehaviour {
                 }
                 blades.rotateX(angle);
             }
-            blades.uncenter().light(light).submit(ms, collector);
+            blades.uncenter().light(light).color(colour).submit(ms, collector);
         }
     }
 }

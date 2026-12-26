@@ -1,0 +1,28 @@
+{
+  "parent": "blightworks:spawner_moved",
+  "display": {
+    "icon": {
+      "id": "minecraft:soul_lantern"
+    },
+    "title": {
+      "translate": "advancements.blightworks.spawner_boosted.title"
+    },
+    "description": {
+      "translate": "advancements.blightworks.spawner_boosted.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "boost": {
+      "trigger": "blightworks:done",
+      "conditions": {
+        "what": "spawner_boosted"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "boost"
+    ]
+  ]
+}

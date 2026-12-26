@@ -5,7 +5,7 @@
 Create-powered mob farming for Minecraft 26.1.2 (NeoForge), on [creating-minamalism](https://github.com/kragnoth/creating-minamalism) (this `mc26.1.2` branch; `main` is 1.21.1 on Create 6). Blight the soil, let it breed monsters in the dark, carry
 them down a half-slab belt and grind them up, all running on Create rotation.
 
-**Requires:** NeoForge 21.1, [Create](https://www.curseforge.com/minecraft/mc-mods/create) 6.0.10 or later (6.0.x).
+**Requires:** NeoForge 26.1.2.130 or later and creating-minamalism 6.0.11.2 or later (6.0.11.x).
 **Optional:** [Jade](https://www.curseforge.com/minecraft/mc-mods/jade) (shows how long a blighted mob has left),
 [Curios](https://www.curseforge.com/minecraft/mc-mods/curios) (wear the Blight Lens or Lensed Goggles in the head slot).
 **Tarbound:** with Tarbound installed, blighted mobs have a small chance (2%) to drop a Weakened Soul.
@@ -41,6 +41,47 @@ Every block in the mod is blast-proof and wither-proof. Hold **Shift** on any it
 | **Blight Lens** | A snooty brass monocle. Use it on any loam block to see what can spawn there and how likely each mob is (structure spawn lists included), plus darkness, headroom and how crowded the area already is. Wear it (helmet slot, or a Curios head slot) and it sits on your right eye; looking at loam then shows a short report next to the crosshair. |
 | **Lensed Goggles** | Engineer's Goggles with a Blight Lens riveted over one eye: Create's goggle overlays and the Lens report in one head slot. |
 
+### Spawners
+
+- **Silk Touch** picks up monster spawners with their mob and every setting, named after the mob. Survival players can
+  put them down again. They give no XP that way.
+- The **Chromatic Pickaxe** (chromatic compound; a step above netherite) does that without the enchantment, and is the
+  only tool that also picks up **trial spawners** and **vaults**, ominous ones too. A beaten trial spawner keeps its
+  cooldown, and a vault remembers who has opened it.
+- The **Spawner Siphon** draws the spawn egg out of a spawner or trial spawner and leaves a plain pig spawner behind.
+- **Boosts**, with [Summoning Rituals](https://modrinth.com/mod/summoningrituals) installed: 13 rituals on its altar make
+  the nearest spawner within 3 blocks faster, light-proof, silent, redstone-switched and more. JEI shows them on their own
+  page. They stay with the spawner when it is moved. Packs change a ritual by overriding
+  `data/blightworks/recipe/spawner/<boost>.json`; any altar recipe called `<namespace>:spawner/<boost>` works too. Scripts
+  can call `dev.blightworks.spawner.SpawnerBoosts.canApply(level, pos, name)` and `apply(...)`.
+
+| Boost | Effect | Limit |
+|---|---|---|
+| `light` | spawns at any light level | once |
+| `speed` | delays down by a quarter | 3 to 10 seconds |
+| `count` | 2 more mobs at a time | 12 |
+| `crowd` | 6 more mobs allowed nearby | 30 |
+| `spread` / `focus` | spawns 2 blocks further out / 1 closer | 12 / 1 |
+| `range` | works with a player 16 blocks further away | 64 |
+| `always` | needs no player nearby, and its mobs don't despawn; the chunk must still be loaded, with someone in the dimension | once |
+| `silent`, `young`, `still` | silent mobs, babies where there are any, no AI | once |
+| `redstone` | stops while powered | once |
+| `reset` | back to the game's defaults, the mob stays | |
+
+### Grinder Head upgrades
+
+Right-click a head with one to fit it. It takes one set of blades and one module; a new one hands the old one back.
+Sneak + right-click with an empty hand takes out the loot first, then the module, then the blades. They work on
+contraptions too, and goggles show what is fitted.
+
+| Upgrade | Slot | Effect |
+|---|---|---|
+| Steel Blades | blades | 1.5x damage, Looting I |
+| Shadow Steel Blades | blades | 2x damage, Looting I, 5% chance of the mob's head (zombie, skeleton, creeper, piglin, wither skeleton) |
+| Radiant Blades | blades | 1.5x damage, Looting III |
+| Experience Condenser | module | twice the experience, all other loot is destroyed |
+| Wide Arbor | module | cuts one block further out, also through walls |
+
 ### Choosing what the Grinder Head hits
 
 Right-click the slot at either axle end with a filter; empty means every mob. It works on contraptions too.
@@ -58,7 +99,7 @@ Right-click the slot at either axle end with a filter; empty means every mob. It
 
 - **Engineer's Goggles** on a Grinder Head: damage per hit, storage used, what is inside (sneak for more), kills.
 - **Display Link** on a Grinder Head: kills, stored loot. On a Grinder Head, any loam or a Gloom Lantern: blighted mobs nearby.
-- **JEI**: how each loam is made and what it spawns. **Ponder**: grinding, and grinder heads on contraptions.
+- **JEI**: how each loam is made and what it spawns, and the spawner boosts. **Ponder**: grinding, and grinder heads on contraptions.
 
 ## Recipes
 
@@ -68,6 +109,10 @@ Right-click the slot at either axle end with a filter; empty means every mob. It
 | Low Shaft with Gear | shapeless: Low Shaft + cogwheel |
 | Low Belt Connector | shapeless: belt connector + andesite casing |
 | Grinder Head | mechanical saw on top of brass sheet, brass casing, brass sheet |
+| Steel Blades | 4 steel plates around a shaft (4 sturdy sheets if no mod adds steel plates) |
+| Shadow Steel / Radiant Blades | 4 shadow steel / 4 refined radiance around Steel Blades |
+| Experience Condenser | `NGN` / `NCN` / ` W `: experience nuggets, glass, brass casing, Witherbile |
+| Wide Arbor | `B B` / `SCS` / `B B`: brass sheets, shafts, brass casing |
 | Blackout Glass | shapeless: tinted glass + powdered obsidian |
 | Blackout Glass Pane ×16 / Door ×3 / Trapdoor | 3×2 / 2×3 / 2×2 Blackout Glass |
 | Lapis Light | 2×2 checker of glowstone dust and lapis lazuli |
@@ -76,12 +121,20 @@ Right-click the slot at either axle end with a filter; empty means every mob. It
 | Gloom Lantern | shapeless: lantern + Witherbile + Blackout Glass |
 | Blight Lens | ` N ` / `NGN` / ` NC`: gold nuggets, glass pane, chain |
 | Lensed Goggles | shapeless: Engineer's Goggles + Blight Lens |
+| Chromatic Pickaxe | 3 chromatic compound over 2 sticks (Create has no recipe for the compound; the pack must add one) |
+| Spawner Siphon | soul lantern on top; brass sheet, mechanical pump, brass sheet; Witherbile below |
+
+## Advancements
+
+16, in their own tab, from the first Witherbile to a thousand kills with one head. Data packs can use the criterion
+`blightworks:done` with `what`: `grinder_kill`, `thousand_kills`, `grinder_upgraded`, `grinder_complete`,
+`spawner_moved`, `trial_moved`, `siphoned` or `spawner_boosted`.
 
 ## Configuration
 
 Server config (`serverconfig/blightworks-server.toml`): Witherbile and Weakened Soul drop chances, loam spreading, light gate, spawn caps,
 blighted mob bonuses and lifetime, belt riders, Grinder Head damage per RPM, hit interval, stress, storage size,
-player damage, damage on contraptions (`contraptionDamage`) and which mobs ignore it (`ignoreGrinderAttacks`), and the Gloom Lantern's radius. Entity tags: `blightworks:grave_loam_blacklist`
+player damage, damage on contraptions (`contraptionDamage`), head chance (`shadowBladesHeadPercent`) and which mobs ignore it (`ignoreGrinderAttacks`), the Gloom Lantern's radius, and picking up spawners (`spawner.silkTouch`). Entity tags: `blightworks:grave_loam_blacklist`
 (mobs plain Grave Loam never spawns) and `blightworks:grinder_no_aggro` (mobs that never target the grinder).
 
 ## Building
@@ -98,4 +151,5 @@ bumps the build number in `gradle.properties` (`mod_version.mod_build`); add `-P
 
 MIT, see [LICENSE](LICENSE). Built on [Create](https://github.com/Creators-of-Create/Create); belt, casing and shaft
 visuals use Create's own textures and models. The false-light lamps are inspired by the Lapis Lamp from Random Things
-and its 1.21 remake in Irregular Implements.
+and its 1.21 remake in Irregular Implements. The Chromatic Pickaxe's texture is based on one from
+[Mekanism](https://github.com/mekanism/Mekanism) (MIT, notice in `src/main/resources/licenses/mekanism.txt`).

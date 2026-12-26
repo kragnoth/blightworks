@@ -1,0 +1,28 @@
+{
+  "parent": "blightworks:first_grind",
+  "display": {
+    "icon": {
+      "id": "blightworks:steel_blades"
+    },
+    "title": {
+      "translate": "advancements.blightworks.grinder_upgraded.title"
+    },
+    "description": {
+      "translate": "advancements.blightworks.grinder_upgraded.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "fit": {
+      "trigger": "blightworks:done",
+      "conditions": {
+        "what": "grinder_upgraded"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "fit"
+    ]
+  ]
+}

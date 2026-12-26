@@ -28,6 +28,14 @@ Everything the first 26.1.2 build had switched off works again, now that creatin
 
 Client check without a window: `tools/visual_test.sh` (screenshots with and without Flywheel, plays every Ponder scene).
 
+## New in 1.6.0
+
+Grinder Head upgrades (three blades, two modules) and 16 advancements.
+
+## New in 1.5.0
+
+Spawners: Silk Touch pickup, Chromatic Pickaxe (also trial spawners and vaults), Spawner Siphon, and boosts for scripts.
+
 ## New in 1.4.0
 
 - `GrinderService.grind`: one hit routine for the placed and the moving head. `MobFilter` reads the filter slot

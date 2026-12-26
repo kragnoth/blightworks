@@ -1,7 +1,11 @@
 package dev.blightworks.registry;
 
+import dev.blightworks.block.grinder.GrinderUpgrades;
 import dev.blightworks.item.BlightLensItem;
+import dev.blightworks.item.GrinderUpgradeItem;
+import dev.blightworks.item.ChromaticPickaxeItem;
 import dev.blightworks.item.LensedGogglesItem;
+import dev.blightworks.item.SpawnerSiphonItem;
 import dev.blightworks.Blightworks;
 import dev.blightworks.item.LowBeltConnectorItem;
 import dev.blightworks.item.WitherbileItem;
@@ -68,6 +72,28 @@ public final class ModItems {
 
     public static final DeferredItem<LensedGogglesItem> LENSED_GOGGLES = ITEMS.registerItem(
             "lensed_goggles", LensedGogglesItem::new, () -> new Item.Properties().stacksTo(1).equippable(EquipmentSlot.HEAD));
+
+    public static final DeferredItem<ChromaticPickaxeItem> CHROMATIC_PICKAXE = ITEMS.registerItem(
+            "chromatic_pickaxe", ChromaticPickaxeItem::new, ChromaticPickaxeItem::properties);
+
+    public static final DeferredItem<SpawnerSiphonItem> SPAWNER_SIPHON = ITEMS.registerItem(
+            "spawner_siphon", SpawnerSiphonItem::new, () -> new Item.Properties().stacksTo(1).rarity(net.minecraft.world.item.Rarity.UNCOMMON));
+
+    public static final DeferredItem<GrinderUpgradeItem> STEEL_BLADES = ITEMS.registerItem("steel_blades",
+            p -> new GrinderUpgradeItem(p, GrinderUpgrades.Blades.STEEL, GrinderUpgrades.Module.NONE),
+            () -> new Item.Properties().stacksTo(16));
+    public static final DeferredItem<GrinderUpgradeItem> SHADOW_BLADES = ITEMS.registerItem("shadow_blades",
+            p -> new GrinderUpgradeItem(p, GrinderUpgrades.Blades.SHADOW, GrinderUpgrades.Module.NONE),
+            () -> new Item.Properties().stacksTo(16).fireResistant().rarity(net.minecraft.world.item.Rarity.RARE));
+    public static final DeferredItem<GrinderUpgradeItem> RADIANT_BLADES = ITEMS.registerItem("radiant_blades",
+            p -> new GrinderUpgradeItem(p, GrinderUpgrades.Blades.RADIANT, GrinderUpgrades.Module.NONE),
+            () -> new Item.Properties().stacksTo(16).fireResistant().rarity(net.minecraft.world.item.Rarity.RARE));
+    public static final DeferredItem<GrinderUpgradeItem> EXPERIENCE_CONDENSER = ITEMS.registerItem("experience_condenser",
+            p -> new GrinderUpgradeItem(p, GrinderUpgrades.Blades.NONE, GrinderUpgrades.Module.CONDENSER),
+            () -> new Item.Properties().stacksTo(16));
+    public static final DeferredItem<GrinderUpgradeItem> WIDE_ARBOR = ITEMS.registerItem("wide_arbor",
+            p -> new GrinderUpgradeItem(p, GrinderUpgrades.Blades.NONE, GrinderUpgrades.Module.WIDE),
+            () -> new Item.Properties().stacksTo(16));
 
     private ModItems() {}
 }

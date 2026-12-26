@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NGN",
+    "NCN",
+    " W "
+  ],
+  "key": {
+    "N": "create:experience_nugget",
+    "G": "minecraft:glass",
+    "C": "create:brass_casing",
+    "W": "blightworks:witherbile"
+  },
+  "result": {
+    "id": "blightworks:experience_condenser",
+    "count": 1
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:registered",
+      "value": "create:chromatic_compound"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "CCC",
+    " S ",
+    " S "
+  ],
+  "key": {
+    "C": "create:chromatic_compound",
+    "S": "#c:rods/wooden"
+  },
+  "result": {
+    "id": "blightworks:chromatic_pickaxe",
+    "count": 1
+  }
+}

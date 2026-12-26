@@ -1,5 +1,11 @@
 package dev.blightworks.block.grinder;
 
+import dev.blightworks.registry.ModTriggers;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.entity.player.Player;
@@ -63,10 +69,12 @@ public final class GrinderService {
     public interface KillSink {
         /** Stores what fits; returns the rest (the caller drops it at the mob). */
         ItemStack store(ItemStack stack);
+
+        GrinderUpgrades upgrades();
     }
 
     /** A placed Grinder Head, looked up when the drops arrive (it may have been broken or unloaded since). */
-    private record HeadSink(ServerLevel level, GlobalPos at) implements KillSink {
+    private record HeadSink(ServerLevel level, GlobalPos at, GrinderUpgrades upgrades) implements KillSink {
         @Override
         public ItemStack store(ItemStack stack) {
             if (!at.dimension().equals(level.dimension()) || !level.isLoaded(at.pos())
@@ -112,8 +120,8 @@ public final class GrinderService {
     }
 
     /** Kill drops go to the Grinder Head placed at {@code head}. */
-    public static KillSink headSink(ServerLevel level, BlockPos head) {
-        return new HeadSink(level, GlobalPos.of(level.dimension(), head.immutable()));
+    public static KillSink headSink(ServerLevel level, BlockPos head, GrinderUpgrades upgrades) {
+        return new HeadSink(level, GlobalPos.of(level.dimension(), head.immutable()), upgrades);
     }
 
     /**
@@ -138,6 +146,13 @@ public final class GrinderService {
         fake.setPos(centre.x, centre.y - 0.5D, centre.z);
         DamageSource mobSource = level.damageSources().playerAttack(fake);
         DamageSource playerSource = level.damageSources().source(GRINDER_DAMAGE);
+        // loot tables read Looting off the attacker's hand; the blades hold it
+        int looting = sink.upgrades().blades().looting;
+        if (looting > 0) {
+            ItemStack blades = new ItemStack(sink.upgrades().blades().item());
+            blades.enchant(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.LOOTING), looting);
+            fake.setItemInHand(InteractionHand.MAIN_HAND, blades);
+        }
         boolean hitAny = false;
         int kills = 0;
         for (LivingEntity target : targets) {
@@ -154,6 +169,10 @@ public final class GrinderService {
                 }
             }
         }
+        fake.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY); // every head shares this player
+        if (kills > 0) {
+            ModTriggers.awardNear(level, BlockPos.containing(centre), 16.0D, "grinder_kill");
+        }
         if (hitAny) {
             level.sendParticles(ParticleTypes.CRIT, centre.x, centre.y, centre.z, 6, 0.25D, 0.25D, 0.25D, 0.15D);
             level.playSound(null, BlockPos.containing(centre), SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 0.4F,
@@ -163,6 +182,10 @@ public final class GrinderService {
     }
 
     /** Where the killing blow's drops go, if a grinder dealt it. */
+    private static final Map<EntityType<?>, Item> HEADS = Map.of(EntityType.ZOMBIE, Items.ZOMBIE_HEAD,
+            EntityType.SKELETON, Items.SKELETON_SKULL, EntityType.CREEPER, Items.CREEPER_HEAD,
+            EntityType.PIGLIN, Items.PIGLIN_HEAD, EntityType.WITHER_SKELETON, Items.WITHER_SKELETON_SKULL);
+
     private static KillSink killer(LivingEntity victim, DamageSource source) {
         if (!isGrinder(source.getEntity()) || !(victim.level() instanceof ServerLevel)) {
             return null;
@@ -178,6 +201,16 @@ public final class GrinderService {
         KillSink head = killer(event.getEntity(), event.getSource());
         if (head == null) {
             return;
+        }
+        if (head.upgrades().destroysLoot()) {
+            event.getDrops().clear();
+            return;
+        }
+        LivingEntity victim = event.getEntity();
+        Item skull = HEADS.get(victim.getType());
+        if (skull != null && victim.getRandom().nextDouble() < head.upgrades().headChance()
+                && event.getDrops().stream().noneMatch(d -> d.getItem().is(skull))) {
+            event.getDrops().add(new ItemEntity(victim.level(), victim.getX(), victim.getY(), victim.getZ(), new ItemStack(skull)));
         }
         Iterator<ItemEntity> it = event.getDrops().iterator();
         while (it.hasNext()) {
@@ -202,7 +235,8 @@ public final class GrinderService {
         if (!(event.getEntity().level() instanceof ServerLevel level)) {
             return;
         }
-        int xp = event.getDroppedExperience();
+        KillSink sink = LAST_HIT.get(event.getEntity());
+        int xp = event.getDroppedExperience() * (sink == null ? 1 : sink.upgrades().experienceFactor());
         int perNugget = BlightConfig.GRINDER_XP_PER_NUGGET.get();
         int nuggets = xp / perNugget;
         if (level.getRandom().nextInt(perNugget) < xp % perNugget) {
@@ -213,7 +247,6 @@ public final class GrinderService {
             return;
         }
         ItemStack stack = new ItemStack(AllItems.EXP_NUGGET.get(), nuggets);
-        KillSink sink = LAST_HIT.get(event.getEntity());
         if (sink != null) {
             stack = sink.store(stack);
         }

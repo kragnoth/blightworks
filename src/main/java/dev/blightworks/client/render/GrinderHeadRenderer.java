@@ -25,6 +25,7 @@ public class GrinderHeadRenderer implements BlockEntityRenderer<GrinderHeadBlock
     public static class State extends LowRenderState {
         /** Flywheel draws the shaft and discs. */
         boolean visualized;
+        int blades;
         final FilteringRenderer.Slots filter = new FilteringRenderer.Slots();
     }
 
@@ -44,6 +45,7 @@ public class GrinderHeadRenderer implements BlockEntityRenderer<GrinderHeadBlock
             Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
         BlockEntityRenderer.super.extractRenderState(be, state, partialTicks, cameraPosition, breakProgress);
         LowRenderHelper.extractKinetic(be, state, partialTicks);
+        state.blades = be.upgrades().blades().colour;
         state.visualized = KineticBlockEntityRenderer.hasVisual(be);
         state.filter.extract(be, items, cameraPosition);
         state.axis = be.getBlockState().getValue(GrinderHeadBlock.AXIS);
@@ -65,7 +67,7 @@ public class GrinderHeadRenderer implements BlockEntityRenderer<GrinderHeadBlock
 
         SuperByteBuffer blades = CachedBuffers.partial(
                 state.axis == Direction.Axis.Y ? GrinderPartials.BLADES_V : GrinderPartials.BLADES, state.state);
-        blades.light(state.lightCoords).color(state.tint).rotateCentered(state.angle, spin);
+        blades.light(state.lightCoords).color(state.tint == -1 ? state.blades : state.tint).rotateCentered(state.angle, spin);
         if (state.axis == Direction.Axis.Z) {
             // applied before the spin (transforms compose like a PoseStack): X-authored discs turned onto Z
             blades.rotateCentered((float) -Math.PI / 2.0F, Direction.UP);

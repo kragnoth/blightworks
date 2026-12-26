@@ -1,0 +1,32 @@
+{
+  "parent": "blightworks:spawner_moved",
+  "display": {
+    "icon": {
+      "id": "blightworks:chromatic_pickaxe"
+    },
+    "title": {
+      "translate": "advancements.blightworks.chromatic_pickaxe.title"
+    },
+    "description": {
+      "translate": "advancements.blightworks.chromatic_pickaxe.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "blightworks:chromatic_pickaxe"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has"
+    ]
+  ]
+}

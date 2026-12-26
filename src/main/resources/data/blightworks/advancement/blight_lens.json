@@ -1,0 +1,32 @@
+{
+  "parent": "blightworks:blight_the_soil",
+  "display": {
+    "icon": {
+      "id": "blightworks:blight_lens"
+    },
+    "title": {
+      "translate": "advancements.blightworks.blight_lens.title"
+    },
+    "description": {
+      "translate": "advancements.blightworks.blight_lens.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "blightworks:blight_lens"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has"
+    ]
+  ]
+}

@@ -30,6 +30,11 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.LOW_GEAR.get());
                         output.accept(ModItems.LOW_BELT_CONNECTOR.get());
                         output.accept(ModItems.GRINDER_HEAD.get());
+                        output.accept(ModItems.STEEL_BLADES.get());
+                        output.accept(ModItems.SHADOW_BLADES.get());
+                        output.accept(ModItems.RADIANT_BLADES.get());
+                        output.accept(ModItems.EXPERIENCE_CONDENSER.get());
+                        output.accept(ModItems.WIDE_ARBOR.get());
                         output.accept(ModItems.BLACKOUT_GLASS.get());
                         output.accept(ModItems.BLACKOUT_GLASS_PANE.get());
                         output.accept(ModItems.BLACKOUT_GLASS_DOOR.get());
@@ -38,6 +43,8 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.LAPIS_LAMP.get());
                         output.accept(ModItems.INVERTED_LAPIS_LAMP.get());
                         output.accept(ModItems.GLOOM_LANTERN.get());
+                        output.accept(ModItems.CHROMATIC_PICKAXE.get());
+                        output.accept(ModItems.SPAWNER_SIPHON.get());
                     })
                     .build());
 

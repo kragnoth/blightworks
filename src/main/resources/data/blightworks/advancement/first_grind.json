@@ -1,0 +1,28 @@
+{
+  "parent": "blightworks:root",
+  "display": {
+    "icon": {
+      "id": "blightworks:grinder_head"
+    },
+    "title": {
+      "translate": "advancements.blightworks.first_grind.title"
+    },
+    "description": {
+      "translate": "advancements.blightworks.first_grind.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "kill": {
+      "trigger": "blightworks:done",
+      "conditions": {
+        "what": "grinder_kill"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "kill"
+    ]
+  ]
+}

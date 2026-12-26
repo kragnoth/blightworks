@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "B B",
+    "SCS",
+    "B B"
+  ],
+  "key": {
+    "B": "create:brass_sheet",
+    "S": "create:shaft",
+    "C": "create:brass_casing"
+  },
+  "result": {
+    "id": "blightworks:wide_arbor",
+    "count": 1
+  }
+}

@@ -18,6 +18,7 @@ import dev.blightworks.registry.ModBlocks;
 import dev.blightworks.registry.ModCreativeTabs;
 import dev.blightworks.registry.ModEffects;
 import dev.blightworks.registry.ModItems;
+import dev.blightworks.spawner.SilkSpawners;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.fml.ModList;
@@ -41,6 +42,7 @@ public class Blightworks {
         ModEffects.EFFECTS.register(modBus);
         ModBlockEntities.BLOCK_ENTITIES.register(modBus);
         ModItems.ITEMS.register(modBus);
+        dev.blightworks.registry.ModTriggers.TRIGGERS.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
         GrinderContraptionSupport.init(modBus);
         BlightDisplaySources.SOURCES.register(modBus);
@@ -57,6 +59,8 @@ public class Blightworks {
             modBus.addListener(ClientSetup::onRegisterRenderers);
             modBus.addListener(dev.blightworks.client.LensOverlay::registerLayer);
             NeoForge.EVENT_BUS.addListener(dev.blightworks.client.LensOverlay::onClientTick);
+            NeoForge.EVENT_BUS.addListener(dev.blightworks.client.SpawnerTooltip::onTooltip);
+            NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, dev.blightworks.client.SpawnerRituals::onRecipes); // before JEI starts
         }
         if (Boolean.getBoolean("blightworks.playtest")) { // dev only, not in the jars
             try {
@@ -71,9 +75,15 @@ public class Blightworks {
             dev.blightworks.compat.curios.BlightCurios.init();
         }
         NeoForge.EVENT_BUS.addListener(WitherbileDrops::onLivingDrops);
+        if (ModList.get().isLoaded("summoningrituals")) {
+            dev.blightworks.compat.summoning.SpawnerRitualEffects.init();
+        }
         if (ModList.get().isLoaded("tarbound")) {
             NeoForge.EVENT_BUS.addListener(TarboundSoulDrops::onLivingDrops);
         }
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOW, SilkSpawners::onDrops);
+        NeoForge.EVENT_BUS.addListener(dev.blightworks.spawner.SpawnerBoosts::onSpawn);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, SilkSpawners::onPlace); // skipped when a claim cancels it
         NeoForge.EVENT_BUS.addListener(GrinderService::onExperienceDrop);
         NeoForge.EVENT_BUS.addListener(GrinderService::onChangeTarget);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOW, GrinderService::onDrops);

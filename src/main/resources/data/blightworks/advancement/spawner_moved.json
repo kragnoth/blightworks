@@ -1,0 +1,28 @@
+{
+  "parent": "blightworks:root",
+  "display": {
+    "icon": {
+      "id": "minecraft:spawner"
+    },
+    "title": {
+      "translate": "advancements.blightworks.spawner_moved.title"
+    },
+    "description": {
+      "translate": "advancements.blightworks.spawner_moved.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "moved": {
+      "trigger": "blightworks:done",
+      "conditions": {
+        "what": "spawner_moved"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "moved"
+    ]
+  ]
+}
