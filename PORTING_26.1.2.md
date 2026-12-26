@@ -5,6 +5,16 @@ Create here is [creating-minamalism](https://github.com/kragnoth/creating-minama
 `includeBuild` (settings.gradle). Needs creating-minamalism `main` at `456439e` or later (addon API):
 `BlockStressValues.IMPACTS`, `TooltipModifier` / `ItemDescription`, `AllPartialModels.Partial.of`, bracket textures.
 
+## On Create Reforged
+
+The same jar runs on [Create Reforged](https://github.com/kragnoth/create-reforged) (mod id `create`), the cleaned-up
+successor of creating-minamalism. To build and test against it, point `minamalism_dir` at its checkout:
+
+`./gradlew -PnoBump -Pminamalism_dir=/path/to/create-reforged runGameTestServer`
+
+`devtest/StoragePlaytests` (tests `storage_*`) checks the head's storage on contraptions only from outside, through
+interfaces, hoppers, a chest and a player, so it holds however Create stores things inside.
+
 ## Two jars: Create and Slagworks
 
 `./gradlew assemble` builds `blightworks-26.1.2-<version>.jar` (needs creating-minamalism, mod id `create`,
@@ -40,8 +50,8 @@ Spawners: Silk Touch pickup, Chromatic Pickaxe (also trial spawners and vaults),
 
 - `GrinderService.grind`: one hit routine for the placed and the moving head. `MobFilter` reads the filter slot
   (`GrinderFilterSlot`, a normal `FilteringBehaviour`); its item is drawn by the renderer, hence `RENDERER_TOO`.
-- `GrinderMountedStorage`: the head's own mounted storage type. Without it the port's snapshot storage picks the head up
-  as extract-only, and kills can't go in. Carries the kill count.
+- `GrinderMountedStorage`: the head's own mounted storage type, as Create's vault and toolbox have theirs. Contraptions
+  only carry storage that has a type, and this one also carries the kill count.
 - Clients get a summary of the storage (`GrinderHeadBlockEntity.Summary`), at most every 10 ticks, never the contents.
 - `display/BlightDisplaySources`, `compat/jei/BlightworksJei` (loaded only with JEI). `LoamConversion.conversions()` is the
   one list for the block and JEI.

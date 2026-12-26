@@ -89,6 +89,8 @@ public final class Playtests {
         TESTS.put("grinder_upgrades_fit", Playtests::grinderUpgradesFit);
         TESTS.put("wide_arbor_reaches", Playtests::wideArborReaches);
         TESTS.put("advancements_award", Playtests::advancementsAward);
+        TESTS.put("low_belt_carries_mobs", Playtests::lowBeltCarriesMobs);
+        StoragePlaytests.add(TESTS);
         TESTS.forEach((name, fn) -> FUNCTIONS.register(name, () -> fn));
         FUNCTIONS.register(modBus);
         modBus.addListener(Playtests::register);
@@ -102,7 +104,7 @@ public final class Playtests {
         var env = e.registerEnvironment(id("default"), new TestEnvironmentDefinition.AllOf(List.of()));
         TESTS.forEach((name, fn) -> e.registerTest(id(name), new FunctionGameTestInstance(
                 ResourceKey.create(Registries.TEST_FUNCTION, id(name)),
-                new TestData<>(env, id("gametest/playground"), 300, 0, true))));
+                new TestData<>(env, id("gametest/playground"), 600, 0, true))));
     }
 
     /** Every recipe file parsed, i.e. all its ingredient ids exist in the Create this jar runs on. */
@@ -198,7 +200,7 @@ public final class Playtests {
         h.succeed();
     }
 
-    private static net.minecraft.server.level.ServerPlayer survivor(GameTestHelper h, BlockPos at) {
+    static net.minecraft.server.level.ServerPlayer survivor(GameTestHelper h, BlockPos at) {
         var p = net.neoforged.neoforge.common.util.FakePlayerFactory.get(h.getLevel(),
                 new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "survivor"));
         p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
@@ -390,7 +392,7 @@ public final class Playtests {
         h.succeed();
     }
 
-    private static final dev.blightworks.block.grinder.GrinderUpgrades FULL = new dev.blightworks.block.grinder.GrinderUpgrades(
+    static final dev.blightworks.block.grinder.GrinderUpgrades FULL = new dev.blightworks.block.grinder.GrinderUpgrades(
             dev.blightworks.block.grinder.GrinderUpgrades.Blades.RADIANT, dev.blightworks.block.grinder.GrinderUpgrades.Module.WIDE);
 
     /** 400 zombies per set-up through the real kill path: loot, heads and experience. */
@@ -604,12 +606,12 @@ public final class Playtests {
         });
     }
 
-    private static BlockState create(String path) {
+    static BlockState create(String path) {
         return BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath("create", path)).defaultBlockState();
     }
 
     /** A bearing facing up at {@code pos}, driven from below, assembled after 5 ticks. */
-    private static void bearing(GameTestHelper h, BlockPos pos, int rpm) {
+    static void bearing(GameTestHelper h, BlockPos pos, int rpm) {
         h.setBlock(pos, create("mechanical_bearing").setValue(BlockStateProperties.FACING, Direction.UP));
         motor(h, pos.below(), Direction.UP, rpm);
         h.runAfterDelay(5, () -> ((MechanicalBearingBlockEntity) h.getLevel().getBlockEntity(h.absolutePos(pos)))
@@ -659,6 +661,40 @@ public final class Playtests {
         h.succeedWhen(() -> {
             int blocks = contraption(h).getBlocks().size();
             h.assertTrue(blocks == 3, "belt blocks moved: " + blocks);
+        });
+    }
+
+    /** A driven belt moves a mob along it, slowed all the way, and the slowness ends after it. */
+    private static void lowBeltCarriesMobs(GameTestHelper h) {
+        BlockPos start = new BlockPos(3, 3, 4);
+        motor(h, start.below(), Direction.UP, 32);
+        h.setBlock(start, ModBlocks.LOW_GEAR.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_AXIS, Direction.Axis.X));
+        for (int x = 1; x <= 6; x++) {
+            h.setBlock(start.east(x), ModBlocks.LOW_BELT.get().defaultBlockState().setValue(LowBeltBlock.FACING, Direction.EAST));
+        }
+        h.setBlock(start.east(7), ModBlocks.LOW_SHAFT.get().defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_AXIS, Direction.Axis.Z));
+        double[] from = new double[1];
+        net.minecraft.world.entity.LivingEntity[] rider = new net.minecraft.world.entity.LivingEntity[1];
+        h.runAfterDelay(10, () -> {
+            rider[0] = h.spawnWithNoFreeWill(EntityType.COW, start.east(3).above());
+            rider[0].setPos(rider[0].getX(), h.absolutePos(start).getY() + 0.5, rider[0].getZ());
+            from[0] = rider[0].getX();
+        });
+        for (int t = 15; t < 45; t++) {
+            h.runAfterDelay(t, () -> {
+                var slow = rider[0].getEffect(net.minecraft.world.effect.MobEffects.SLOWNESS);
+                h.assertTrue(slow != null && slow.getAmplifier() == 1, "not slowed at " + rider[0].position());
+            });
+        }
+        h.runAfterDelay(45, () -> {
+            double moved = Math.abs(rider[0].getX() - from[0]);
+            LOG.info("low belt moved a cow {} blocks", moved);
+            h.assertTrue(moved > 1.8 && moved < 2.6, "moved " + moved);
+            rider[0].setPos(h.absoluteVec(new Vec3(10.5, 2, 10.5)));
+        });
+        h.runAfterDelay(58, () -> {
+            h.assertTrue(!rider[0].hasEffect(net.minecraft.world.effect.MobEffects.SLOWNESS), "still slowed after the belt");
+            h.succeed();
         });
     }
 
