@@ -44,10 +44,13 @@ public class GrinderHeadRenderer implements BlockEntityRenderer<GrinderHeadBlock
     public void extractRenderState(GrinderHeadBlockEntity be, State state, float partialTicks,
             Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress) {
         BlockEntityRenderer.super.extractRenderState(be, state, partialTicks, cameraPosition, breakProgress);
+        state.filter.extract(be, items, cameraPosition);
+        state.visualized = KineticBlockEntityRenderer.hasVisual(be);
+        if (state.visualized) {
+            return;
+        }
         LowRenderHelper.extractKinetic(be, state, partialTicks);
         state.blades = be.upgrades().blades().colour;
-        state.visualized = KineticBlockEntityRenderer.hasVisual(be);
-        state.filter.extract(be, items, cameraPosition);
         state.axis = be.getBlockState().getValue(GrinderHeadBlock.AXIS);
         state.angle = KineticBlockEntityRenderer.getAngleForBe(be, be.getBlockPos(), state.axis, partialTicks);
     }

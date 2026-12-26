@@ -38,6 +38,8 @@ public final class LensOverlay {
 
     private static BlockPos asked;
     private static int sinceAsked;
+    private static LensNetwork.Reply shown;
+    private static List<ClientTooltipComponent> panel = List.of();
 
     private LensOverlay() {}
 
@@ -85,6 +87,16 @@ public final class LensOverlay {
                 || System.currentTimeMillis() - LensNetwork.LensClientState.receivedAt > STALE_MS) {
             return;
         }
+        if (reply != shown) {
+            shown = reply;
+            panel = panel(reply).stream().map(c -> ClientTooltipComponent.create(c.getVisualOrderText())).toList();
+        }
+        int x = graphics.guiWidth() / 2 + 14;
+        int y = graphics.guiHeight() / 2 - 10;
+        graphics.tooltip(mc.font, panel, x, y, DefaultTooltipPositioner.INSTANCE, null);
+    }
+
+    private static List<Component> panel(LensNetwork.Reply reply) {
         LensReport r = reply.report();
         List<Component> lines = new ArrayList<>();
         lines.add(BuiltInRegistries.BLOCK.getValue(r.block()).getName().copy().withStyle(ChatFormatting.GOLD));
@@ -108,10 +120,7 @@ public final class LensOverlay {
                 lines.add(tr("more", reply.total() - r.candidates().size()).withStyle(ChatFormatting.DARK_GRAY));
             }
         }
-        int x = graphics.guiWidth() / 2 + 14;
-        int y = graphics.guiHeight() / 2 - 10;
-        graphics.tooltip(mc.font, lines.stream().map(c -> ClientTooltipComponent.create(c.getVisualOrderText())).toList(),
-                x, y, DefaultTooltipPositioner.INSTANCE, null);
+        return lines;
     }
 
     private static MutableComponent tr(String key, Object... args) {

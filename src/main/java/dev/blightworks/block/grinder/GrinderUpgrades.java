@@ -25,6 +25,7 @@ public record GrinderUpgrades(Blades blades, Module module) {
         public final int looting;
         public final int colour;
         private final Supplier<Item> item;
+        private final String id = name().toLowerCase(Locale.ROOT);
 
         Blades(double damage, int looting, int colour, Supplier<Item> item) {
             this.damage = damage;
@@ -46,6 +47,7 @@ public record GrinderUpgrades(Blades blades, Module module) {
         WIDE(() -> ModItems.WIDE_ARBOR.get());
 
         private final Supplier<Item> item;
+        private final String id = name().toLowerCase(Locale.ROOT);
 
         Module(Supplier<Item> item) {
             this.item = item;
@@ -77,8 +79,8 @@ public record GrinderUpgrades(Blades blades, Module module) {
     }
 
     void write(ValueOutput tag) {
-        tag.putString("Blades", name(blades));
-        tag.putString("Module", name(module));
+        tag.putString("Blades", blades.id);
+        tag.putString("Module", module.id);
     }
 
     static GrinderUpgrades read(ValueInput tag) {
@@ -90,18 +92,14 @@ public record GrinderUpgrades(Blades blades, Module module) {
         return tag == null ? NONE : of(tag.getStringOr("Blades", ""), tag.getStringOr("Module", ""));
     }
 
-    private static String name(Enum<?> value) {
-        return value.name().toLowerCase(Locale.ROOT);
-    }
-
     private static GrinderUpgrades of(String blades, String module) {
         Blades b = Blades.NONE;
         for (Blades each : Blades.values()) {
-            b = name(each).equals(blades) ? each : b;
+            b = each.id.equals(blades) ? each : b;
         }
         Module m = Module.NONE;
         for (Module each : Module.values()) {
-            m = name(each).equals(module) ? each : m;
+            m = each.id.equals(module) ? each : m;
         }
         return new GrinderUpgrades(b, m);
     }
