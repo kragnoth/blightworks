@@ -143,12 +143,18 @@ public final class BeltCarrier {
             movement = movement.add(centering);
         }
         // Slowness II keeps riding mobs from walking off the belt.
-        if (!level.isClientSide() && entity instanceof LivingEntity living && !(entity instanceof Player)) {
+        if (!level.isClientSide() && entity instanceof LivingEntity living && !(entity instanceof Player) && needsSlowness(living)) {
             living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 10, 1, false, false));
         }
         entity.fallDistance = 0;
         entity.move(MoverType.SELF, movement);
         entity.setOnGround(true);
+    }
+
+    /** Renewing an effect recalculates attributes and fires an event, so not every tick. */
+    private static boolean needsSlowness(LivingEntity living) {
+        MobEffectInstance now = living.getEffect(MobEffects.SLOWNESS);
+        return now == null || now.getAmplifier() < 1 || now.getAmplifier() == 1 && now.endsWithin(5);
     }
 
     // ---- block-side hooks ----
