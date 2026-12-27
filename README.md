@@ -2,7 +2,7 @@
 
 # Blightworks
 
-Create-powered mob farming for Minecraft 26.1.2 (NeoForge), on [creating-minamalism](https://github.com/kragnoth/creating-minamalism) (this `mc26.1.2` branch; `main` is 1.21.1 on Create 6). Blight the soil, let it breed monsters in the dark, carry
+Create-powered mob farming for Minecraft 26.1.2 (NeoForge), on [creating-minamalism](https://github.com/kragnoth/creating-minamalism) (branch `main`; the 1.21.1 version, on Create 6, is on `1.21.1`). Blight the soil, let it breed monsters in the dark, carry
 them down a half-slab belt and grind them up, all running on Create rotation.
 
 **Requires:** NeoForge 26.1.2.130 or later and creating-minamalism 6.0.11.2 or later (6.0.11.x).

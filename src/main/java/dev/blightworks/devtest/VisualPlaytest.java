@@ -196,7 +196,7 @@ public final class VisualPlaytest {
             for (BlockPos p : BlockPos.betweenClosed(AT, AT.offset(8, 3, 5))) {
                 if (mc.level.getBlockEntity(p) instanceof KineticBlockEntity be) {
                     field.setBoolean(be, true);
-                    be.effects.triggerOverStressedEffect(); // create-only
+                    be.effects.triggerOverStressedEffect();
                 }
             }
         } catch (ReflectiveOperationException e) {

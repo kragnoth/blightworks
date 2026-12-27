@@ -4,7 +4,7 @@ import com.simibubi.create.content.kinetics.base.KineticBlockEntityVisual;
 import com.simibubi.create.content.kinetics.base.RotatingInstance;
 import dev.blightworks.block.grinder.GrinderHeadBlockEntity;
 import dev.blightworks.client.GrinderPartials;
-import dev.engine_room.flywheel.api.visual.TickableVisual; // create-only
+import dev.engine_room.flywheel.api.visual.TickableVisual;
 import dev.engine_room.flywheel.api.visualization.VisualizationContext;
 import net.minecraft.core.Direction;
 
@@ -39,11 +39,11 @@ public class GrinderHeadVisual extends KineticBlockEntityVisual<GrinderHeadBlock
         }
     }
 
-    // Create's overstress flash wins while it lasts; Slagworks has none
-    @Override // create-only
-    public void tick(TickableVisual.Context context) { // create-only
-        super.tick(context); // create-only
-        int flash = blockEntity.effects.tint(); // create-only
-        colour(flash == -1 ? blockEntity.upgrades().blades().colour : flash); // create-only
-    } // create-only
+    // Create's overstress flash wins while it lasts
+    @Override
+    public void tick(TickableVisual.Context context) {
+        super.tick(context);
+        int flash = blockEntity.effects.tint();
+        colour(flash == -1 ? blockEntity.upgrades().blades().colour : flash);
+    }
 }

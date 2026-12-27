@@ -59,7 +59,7 @@ import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Dev-only server tests ({@code runGameTestServer}, {@code runSlagworksGameTestServer}); left out of the jars. Wired by
+ * Dev-only server tests ({@code runGameTestServer}); left out of the jars. Wired by
  * reflection from {@link Blightworks} when {@code -Dblightworks.playtest=true}.
  */
 public final class Playtests {

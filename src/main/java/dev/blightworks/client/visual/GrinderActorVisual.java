@@ -15,7 +15,7 @@ import net.minecraft.world.level.BlockGetter;
 
 /**
  * Grinder Head on a moving contraption (Flywheel): same pose and angle as {@link GrinderMovementRender}. The frame is
- * the normal block model. Not in the Slagworks jar: Slagworks has no actor visuals, its contraptions use the renderer.
+ * the normal block model.
  */
 public class GrinderActorVisual extends ActorVisual {
     private final TransformedInstance shaft;

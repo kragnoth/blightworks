@@ -61,7 +61,7 @@ abstract class LowEndVisual<T extends KineticBlockEntity> extends LowVisual<T> i
 
     @Override
     public void tick(Context context) {
-        super.tick(context); // create-only
+        super.tick(context);
         refreshTop();
     }
 

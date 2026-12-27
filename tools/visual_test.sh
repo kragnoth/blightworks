@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Screenshots of the moving parts and Ponder scenes in a hidden client, on Create and on Slagworks at once.
-# Needs kwin_wayland. Pictures and logs: build/visualtest/{create,slagworks}.
+# Screenshots of the moving parts and Ponder scenes in a hidden client.
+# Needs kwin_wayland. Pictures and logs: build/visualtest/create.
 set -u
 cd "$(dirname "$0")/.."
-for d in create slagworks; do
+for d in create; do
     mkdir -p build/visualtest/$d/shots build/visualtest/$d/config
     cat > build/visualtest/$d/options.txt <<EOT
 onboardAccessibility:false
@@ -22,9 +22,9 @@ EOT
 done
 cat > build/visualtest/run.sh <<EOT
 #!/usr/bin/env bash
-exec ./gradlew runVisualTest runSlagworksVisualTest -PnoBump --continue --console=plain --parallel --max-workers=4 --configuration-cache
+exec ./gradlew runVisualTest -PnoBump --continue --console=plain --parallel --max-workers=4 --configuration-cache
 EOT
 chmod +x build/visualtest/run.sh
 timeout "${VISUAL_TEST_TIMEOUT:-280}" dbus-run-session kwin_wayland --virtual --width 1280 --height 960 --no-lockscreen --xwayland \
     -s "wayland-blightworks-$$" --exit-with-session "$PWD/build/visualtest/run.sh" > build/visualtest/run.log 2>&1
-for d in create slagworks; do echo "== $d"; grep -E "VISUALTEST" build/visualtest/$d/logs/latest.log | cut -c1-240; done
+for d in create; do echo "== $d"; grep -E "VISUALTEST" build/visualtest/$d/logs/latest.log | cut -c1-240; done

@@ -4,11 +4,11 @@ import dev.blightworks.registry.ModBlockEntities;
 import dev.blightworks.registry.ModBlocks;
 import dev.blightworks.registry.ModItems;
 import com.simibubi.create.AllVisuals;
-import com.simibubi.create.content.contraptions.render.actor.AllActorVisuals; // create-only
+import com.simibubi.create.content.contraptions.render.actor.AllActorVisuals;
 import com.simibubi.create.content.contraptions.render.actor.AllMovementRenders;
 import dev.blightworks.client.ponder.BlightworksPonderPlugin;
 import dev.blightworks.client.render.GrinderMovementRender;
-import dev.blightworks.client.visual.GrinderActorVisual; // create-only
+import dev.blightworks.client.visual.GrinderActorVisual;
 import dev.blightworks.client.visual.GrinderHeadVisual;
 import dev.blightworks.client.visual.LowBeltVisual;
 import dev.blightworks.client.visual.LowGearVisual;
@@ -38,7 +38,7 @@ public final class ClientSetup {
             AllVisuals.visual(ModBlockEntities.LOW_BELT.get(), LowBeltVisual::new);
             AllVisuals.visual(ModBlockEntities.GRINDER_HEAD.get(), GrinderHeadVisual::new, AllVisuals.RENDERER_TOO);
             AllMovementRenders.register(ModBlocks.GRINDER_HEAD.get(), new GrinderMovementRender());
-            AllActorVisuals.register(ModBlocks.GRINDER_HEAD.get(), GrinderActorVisual::new); // create-only
+            AllActorVisuals.register(ModBlocks.GRINDER_HEAD.get(), GrinderActorVisual::new);
             // Create-style hold-Shift descriptions from the .tooltip.* lang keys
             for (Item item : new Item[] {ModItems.WITHERBILE.get(), ModItems.GRAVE_LOAM.get(), ModItems.LOW_SHAFT.get(),
                     ModItems.LOW_GEAR.get(), ModItems.LOW_BELT_CONNECTOR.get(), ModItems.GRINDER_HEAD.get(),

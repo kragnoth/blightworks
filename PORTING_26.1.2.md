@@ -1,6 +1,6 @@
-# Blightworks on 26.1.2 (branch `mc26.1.2`)
+# Blightworks on 26.1.2 (branch `main`)
 
-Ported from `main` (1.21.1, Create 6.0.10) with creating-minamalism's modkit (`modkit convert` + rules, then by hand).
+Ported from the 1.21.1 version (branch `1.21.1`, Create 6.0.10) with creating-minamalism's modkit (`modkit convert` + rules, then by hand).
 Create here is [creating-minamalism](https://github.com/kragnoth/creating-minamalism), built from source through
 `includeBuild` (settings.gradle). Needs creating-minamalism `main` at `456439e` or later (addon API):
 `BlockStressValues.IMPACTS`, `TooltipModifier` / `ItemDescription`, `AllPartialModels.Partial.of`, bracket textures.
@@ -15,26 +15,18 @@ successor of creating-minamalism. To build and test against it, point `minamalis
 `devtest/StoragePlaytests` (tests `storage_*`) checks the head's storage on contraptions only from outside, through
 interfaces, hoppers, a chest and a player, so it holds however Create stores things inside.
 
-## Two jars: Create and Slagworks
-
-`./gradlew assemble` builds `blightworks-26.1.2-<version>.jar` (needs creating-minamalism, mod id `create`,
-`[6.0.11.2,6.0.12)`) and, when `../slagworks` exists, `blightworks-slagworks-26.1.2-<version>.jar` (needs Slagworks).
-Both come from the same sources: the build rewrites Create's package and ids to Slagworks'. Write code against Create
-only. Install one of the two, they share the mod id.
-
-Server tests (no window): `./gradlew runGameTestServer runSlagworksGameTestServer --parallel --configuration-cache`.
+Server tests (no window): `./gradlew runGameTestServer --configuration-cache`.
 
 ## Back since 1.3.0.5
 
 Everything the first 26.1.2 build had switched off works again, now that creating-minamalism has the parts:
 
 - Grinder Head on contraptions (`GrinderMovementBehaviour`): kills go into the contraption's storage. Drawn by
-  `GrinderActorVisual` (Flywheel) or `GrinderMovementRender`; Slagworks has no actor visuals, its jar uses the renderer
-  (lines ending in `// create-only` are left out of the Slagworks sources).
+  `GrinderActorVisual` (Flywheel) or `GrinderMovementRender`.
 - Low Belts move as one piece on contraptions (`LowBeltContraptions`).
 - Ponder scenes (`client/ponder`), Extendo Grip placement range (`LowPlacement`).
 - Flywheel visuals (`client/visual`), rewritten on the port's `KineticBlockEntityVisual`; the renderers draw when
-  Flywheel is off. Overstress flash since 1.4.0, on Create only.
+  Flywheel is off. Overstress flash since 1.4.0.
 
 Client check without a window: `tools/visual_test.sh` (screenshots with and without Flywheel, plays every Ponder scene).
 

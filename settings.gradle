@@ -19,13 +19,3 @@ includeBuild(minamalism) {
         substitute module('com.simibubi.create:create') using project(':')
     }
 }
-
-// Slagworks (the port's successor, own package and namespace): optional, only for the second jar.
-def slagworks = file(providers.gradleProperty('slagworks_dir').getOrElse('../slagworks'))
-if (new File(slagworks, 'build.gradle').exists()) {
-    includeBuild(slagworks) {
-        dependencySubstitution {
-            substitute module('com.kragnoth.slagworks:slagworks') using project(':')
-        }
-    }
-}
