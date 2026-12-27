@@ -132,7 +132,7 @@ Right-click the slot at either axle end with a filter; empty means every mob. It
 
 ## Configuration
 
-Server config (`serverconfig/blightworks-server.toml`): Witherbile and Weakened Soul drop chances, loam spreading, light gate, spawn caps,
+Server config (`config/blightworks-server.toml`, for all worlds; a copy in a world's `serverconfig` folder wins there): Witherbile and Weakened Soul drop chances, loam spreading, light gate, spawn caps,
 blighted mob bonuses and lifetime, belt riders, Grinder Head damage per RPM, hit interval, stress, storage size,
 player damage, damage on contraptions (`contraptionDamage`), head chance (`shadowBladesHeadPercent`) and which mobs ignore it (`ignoreGrinderAttacks`), the Gloom Lantern's radius, and picking up spawners (`spawner.silkTouch`). Entity tags: `blightworks:grave_loam_blacklist`
 (mobs plain Grave Loam never spawns) and `blightworks:grinder_no_aggro` (mobs that never target the grinder).
